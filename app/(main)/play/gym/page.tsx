@@ -15,7 +15,7 @@ export default function Gym() {
   const ids = ZONES.find((z) => z.id === "gym")!.games!;
   return (
     <div className="rise mx-auto max-w-3xl">
-      <Link href="/play" className="inline-flex items-center gap-1 px-1 text-[14px] text-ink-2 hover:text-ink"><ArrowLeft size={16} weight="bold" />遊樂場</Link>
+      <Link href="/play" className="inline-flex min-h-10 items-center gap-1 px-1 text-[14px] text-ink-2 hover:text-ink"><ArrowLeft size={16} weight="bold" />遊樂場</Link>
       <header className="mt-2 flex items-center gap-4">
         <div className="w-28 shrink-0">{BUILDINGS.arena}</div>
         <div>

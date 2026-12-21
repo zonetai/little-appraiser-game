@@ -22,7 +22,7 @@ export function GameHeader({ title, tier, face = "happy", say }: { title: string
       <div className="flex items-end justify-between gap-3 px-1">
         <h1 className="font-display text-[30px] leading-none">{title}</h1>
         {tier && (
-          <Link href="/" className="shrink-0 text-[14px] text-ink-2 underline decoration-dotted underline-offset-4 hover:text-ink">
+          <Link href="/" className="-my-2 inline-flex min-h-10 shrink-0 items-center text-[14px] text-ink-2 underline decoration-dotted underline-offset-4 hover:text-ink">
             {tier}題目・換難度
           </Link>
         )}

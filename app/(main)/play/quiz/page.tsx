@@ -170,7 +170,7 @@ function Menu({ start }: { start: (m: Mode, w?: string) => void }) {
                 <ContentIcon emoji={leadEmoji(w.name)} size={46} hue={worldHue(w.id)} weight="fill" />
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-[17px]">{plain(w.name)}</span>
-                  <span className="block truncate text-[13px] text-ink-3">{w.desc}</span>
+                  <span className="block text-[13px] leading-snug text-ink-3">{w.desc}</span>
                 </span>
                 <ArrowRight size={18} weight="bold" className="shrink-0 text-ink-3" />
               </button>

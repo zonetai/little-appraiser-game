@@ -89,7 +89,7 @@ function Menu({ open }: { open: (idx: number) => void }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-[18px] leading-snug">{m.title}</span>
-                  <span className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-ink-2">{m.intro}</span>
+                  <span className="mt-1 text-[14px] leading-relaxed text-ink-2">{m.intro}</span>
                   <span className="mt-2 flex items-center gap-2 text-[13px]">
                     {st != null ? <><MiniStars n={st} /><span className="font-semibold text-ok-700">已完成</span></> : <span className="rounded-full bg-mute px-2 py-0.5 font-medium text-ink-2">尚未完成</span>}
                   </span>

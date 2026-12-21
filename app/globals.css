@@ -198,6 +198,6 @@
 .owl-walker.moving .owl-body { animation: none; }
 .owl-walker .owl-shadow { position: absolute; left: 16%; right: 16%; bottom: -4%; height: 12%; border-radius: 50%; background: rgb(27 27 27 / .2); filter: blur(1px); }
 @keyframes owl-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5%); } }
-.town-spot:hover, .town-spot:focus-visible { background: rgb(255 255 255 / .22); outline: 2.5px dashed #1b1b1b; outline-offset: 0; }
+.town-spot:hover, .town-spot:focus-visible, .town-spot.on { background: rgb(255 255 255 / .22); outline: 2.5px dashed #1b1b1b; outline-offset: 0; }
 .town-fact { animation: town-fact .32s var(--ease-spring) both; }
 @keyframes town-fact { from { opacity: 0; scale: .9; } }

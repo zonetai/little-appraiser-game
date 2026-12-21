@@ -28,9 +28,9 @@ export default function Home() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-8">
         <div className="lg:col-start-1 lg:row-start-1"><Hero /></div>
         <section aria-labelledby="town-h" className="rise lg:col-start-2 lg:row-span-3 lg:row-start-1" style={{ animationDelay: "120ms" }}>
-          <div className="mb-3 flex items-end justify-between px-1">
-            <h2 id="town-h" className="font-display text-[24px]">估價小鎮</h2>
-            <span className="text-[14px] text-ink-3">點建築物開始玩，點小東西看小知識</span>
+          <div className="mb-3 flex items-end justify-between gap-3 px-1">
+            <h2 id="town-h" className="shrink-0 whitespace-nowrap font-display text-[24px]">估價小鎮</h2>
+            <span className="text-right text-[14px] leading-snug text-ink-3 [text-wrap:balance]">點建築物開始玩，點小東西看小知識</span>
           </div>
           <TownMap s={S} ready={ready} />
         </section>
@@ -56,9 +56,9 @@ export default function Home() {
       <footer className="border-t-[2.5px] border-dashed border-ink pt-5 text-[13px] leading-relaxed text-ink-3">
         <p>中泰不動產估價師聯合事務所製作，內容僅供學習，不是正式估價意見。</p>
         <p className="mt-1 flex flex-wrap gap-x-4">
-          <Link href="/about" className="hover:text-brand">關於這個遊戲</Link>
-          <Link href="/teacher" className="hover:text-brand">給老師與家長</Link>
-          <Link href="/kids" className="hover:text-brand">幼兒園版</Link>
+          <Link href="/about" className="inline-flex min-h-10 items-center hover:text-brand">關於這個遊戲</Link>
+          <Link href="/teacher" className="inline-flex min-h-10 items-center hover:text-brand">給老師與家長</Link>
+          <Link href="/kids" className="inline-flex min-h-10 items-center hover:text-brand">幼兒園版</Link>
         </p>
       </footer>
     </div>

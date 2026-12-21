@@ -34,7 +34,7 @@ export default function Play() {
     <div className="rise space-y-6">
       <header className="flex items-end justify-between gap-3 px-1">
         <h1 className="font-display text-[30px] leading-none">遊樂場</h1>
-        <Link href="/" className="text-[14px] text-ink-2 underline decoration-dotted underline-offset-4 hover:text-ink">
+        <Link href="/" className="-my-2 inline-flex min-h-10 items-center text-[14px] text-ink-2 underline decoration-dotted underline-offset-4 hover:text-ink">
           {ready ? tierInfo(tierOf(S)).name : "初階"}題目・換難度
         </Link>
       </header>

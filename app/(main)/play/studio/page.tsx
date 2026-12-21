@@ -13,7 +13,7 @@ export default function Studio() {
   const basic = !ready || tierOf(S) === "basic";
   return (
     <div className="rise mx-auto max-w-2xl">
-      <Link href="/play" className="inline-flex items-center gap-1 px-1 text-[14px] text-ink-2 hover:text-ink"><ArrowLeft size={16} weight="bold" />遊樂場</Link>
+      <Link href="/play" className="inline-flex min-h-10 items-center gap-1 px-1 text-[14px] text-ink-2 hover:text-ink"><ArrowLeft size={16} weight="bold" />遊樂場</Link>
       <header className="mt-2 flex items-center gap-4">
         <div className="w-24 shrink-0">{BUILDINGS.shop}</div>
         <div>

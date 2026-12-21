@@ -110,7 +110,7 @@ export function Movers({ still }: { still: boolean }) {
         </g>
       </g>
 
-      <g transform="translate(320 527)"><Cat still={still} /></g>
+      <g data-spot="cat" transform="translate(320 527)"><Cat still={still} /></g>
 
       {/* 路人 */}
       <Walk x={28} y={612} dx={86} dur={16} still={still}><Person shirt="#ff7a59" hair="#3b2a20" still={still} /></Walk>

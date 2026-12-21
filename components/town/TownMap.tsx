@@ -5,7 +5,7 @@
    升級才蓋好的空地、節日裝飾；點小東西會跳出一句小知識（不給 XP）。 */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LockSimple } from "@phosphor-icons/react";
 import { MyOwlPic } from "@/components/owl/MyOwl";
 import { CARDS, MISSIONS, type GameState } from "@/lib/content";
@@ -16,6 +16,11 @@ import { BLD_W, BUILDINGS } from "./buildings";
 import { Movers, ROADS } from "./Movers";
 import { BusStop, Home, Lamp, Lot, MrtEntrance, Park, Store, Tree, XmasTree } from "./scenery";
 
+/* 小知識的位置都用地圖裡的 px：cx 東西的中線，top／bottom 東西的上緣、下緣 */
+type Fact = { id: string; text: string; cx: number; top: number; bottom: number; l: number; r: number };
+type Box = { l: number; t: number; w: number; h: number };
+/* 點擊範圍至少 32px 見方（WCAG 2.5.8 要 24px，小朋友手指粗，再大一點） */
+const MIN_HIT = 32;
 type Spot = { id: string; x: number; y: number; w: number; h: number; label: string; fact: string };
 /* 節日裝飾的畫法：id 對應 lib/town/season.ts 的 SEASONS，放在廣場左前方 */
 const DECOR: Record<string, React.ReactNode> = {
@@ -35,7 +40,36 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
   const [owlAt, setOwlAt] = useState(OWL_HOME);
   const [moving, setMoving] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [fact, setFact] = useState<{ id: string; text: string; x: number; y: number } | null>(null);
+  const [fact, setFact] = useState<Fact | null>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const [boxes, setBoxes] = useState<Record<string, Box>>({});
+  /* 量每個可點小東西實際畫出來的範圍（px，相對地圖），當點擊框；
+     順便把超出地圖邊的建築名牌往內推。地圖縮放時重量一次。 */
+  useLayoutEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const measure = () => {
+      const m = map.getBoundingClientRect();
+      const out: Record<string, Box> = {};
+      map.querySelectorAll<SVGGraphicsElement>("[data-spot]").forEach((g) => {
+        const r = g.getBoundingClientRect();
+        if (!r.width) return;
+        const w = Math.max(r.width, MIN_HIT), h = Math.max(r.height, MIN_HIT);
+        out[g.dataset.spot!] = { l: r.left - m.left - (w - r.width) / 2, t: r.top - m.top - (h - r.height) / 2, w, h };
+      });
+      setBoxes(out);
+      map.querySelectorAll<HTMLElement>(".town-plate").forEach((p) => {
+        p.style.translate = "";
+        const r = p.getBoundingClientRect(), pad = 4;
+        const dx = r.left < m.left + pad ? m.left + pad - r.left : r.right > m.right - pad ? m.right - pad - r.right : 0;
+        if (dx) p.style.translate = `${dx}px 0`;
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(map);
+    return () => ro.disconnect();
+  }, [ready, s.xp]);
   const factTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   /* 減少動態：車、鳥不出現，路人和動物停在原地 */
   const [still, setStill] = useState(false);
@@ -97,11 +131,14 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
   const tap = (sp: Spot) => {
     sfx.click();
     clearTimeout(factTimer.current);
-    setFact({ id: sp.id, text: sp.fact, x: sp.x + sp.w / 2, y: sp.y });
-    factTimer.current = setTimeout(() => setFact(null), 4200);
+    const b = boxes[sp.id], W = mapRef.current?.clientWidth ?? 358, H = mapRef.current?.clientHeight ?? 860;
+    setFact(b ? { id: sp.id, text: sp.fact, cx: b.l + b.w / 2, top: b.t, bottom: b.t + b.h, l: b.l, r: b.l + b.w }
+      : { id: sp.id, text: sp.fact, cx: ((sp.x + sp.w / 2) / 358) * W, top: (sp.y / 860) * H, bottom: ((sp.y + sp.h) / 860) * H, l: (sp.x / 358) * W, r: ((sp.x + sp.w) / 358) * W });
+    /* 字越多留越久：基本 3 秒，每個字再多 0.12 秒 */
+    factTimer.current = setTimeout(() => setFact(null), 3000 + sp.fact.length * 120);
   };
   return (
-    <div className="relative mx-auto aspect-[358/860] w-full max-w-[440px] overflow-clip lg:max-w-[500px] rounded-[26px] bg-[#a6dc86] shadow-card">
+    <div ref={mapRef} className="relative mx-auto aspect-[358/860] w-full max-w-[440px] overflow-clip lg:max-w-[500px] rounded-[26px] bg-[#a6dc86] shadow-card">
       <svg viewBox="0 0 358 860" className="absolute inset-0 h-full w-full" aria-hidden>
         <g filter="url(#sk-lg)" strokeLinejoin="round" strokeLinecap="round">
           {/* 草地的深淺色塊與小草 */}
@@ -115,7 +152,7 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
           {ROAD.map((d, i) => <path key={`f${i}`} d={d} fill="none" stroke="#f6e7bd" strokeWidth={i === 2 ? 28 : 34} />)}
           {ROAD.slice(0, 2).map((d, i) => <path key={`d${i}`} d={d} fill="none" stroke="#d6bd7f" strokeWidth="2.5" strokeDasharray="10 12" />)}
           {/* 池塘 */}
-          <path d="M262 812 q44-36 92 -2 q-40 34 -92 2z" fill="#8fd0f0" stroke="#1b1b1b" strokeWidth="2.6" />
+          <path data-spot="pond" d="M262 812 q44-36 92 -2 q-40 34 -92 2z" fill="#8fd0f0" stroke="#1b1b1b" strokeWidth="2.6" />
           <path d="M286 808q14-8 28 0M300 820q10-5 20 0" stroke="#fff" strokeWidth="2" fill="none" />
           {/* 小花 */}
           {FLOWERS.map(([x, y, c], i) => (
@@ -127,15 +164,16 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
         <g fill="rgba(27,27,27,.14)"><ellipse cx="78" cy="118" rx="50" ry="7" /><ellipse cx="280" cy="134" rx="48" ry="7" /><ellipse cx="78" cy="358" rx="42" ry="7" /><ellipse cx="290" cy="354" rx="42" ry="7" /><ellipse cx="180" cy="514" rx="62" ry="8" /><ellipse cx="86" cy="732" rx="50" ry="7" /><ellipse cx="292" cy="706" rx="42" ry="7" /></g>
         <g filter="url(#sk)" stroke="#1b1b1b" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">
           {TREES.map(([x, y, r], i) => <Tree key={i} x={x} y={y} r={r} />)}
-          <Park />
-          <BusStop />
-          <MrtEntrance />
-          <Store />
-          <Home x={114} y={196} w={34} wall="#d9f0fb" roof="#ff7a59" />
-          <Home x={10} y={850} w={44} roof="#ffc531" roofS="#eba613" />
-          {LOTS.map((l, i) => (lv >= l.lv ? <Home key={i} x={l.x + (l.w - Math.min(l.w, 48)) / 2} y={l.y} w={Math.min(l.w, 48)} wall={l.wall} roof={l.roof} roofS={l.roofS} /> : <Lot key={i} x={l.x} y={l.y} w={l.w} lv={l.lv} />))}
-          {LAMPS.map(([x, y], i) => <Lamp key={i} x={x} y={y} />)}
-          {season && DECOR[season.id]}
+          {/* data-spot：可以點的小東西。點擊框直接量這些圖形實際畫出來的範圍，框跟圖一定對齊 */}
+          <g data-spot="park"><Park /></g>
+          <g data-spot="bus"><BusStop /></g>
+          <g data-spot="mrt"><MrtEntrance /></g>
+          <g data-spot="store"><Store /></g>
+          <g data-spot="home"><Home x={114} y={196} w={34} wall="#d9f0fb" roof="#ff7a59" /></g>
+          <g data-spot="home2"><Home x={10} y={850} w={44} roof="#ffc531" roofS="#eba613" /></g>
+          {LOTS.map((l, i) => <g key={i} data-spot={`lot${i}`}>{lv >= l.lv ? <Home x={l.x + (l.w - Math.min(l.w, 48)) / 2} y={l.y} w={Math.min(l.w, 48)} wall={l.wall} roof={l.roof} roofS={l.roofS} /> : <Lot x={l.x} y={l.y} w={l.w} lv={l.lv} />}</g>)}
+          {LAMPS.map(([x, y], i) => <g key={i} data-spot={`lamp${i}`}><Lamp x={x} y={y} /></g>)}
+          {season && <g data-spot="season">{DECOR[season.id]}</g>}
         </g>
       </svg>
       <Movers still={still} />
@@ -145,28 +183,75 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
           className="town-bld absolute z-[6] flex flex-col items-center" style={{ left: `${(b.x / 358) * 100}%`, top: `${(b.y / 860) * 100}%`, width: `${((BLD_W[b.k] + 28) / 358) * 100}%` }}>
           <span className={`block ${b.locked ? "opacity-70 grayscale" : ""}`} style={{ width: `${(BLD_W[b.k] / (BLD_W[b.k] + 28)) * 100}%` }}>{BUILDINGS[b.k]}</span>
           {b.locked && <span className="absolute right-[6%] top-0 grid size-8 place-items-center rounded-full border-[3px] border-ink bg-gold"><LockSimple size={15} weight="bold" /></span>}
-          <span className={`-mt-0.5 whitespace-nowrap rounded-xl border-[2.5px] border-ink px-2.5 pb-1 pt-0.5 text-center leading-tight shadow-[0_3px_0_#1b1b1b] ${b.hot ? "bg-gold" : "bg-white"}`}>
+          <span className={`town-plate -mt-0.5 whitespace-nowrap rounded-xl border-[2.5px] border-ink px-2.5 pb-1 pt-0.5 text-center leading-tight shadow-[0_3px_0_#1b1b1b] ${b.hot ? "bg-gold" : "bg-white"}`}>
             <span className="block font-display text-[15px]">{b.name}</span>
             <span className="block text-[12px] text-ink-2">{b.sub}</span>
           </span>
         </Link>
       ))}
-      {SPOTS.map((sp) => (
-        <button key={sp.id} type="button" onClick={() => tap(sp)} aria-label={`${sp.label}：點一下看小知識`}
-          className="town-spot absolute z-[5] rounded-xl" style={{ left: `${(sp.x / 358) * 100}%`, top: `${(sp.y / 860) * 100}%`, width: `${(sp.w / 358) * 100}%`, height: `${(sp.h / 860) * 100}%` }} />
-      ))}
+      {SPOTS.map((sp) => {
+        const b = boxes[sp.id];
+        return (
+          <button key={sp.id} type="button" data-spot-btn={sp.id} onClick={() => tap(sp)} aria-label={`${sp.label}：點一下看小知識`}
+            className={`town-spot absolute z-[5] rounded-xl ${fact?.id === sp.id ? "on" : ""}`}
+            style={b ? { left: b.l, top: b.t, width: b.w, height: b.h } : { left: `${(sp.x / 358) * 100}%`, top: `${(sp.y / 860) * 100}%`, width: `${(sp.w / 358) * 100}%`, height: `${(sp.h / 860) * 100}%` }} />
+        );
+      })}
       <div className={`owl-walker ${moving ? "moving" : ""}`} aria-hidden
         style={{ left: `${((owlAt.x - OWL_W / 2) / 358) * 100}%`, top: `${((owlAt.y - OWL_H) / 860) * 100}%`, width: `${(OWL_W / 358) * 100}%`, height: `${(OWL_H / 860) * 100}%` }}>
         <span className="owl-shadow" />
         <div className="owl-body h-full"><MyOwlPic sizes="(min-width: 1024px) 70px, 14vw" className="block h-full w-full object-contain object-bottom" /></div>
       </div>
       <p aria-live="polite" className="sr-only">{fact?.text ?? ""}</p>
-      {fact && (
-        <div key={fact.id + fact.text} aria-hidden className="town-fact pointer-events-none absolute z-20 w-max max-w-[64%] -translate-x-1/2 -translate-y-full rounded-2xl border-[3px] border-ink bg-white px-3 py-2 text-[14px] leading-snug shadow-[3px_4px_0_#1b1b1b]"
-          style={{ left: `${(Math.min(Math.max(fact.x, 96), 262) / 358) * 100}%`, top: `calc(${(fact.y / 860) * 100}% - 4px)` }}>
-          {fact.text}
-        </div>
-      )}
+      {fact && <FactBubble key={fact.id + fact.text} f={fact} onClose={() => setFact(null)} />}
     </div>
+  );
+}
+
+/* 小知識的對話框：先放在被點的東西正上方，量好實際大小後再推回地圖裡面，
+   左右不超出地圖邊；上面放不下就改放到那個東西下面，所以不會被地圖邊緣切掉。
+   點對話框可以提早關掉。 */
+function FactBubble({ f, onClose }: { f: Fact; onClose: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = ref.current, box = el?.parentElement;
+      if (!el || !box) return;
+      const W = box.clientWidth, H = box.clientHeight, w = el.offsetWidth, h = el.offsetHeight, pad = 8, gap = 6;
+      const clampX = (x: number) => Math.min(Math.max(x, pad), W - w - pad);
+      const clampY = (y: number) => Math.min(Math.max(y, pad), H - h - pad);
+      const m = box.getBoundingClientRect();
+      const plates = [...box.querySelectorAll(".town-plate")].map((p) => {
+        const r = p.getBoundingClientRect();
+        return { l: r.left - m.left, t: r.top - m.top, r: r.right - m.left, b: r.bottom - m.top };
+      });
+      const overlap = (x: number, y: number, q: { l: number; t: number; r: number; b: number }) =>
+        Math.max(0, Math.min(x + w, q.r) - Math.max(x, q.l)) * Math.max(0, Math.min(y + h, q.b) - Math.max(y, q.t));
+      /* 候選位置：東西正上方／正下方，或剛好躲開某個名牌的上下；左右也試靠左、靠右。
+         蓋到建築名牌扣最多分，蓋到被點的東西扣一點，離東西越遠扣一點，挑分數最好的 */
+      const item = { l: f.l, t: f.top, r: f.r, b: f.bottom };
+      const x0 = clampX(f.cx - w / 2), y0 = clampY(f.top - gap - h);
+      const ys = [f.top - gap - h, f.bottom + gap, (f.top + f.bottom - h) / 2, ...plates.flatMap((p) => [p.t - gap - h, p.b + gap])].map(clampY);
+      const xs = [x0, clampX(f.cx - w + 24), clampX(f.cx - 24), clampX(f.l - gap - w), clampX(f.r + gap)];
+      let best = { x: x0, y: y0, c: Infinity };
+      for (const y of ys) for (const x of xs) {
+        /* 離東西多遠：泡泡邊緣到東西的距離（碰到或蓋在上面就是 0） */
+        const dist = Math.max(0, y - f.bottom, f.top - (y + h)) + Math.max(0, x - f.r, f.l - (x + w));
+        const c = plates.reduce((t, p) => t + overlap(x, y, p), 0) * 50 + overlap(x, y, item) * 50 + dist * 8 + Math.abs(y - y0) * 0.2;
+        if (c < best.c) best = { x, y, c };
+      }
+      setPos({ left: best.x, top: best.y });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [f]);
+  return (
+    <button ref={ref} type="button" onClick={onClose} aria-hidden tabIndex={-1}
+      className="town-fact absolute z-20 w-max max-w-[min(78%,300px)] rounded-2xl [text-wrap:pretty] border-[3px] border-ink bg-white px-3 py-2 text-left text-[14px] leading-snug shadow-[3px_4px_0_#1b1b1b]"
+      style={pos ? { left: pos.left, top: pos.top } : { left: 0, top: 0, visibility: "hidden" }}>
+      {f.text}
+    </button>
   );
 }
