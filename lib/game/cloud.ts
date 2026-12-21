@@ -45,11 +45,19 @@ export function validNick(nick: string) {
 const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; } };
 const setToken = (t: string) => { try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch {} };
 
+/* 伺服器說沒有資料庫（NO_DB）之後，這個分頁就不再打雲端 API，進度只存在這台裝置。
+   記在 sessionStorage：同一個分頁重新整理也不會再試；關掉分頁重開才會再問一次。 */
+const NODB_KEY = "kid-cloud-nodb";
+const noDb = () => { try { return sessionStorage.getItem(NODB_KEY) === "1"; } catch { return false; } };
+
 async function rpc<T = Record<string, unknown>>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  if (noDb()) throw new Error("NO_DB");
   const r = await fetch(API + fn, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(args) });
   let j: unknown = null;
   try { j = await r.json(); } catch {}
-  if (!r.ok) throw new Error((j as { message?: string })?.message || "HTTP " + r.status);
+  const msg = (j as { message?: string })?.message;
+  if (msg === "NO_DB") { try { sessionStorage.setItem(NODB_KEY, "1"); } catch {} throw new Error("NO_DB"); }
+  if (!r.ok) throw new Error(msg || "HTTP " + r.status);
   return j as T;
 }
 
@@ -171,7 +179,7 @@ async function cloudGuest() {
     set({ user: { id: res.id, nickname: res.nickname, guest: true } });
     try { localStorage.removeItem(LOGOUT_KEY); } catch {}
     await cloudPull();
-  } catch (err) { console.warn("guest create failed", err); set({ status: "off" }); }
+  } catch (err) { if ((err as Error).message !== "NO_DB") console.warn("guest create failed", err); set({ status: "off" }); }
 }
 export async function cloudClaim(nick: string, pw: string) {
   const e = validNick(nick); if (e) throw new Error(e);

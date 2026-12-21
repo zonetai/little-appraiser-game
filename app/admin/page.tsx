@@ -36,7 +36,9 @@ async function arpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const r = await fetch(API + fn, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(args) });
   let j: unknown = null;
   try { j = await r.json(); } catch {}
-  if (!r.ok) throw new Error((j as { message?: string })?.message || "HTTP " + r.status);
+  const msg = (j as { message?: string })?.message;
+  /* 開發時沒資料庫，伺服器回 200 但內容是 NO_DB（見 lib/server/rpc.mjs） */
+  if (!r.ok || msg === "NO_DB") throw new Error(msg || "HTTP " + r.status);
   return j as T;
 }
 function friendly(e: unknown) {
