@@ -81,7 +81,7 @@ function Menu({ start }: { start: (li: number) => void }) {
             return (
               <button key={i} onClick={() => start(i)} className="pillow group flex flex-col rounded-[26px] p-4 text-left">
                 <span className="flex items-center gap-3">
-                  <span className="btn-3d grid size-14 shrink-0 place-items-center rounded-[18px] bg-leaf text-white transition-transform group-hover:-rotate-3" style={edge}><I size={32} weight="fill" /></span>
+                  <span className="btn-3d grid size-14 shrink-0 place-items-center rounded-[18px] bg-leaf text-ink transition-transform group-hover:-rotate-3" style={edge}><I size={32} weight="fill" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-display text-[19px] leading-snug">{L.name}</span>
                     <span className="num mt-0.5 block text-[14px] text-ink-3">{L.size} × {L.size} 格</span>
@@ -97,7 +97,7 @@ function Menu({ start }: { start: (li: number) => void }) {
                   ))}
                 </span>
                 <span className="mt-3 flex items-center gap-2 text-[13px]">
-                  {tried ? <><MiniStars n={st} /><span className="font-semibold text-leaf-700">最佳 {st} 星</span></> : <span className="rounded-full bg-line/70 px-2 py-0.5 font-medium text-ink-3">還沒挑戰</span>}
+                  {tried ? <><MiniStars n={st} /><span className="font-semibold text-leaf-700">最佳 {st} 星</span></> : <span className="rounded-full bg-mute px-2 py-0.5 font-medium text-ink-2">還沒挑戰</span>}
                 </span>
               </button>
             );
@@ -173,7 +173,7 @@ function Play({ run, setRun, finish, menu }: { run: Run; setRun: (r: Run) => voi
               <span ref={totalRef} className="num inline-block text-[34px] font-semibold leading-none text-leaf-700">{total}</span>
             </div>
             <div className="relative mt-3 h-3.5 rounded-full bg-paper shadow-[inset_0_0_0_2px_var(--color-line)]">
-              <div className={`h-full rounded-full transition-[width,background-color] duration-500 ${allPlaced ? "bg-leaf" : "bg-line-2"}`} style={{ width: `${pos(total) * 100}%` }} />
+              <div className={`h-full rounded-full transition-[width,background-color] duration-500 ${allPlaced ? "bg-leaf" : "bg-mute"}`} style={{ width: `${pos(total) * 100}%` }} />
               {[t1, t2, t3].map((t, k) => (
                 <span key={k} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${pos(t) * 100}%` }} aria-hidden>
                   <Star size={k === 2 ? 22 : 18} weight="fill" className={allPlaced && total >= t ? "pop text-gold drop-shadow-[0_2px_0_var(--color-gold-700)]" : "text-line-2"} />
@@ -232,7 +232,7 @@ function Play({ run, setRun, finish, menu }: { run: Run; setRun: (r: Run) => voi
 
       <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-paper via-paper/95 to-paper/0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-6">
         <button onClick={() => allPlaced && finish(run)} disabled={!allPlaced}
-          className={`mx-auto flex h-14 w-full max-w-2xl items-center justify-center gap-2 rounded-2xl font-display text-[20px] ${allPlaced ? "btn-3d bg-leaf text-white" : "cursor-not-allowed bg-line-2 text-ink-2 shadow-[0_5px_0_var(--color-line-2)]"}`}
+          className={`mx-auto flex h-14 w-full max-w-2xl items-center justify-center gap-2 rounded-2xl font-display text-[20px] ${allPlaced ? "btn-3d bg-leaf text-ink" : "cursor-not-allowed border-[3px] border-dashed border-ink-3 bg-mute text-ink-2"}`}
           style={allPlaced ? edge : undefined}>
           <FlagCheckered size={22} weight="fill" />
           {allPlaced ? "完成規劃" : <>還要放 <span className="num">{left}</span> 個設施</>}

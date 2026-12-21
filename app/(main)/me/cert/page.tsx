@@ -71,7 +71,7 @@ export default function Cert() {
               const h = HUE[CERT_HUE[i]];
               return (
                 <li key={c.badge} className={`rounded-2xl p-2 ${on ? h.soft : "bg-paper opacity-60"}`}>
-                  <span className={`mx-auto grid size-10 place-items-center rounded-full ${on ? `${h.solid}` : "bg-line text-ink-3"}`}><I size={22} weight="fill" /></span>
+                  <span className={`mx-auto grid size-10 place-items-center rounded-full ${on ? `${h.solid}` : "bg-mute text-ink-2"}`}><I size={22} weight="fill" /></span>
                   <p className={`mt-1 font-display text-[14px] ${on ? h.ink : "text-ink-3"}`}>{c.name}</p>
                   <p className="text-[11px] text-ink-3">{c.full}</p>
                 </li>

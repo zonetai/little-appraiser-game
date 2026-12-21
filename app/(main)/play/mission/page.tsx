@@ -90,7 +90,7 @@ function Menu({ open }: { open: (idx: number) => void }) {
                   <span className="block font-display text-[18px] leading-snug">{m.title}</span>
                   <span className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-ink-2">{m.intro}</span>
                   <span className="mt-2 flex items-center gap-2 text-[13px]">
-                    {st != null ? <><MiniStars n={st} /><span className="font-semibold text-ok-700">已完成</span></> : <span className="rounded-full bg-line/70 px-2 py-0.5 font-medium text-ink-3">尚未完成</span>}
+                    {st != null ? <><MiniStars n={st} /><span className="font-semibold text-ok-700">已完成</span></> : <span className="rounded-full bg-mute px-2 py-0.5 font-medium text-ink-2">尚未完成</span>}
                   </span>
                 </span>
                 <ArrowRight size={18} weight="bold" className="mt-1 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5" />
@@ -115,7 +115,7 @@ function Intro({ r, go, back }: { r: Run; go: () => void; back: () => void }) {
         <div className="relative flex items-end gap-3">
           <img src={stkSrc(stk)} alt={`${MASCOT}貼圖`} className="mascot-in h-28 w-auto shrink-0" />
           <div className="mb-1 min-w-0">
-            <span className="inline-flex items-center gap-1 rounded-full bg-coral px-2.5 py-0.5 text-[13px] font-semibold text-white"><Detective size={15} weight="fill" />新任務</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-coral px-2.5 py-0.5 text-[13px] font-semibold text-ink"><Detective size={15} weight="fill" />新任務</span>
             <h1 className="mt-1.5 font-display text-[23px] leading-snug">{m.title}</h1>
           </div>
         </div>
@@ -125,7 +125,7 @@ function Intro({ r, go, back }: { r: Run; go: () => void; back: () => void }) {
           要做 {m.steps.length} 個關鍵決定，全部做對拿 3 顆星。
         </div>
       </div>
-      <button onClick={go} className="btn-3d rise mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-coral font-display text-[20px] text-white" style={{ ...edge, animationDelay: "120ms" }}>
+      <button onClick={go} className="btn-3d rise mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-coral font-display text-[20px] text-ink" style={{ ...edge, animationDelay: "120ms" }}>
         <Detective size={24} weight="fill" />接下任務
       </button>
     </div>

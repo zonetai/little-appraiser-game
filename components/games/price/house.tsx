@@ -30,7 +30,7 @@ export function cardTone(s: CardState, locked = false) {
 
 /* 卡片角落的小標籤（「比較貴」「第 1 貴」「最像」） */
 export function CornerTag({ children, tone }: { children: React.ReactNode; tone: "ok" | "ng" | "sun" }) {
-  const c = tone === "ok" ? "bg-ok text-white" : tone === "ng" ? "bg-ng text-white" : "bg-sun text-white";
+  const c = tone === "ok" ? "bg-ok text-white" : tone === "ng" ? "bg-ng text-white" : "bg-sun text-ink";
   return (
     <span className={`pop absolute -top-3 right-2 z-10 flex -rotate-3 items-center gap-1 rounded-full px-2.5 py-0.5 font-display text-[14px] shadow-[0_3px_0_rgb(0_0_0/0.12)] ${c}`}>
       {children}

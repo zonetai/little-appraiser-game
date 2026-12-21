@@ -82,7 +82,7 @@ function SubjectCard({ s }: { s: Subj }) {
   return (
     <section className="mt-4 rounded-[26px] border-2 border-sun/50 bg-sun-50 p-3 sm:p-4" aria-label="要估價的房子">
       <div className="flex items-center gap-2.5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-coral text-white shadow-[0_3px_0_var(--color-coral-700)]"><Target size={26} weight="fill" /></span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-coral text-ink shadow-[0_3px_0_var(--color-coral-700)]"><Target size={26} weight="fill" /></span>
         <div>
           <p className="font-display text-[19px] leading-tight">要估價的房子</p>
           <p className="text-[13px] text-ink-2">勘估標的</p>
@@ -117,7 +117,7 @@ function CandCard({ c, k, state, locked, onClick, tag, flags }:
       className={`relative flex min-w-0 flex-col rounded-[22px] border-2 p-2.5 text-left transition-opacity sm:p-3 ${cardTone(state, locked && state === "idle")}`}>
       {tag}
       <span className="flex items-center gap-2">
-        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-sun text-white shadow-[0_3px_0_var(--color-sun-700)]"><T size={24} weight="fill" /></span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-sun text-ink shadow-[0_3px_0_var(--color-sun-700)]"><T size={24} weight="fill" /></span>
         <span className="min-w-0">
           <span className="num block font-display text-[18px] leading-tight">案例 {k + 1}</span>
           <span className={`block truncate text-[13px] text-ink-2 ${bad("type")}`}>{c.type}</span>

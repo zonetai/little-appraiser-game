@@ -178,7 +178,7 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
 function CoolBar({ left, total, runKey }: { left: number; total: number; runKey: number }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-paper via-paper/95 to-paper/0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-6">
-      <button disabled aria-disabled className="relative mx-auto flex h-14 w-full max-w-2xl cursor-not-allowed items-center justify-center gap-2 overflow-hidden rounded-2xl bg-line-2 font-display text-[20px] text-ink-2 shadow-[0_5px_0_var(--color-line-2)]">
+      <button disabled aria-disabled className="relative mx-auto flex h-14 w-full max-w-2xl cursor-not-allowed items-center justify-center gap-2 overflow-hidden rounded-2xl border-[3px] border-dashed border-ink-3 bg-mute font-display text-[20px] text-ink-2">
         <span key={runKey} className="absolute inset-0 origin-left bg-white/45" style={{ animation: `drain ${total * 1000}ms linear both` }} aria-hidden />
         <span className="relative flex items-center gap-2"><HourglassMedium size={22} weight="fill" />先看算法（<span className="num">{left}</span>）</span>
       </button>

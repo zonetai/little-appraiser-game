@@ -121,7 +121,7 @@ function HouseCard({ h, k, state, locked, onClick, tag, reveal, wide }:
       className={`relative flex min-w-0 flex-col rounded-[24px] border-2 p-2.5 text-left transition-opacity sm:p-3.5 ${cardTone(state, locked && state === "idle")}`}>
       {tag}
       <span className="flex items-center gap-2">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sun text-white shadow-[0_3px_0_var(--color-sun-700)]"><T size={26} weight="fill" /></span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sun text-ink shadow-[0_3px_0_var(--color-sun-700)]"><T size={26} weight="fill" /></span>
         <span className="min-w-0">
           <span className="block font-display text-[19px] leading-tight">{L[k]} 房子</span>
           <span className="block truncate text-[13px] text-ink-2">{h.type}</span>
@@ -264,7 +264,7 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
       <div className="mt-3 flex flex-wrap items-center gap-2 text-[15px]">
         <span className="num font-semibold">第 {run.i + 1} <span className="font-normal text-ink-3">/ {ROUND} 題</span></span>
         <span className="ml-auto flex items-center gap-2">
-          <span ref={streakRef} key={st.cur} className={`${st.cur > 0 ? "combo-pop" : ""} flex items-center gap-1 rounded-full px-2.5 py-0.5 font-display ${st.cur >= 5 ? "bg-gold text-white" : "bg-gold-50 text-gold-700"}`}>
+          <span ref={streakRef} key={st.cur} className={`${st.cur > 0 ? "combo-pop" : ""} flex items-center gap-1 rounded-full px-2.5 py-0.5 font-display ${st.cur >= 5 ? "bg-gold text-ink" : "bg-gold-50 text-gold-700"}`}>
             <Fire size={18} weight="fill" className={st.cur > 0 ? `flicker ${st.cur >= 5 ? "text-white" : "text-coral"}` : "text-ink-3"} />連勝 <span className="num text-[18px] font-bold">{st.cur}</span>
           </span>
           <span className="num flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 font-semibold text-ink-2 shadow-card" title="最佳連勝"><Trophy size={16} weight="fill" className="text-gold" />{st.best}</span>

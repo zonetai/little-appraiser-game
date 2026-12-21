@@ -49,7 +49,7 @@ export default function Learn() {
             className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-ink-3" />
           {q && <button onClick={() => setQ("")} aria-label="清除搜尋" className="grid size-8 place-items-center rounded-full text-ink-3 hover:bg-paper"><X size={18} weight="bold" /></button>}
         </label>
-        <button onClick={randomCard} className="btn-3d flex h-13 shrink-0 items-center gap-1.5 rounded-2xl bg-sun px-4 font-display text-[16px] text-white" style={{ "--edge": HUE.sun.edge } as React.CSSProperties}>
+        <button onClick={randomCard} className="btn-3d flex h-13 shrink-0 items-center gap-1.5 rounded-2xl bg-sun px-4 font-display text-[16px] text-ink" style={{ "--edge": HUE.sun.edge } as React.CSSProperties}>
           <Shuffle size={20} weight="bold" />抽一張
         </button>
       </div>

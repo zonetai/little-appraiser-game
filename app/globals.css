@@ -10,8 +10,10 @@
   --color-ink-3: #5b6870;
   --color-line: #1b1b1b;
   --color-line-2: #1b1b1b;
+  /* 灰底（還沒完成、不能按）：淺灰底配 ink-2 字，對比 ≥ 7:1 */
+  --color-mute: #e6edf1;
 
-  --color-brand: #1689c7;
+  --color-brand: #1176ad;
   --color-brand-700: #0e5f8c;
   --color-brand-50: #d9f0fb;
   --color-brand-100: #b8e1f5;
@@ -19,20 +21,20 @@
   --color-gold: #ffc531;
   --color-gold-700: #8a5a00;
   --color-gold-50: #fff1c2;
-  --color-ok: #2e8b3e;
+  --color-ok: #287a36;
   --color-ok-700: #1f6a2c;
   --color-ok-50: #e3f5df;
-  --color-ng: #d9442b;
+  --color-ng: #bf3820;
   --color-ng-700: #a8311d;
   --color-ng-50: #ffe6dd;
 
   /* 遊戲與主題的代表色（底色＋圖示色＋按下去的陰影色） */
   --color-sun: #ffc531;   --color-sun-50: #fff1c2;   --color-sun-700: #8a5a00;
   --color-coral: #ff7a59; --color-coral-50: #ffe6dd; --color-coral-700: #b2452b;
-  --color-sky: #1689c7;   --color-sky-50: #d9f0fb;   --color-sky-700: #0e5f8c;
+  --color-sky: #1176ad;   --color-sky-50: #d9f0fb;   --color-sky-700: #0e5f8c;
   --color-leaf: #5bb549;  --color-leaf-50: #e3f5df;  --color-leaf-700: #2e7a24;
-  --color-grape: #8f6fd8; --color-grape-50: #efe9fc; --color-grape-700: #5b3fa8;
-  --color-teal: #1689c7;  --color-teal-50: #d9f0fb;  --color-teal-700: #0e5f8c;
+  --color-grape: #7556c8; --color-grape-50: #efe9fc; --color-grape-700: #5b3fa8;
+  --color-teal: #1176ad;  --color-teal-50: #d9f0fb;  --color-teal-700: #0e5f8c;
 
   --font-sans: var(--font-huninn), var(--font-noto), "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --font-display: var(--font-goround), var(--font-huninn), var(--font-noto), "PingFang TC", "Microsoft JhengHei", sans-serif;

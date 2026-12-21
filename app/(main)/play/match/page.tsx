@@ -138,7 +138,7 @@ function Play({ pairs, finish }: { pairs: [string, string][]; finish: (moves: nu
               className={`relative aspect-[4/5] w-full rounded-2xl perspective-[800px] sm:aspect-[4/3] lg:aspect-[3/2] ${fx} ${isDone ? "scale-[0.96]" : ""}`}>
               <span className={`absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] transform-3d ${up ? "rotate-y-180" : ""}`}>
                 {/* 背面 */}
-                <span className="absolute inset-0 grid place-items-center rounded-2xl bg-coral text-white shadow-[0_4px_0_var(--color-coral-700)] backface-hidden">
+                <span className="absolute inset-0 grid place-items-center rounded-2xl bg-coral text-ink shadow-[0_4px_0_var(--color-coral-700)] backface-hidden">
                   <span className="absolute inset-1.5 rounded-xl border-2 border-dashed border-white/35" aria-hidden />
                   <PuzzlePiece size={30} weight="fill" className="opacity-90" />
                 </span>
@@ -178,7 +178,7 @@ function Result({ r, again }: { r: Done; again: () => void }) {
         note={<>
           <p className="num flex flex-wrap items-center justify-center gap-x-2">
             <span>最少紀錄 {r.best} 次</span>
-            {r.isNew && <span className="pop rounded-full bg-gold px-2 py-0.5 text-[13px] font-semibold text-white">新紀錄</span>}
+            {r.isNew && <span className="pop rounded-full bg-gold px-2 py-0.5 text-[13px] font-semibold text-ink">新紀錄</span>}
           </p>
           <p className="num mt-1">已完成 {S.matchDone} 局</p>
         </>} />

@@ -195,7 +195,7 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
         </span>
         <span className="ml-auto flex items-center gap-2">
           {run.combo > 1 && (
-            <span ref={comboRef} key={run.combo} className={`combo-pop flex items-center gap-1 rounded-full px-2.5 py-0.5 font-display ${run.combo >= 5 ? "bg-gold text-white" : "bg-gold-50 text-gold-700"}`}>
+            <span ref={comboRef} key={run.combo} className={`combo-pop flex items-center gap-1 rounded-full px-2.5 py-0.5 font-display ${run.combo >= 5 ? "bg-gold text-ink" : "bg-gold-50 text-gold-700"}`}>
               <Fire size={18} weight="fill" className={`flicker ${run.combo >= 5 ? "text-white" : "text-coral"}`} />連對 <span className="num text-[18px] font-bold">{run.combo}</span>
             </span>
           )}
@@ -255,7 +255,7 @@ function Result({ r, again }: { r: Done; again: () => void }) {
         note={<>
           <p className="num flex flex-wrap items-center justify-center gap-x-2">
             <span>最佳紀錄 {r.best} 題</span>
-            {r.isNew && <span className="pop rounded-full bg-gold px-2 py-0.5 text-[13px] font-semibold text-white">新紀錄</span>}
+            {r.isNew && <span className="pop rounded-full bg-gold px-2 py-0.5 text-[13px] font-semibold text-ink">新紀錄</span>}
           </p>
           <p className="num mt-1">答錯 {r.wrong.length} 題 · 最多連對 {r.maxCombo} 題{n < b.at ? ` · 答對 ${b.at} 題可拿徽章` : ""}</p>
         </>} />

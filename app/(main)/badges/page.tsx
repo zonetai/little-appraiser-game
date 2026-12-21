@@ -112,12 +112,12 @@ export default function Badges() {
             const I = iconFor(l.ico);
             return (
               <li key={l.name} className={`relative flex items-center gap-3 rounded-2xl px-2 py-2 ${here ? "bg-gold-50" : ""}`}>
-                {i < LEVELS.length - 1 && <span aria-hidden className={`absolute left-[31px] top-[46px] h-[calc(100%-28px)] w-1 rounded-full ${ready && i < L.idx ? "bg-gold" : "bg-line"}`} />}
-                <span className={`relative z-[1] grid size-11 shrink-0 place-items-center rounded-2xl ${done ? "bg-gold text-white shadow-[0_3px_0_var(--color-gold-700)]" : "bg-paper text-ink-3"}`}>
+                {i < LEVELS.length - 1 && <span aria-hidden className={`absolute left-[31px] top-[46px] h-[calc(100%-28px)] w-1 rounded-full ${ready && i < L.idx ? "bg-gold" : "bg-mute"}`} />}
+                <span className={`relative z-[1] grid size-11 shrink-0 place-items-center rounded-2xl ${done ? "bg-gold text-ink shadow-[0_3px_0_var(--color-gold-700)]" : "bg-paper text-ink-3"}`}>
                   <I size={24} weight={done ? "fill" : "duotone"} />
                 </span>
                 <span className={`flex-1 font-display text-[17px] ${done ? "" : "text-ink-3"}`}>{l.name}</span>
-                {here && <span className="flex items-center gap-1 rounded-full bg-gold px-2.5 py-0.5 text-[13px] font-semibold text-white"><MapPin size={14} weight="fill" />你在這裡</span>}
+                {here && <span className="flex items-center gap-1 rounded-full bg-gold px-2.5 py-0.5 text-[13px] font-semibold text-ink"><MapPin size={14} weight="fill" />你在這裡</span>}
                 <span className={`num w-20 text-right text-[14px] ${done ? "text-ink-2" : "text-ink-3"}`}>{l.xp.toLocaleString()} XP</span>
               </li>
             );

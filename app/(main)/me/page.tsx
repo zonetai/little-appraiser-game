@@ -59,7 +59,7 @@ function Profile() {
         </div>
       </div>
       <div className="mt-4 flex items-center gap-3 rounded-3xl bg-gold-50 p-3">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gold text-white shadow-[0_3px_0_var(--color-gold-700)]"><I size={26} weight="fill" /></span>
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gold text-ink shadow-[0_3px_0_var(--color-gold-700)]"><I size={26} weight="fill" /></span>
         <div className="min-w-0 flex-1">
           <p className="font-display text-[19px]">{L.lv.name}</p>
           <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-white" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="升級進度">

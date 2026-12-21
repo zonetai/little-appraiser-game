@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, Books, GameController, House, Medal, SpeakerHigh, SpeakerSlash, UserCircle } from "@phosphor-icons/react";
 import { useEffect } from "react";
-import { levelOf, levelProgress, toggleSound, useGame, useHydrated } from "@/lib/game/store";
+import { levelOf, levelProgress, toggleSound, toggleZhuyin, useGame, useHydrated } from "@/lib/game/store";
 import { startCloud } from "@/lib/game/cloud";
 import { iconFor } from "@/lib/ui/icons";
 
@@ -51,6 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <LevelChip />
+            <ZhuyinButton />
             <SoundButton />
           </div>
         </div>
@@ -99,6 +100,19 @@ function LevelChip() {
         </span>
       </span>
     </Link>
+  );
+}
+
+/* 注音開關：放在上方列，隨時可以切換；開著時按鈕是黃底 */
+function ZhuyinButton() {
+  const S = useGame();
+  const ready = useHydrated();
+  const on = !ready || S.zhuyin !== false;
+  return (
+    <button onClick={toggleZhuyin} aria-pressed={on} aria-label={on ? "關閉注音" : "打開注音"} title={on ? "關閉注音" : "打開注音"}
+      className={`pillow grid size-11 place-items-center rounded-2xl font-display text-[18px] leading-none ${on ? "!bg-gold text-ink" : "text-ink-2"}`}>
+      <span aria-hidden className="relative">ㄅ{!on && <span className="absolute left-1/2 top-1/2 h-[3px] w-7 -translate-x-1/2 -translate-y-1/2 -rotate-45 rounded-full bg-ink" />}</span>
+    </button>
   );
 }
 
