@@ -4,13 +4,15 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Clock, Copy, DownloadSimple, MagnifyingGlass, ShareNetwork, X } from "@phosphor-icons/react";
-import { addXP, checkBadges, logEvent, toast, update, useGame, useHydrated } from "@/lib/game/store";
+import { addXP, checkBadges, getState, logEvent, toast, update, useGame, useHydrated } from "@/lib/game/store";
 import { sfx } from "@/lib/game/sfx";
 import { burstFrom, floatText } from "@/lib/ui/fx";
 import { faceSrc, stkSrc } from "@/lib/ui/mascot";
 import { cluesOf, commissionFor, fmt, scoreOf, todayKey, type Clue } from "@/lib/games/survey";
 import { Scene } from "@/components/games/survey/Scene";
 import { makeShareCard } from "@/lib/games/shareCard";
+import { lookOf } from "@/lib/owl/look";
+import { owlDataUrl } from "@/lib/owl/draw";
 
 const TIME = 45;
 type Saved = { id: string; p: number; d: number };
@@ -210,7 +212,8 @@ function Result({ c, p, diff, practice, stampRef, onAgain, clues, nfound }:
   const [busy, setBusy] = useState(false);
   const openCard = async () => {
     sfx.click(); setBusy(true);
-    const owl = stkSrc(sc.stars === 3 ? "jingzhun" : sc.stars === 2 ? "zhuanye" : "jiayou");
+    /* 分享圖上的是孩子自己搭配的小泰 */
+    const owl = owlDataUrl(lookOf(getState()));
     const blob = await makeShareCard({ date, title: c.title, client: c.client, stars: sc.stars, acc: sc.acc, diff: fmt(diff), found: nfound, owl });
     setBusy(false);
     if (!blob) return;

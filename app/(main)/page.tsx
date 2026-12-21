@@ -9,7 +9,8 @@ import { daySeed } from "@/lib/game/util";
 import { burstFrom, floatText } from "@/lib/ui/fx";
 import { HUE, worldHue } from "@/lib/ui/hue";
 import { ContentIcon, iconFor } from "@/lib/ui/icons";
-import { MASCOT, stkSrc } from "@/lib/ui/mascot";
+import { MASCOT } from "@/lib/ui/mascot";
+import { Owl } from "@/components/owl/Owl";
 import { LegacyHash } from "@/components/LegacyHash";
 import { TownMap } from "@/components/town/TownMap";
 import { commissionFor, todayKey } from "@/lib/games/survey";
@@ -78,7 +79,7 @@ function Hero() {
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-2.5">
-        <img src="/assets/gxt-head.png" alt="" className="size-11 rounded-full border-[3px] border-ink bg-white" />
+        <span className="block size-11 shrink-0 overflow-hidden rounded-full border-[3px] border-ink bg-white"><Owl head blink={false} className="block size-full" /></span>
         <div className="min-w-0 flex-1">
           <p className="font-display text-[17px]">{ready && S.name ? `嗨，${S.name}！` : "嗨！小估價師"}</p>
           <p className="text-[13px] text-ink-3">{ready ? L.lv.name : "\u00a0"}</p>
@@ -88,8 +89,8 @@ function Hero() {
         </span>
       </div>
       <div className="relative flex items-end gap-1">
-        <button key={k} type="button" onClick={() => { sfx.whoosh(); setK((x) => x + 1); }} className="fly-in w-[clamp(100px,32vw,150px)] shrink-0" aria-label="讓估小泰再飛一次">
-          <img src={stkSrc(done ? "jingzhun" : "xiankan")} alt="估小泰" className="bob w-full" />
+        <button key={k} type="button" onClick={() => { sfx.whoosh(); setK((x) => x + 1); }} className="fly-in w-[clamp(96px,28vw,132px)] shrink-0" aria-label="讓小泰再飛一次">
+          <Owl shadow className="bob block w-full" />
         </button>
         {[0, 1, 2].map((i) => (
           <svg key={`${k}-${i}`} className="feather" style={{ left: 40 + i * 36, top: 60 + (i % 2) * 20, animationDelay: `${0.55 + i * 0.15}s` }} width="20" height="32" viewBox="0 0 22 34" aria-hidden>

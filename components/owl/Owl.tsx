@@ -17,7 +17,7 @@ export function Owl({ look, head = false, blink = true, shadow = false, classNam
   const mine = useLook();
   const l = look ?? mine;
   return (
-    <svg viewBox={head ? VB_HEAD : VB_FULL} className={`owl overflow-visible ${className}`} style={style} role={title ? "img" : undefined}
+    <svg viewBox={head ? VB_HEAD : VB_FULL} className={`owl ${head ? "overflow-hidden" : "overflow-visible"} ${className}`} style={style} role={title ? "img" : undefined}
       aria-label={title} aria-hidden={title ? undefined : true}
       // 內容是自己用固定選項組出來的 SVG（不含使用者輸入的文字）
       dangerouslySetInnerHTML={{ __html: owlInner(l, { blink, shadow, head }) }} />

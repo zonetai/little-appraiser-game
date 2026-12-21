@@ -8,6 +8,7 @@ import { levelOf, levelProgress, toggleSound, toggleZhuyin, useGame, useHydrated
 import { startCloud } from "@/lib/game/cloud";
 import { SketchDefs } from "@/components/art/SketchDefs";
 import { iconFor } from "@/lib/ui/icons";
+import { Owl } from "@/components/owl/Owl";
 
 const NAV = [
   { href: "/", label: "首頁", Icon: House },
@@ -38,7 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           ) : null}
           <Link href="/" className="flex items-center gap-2 rounded-xl pr-1" aria-label="小小估價師大冒險首頁">
-            <img src="/assets/gxt-head.png" alt="" className="size-10 rounded-full border-[3px] border-ink bg-white" width={40} height={40} />
+            <span className="block size-10 shrink-0 overflow-hidden rounded-full border-[3px] border-ink bg-white"><Owl head blink={false} className="block size-full" /></span>
             <span className={`whitespace-nowrap font-display text-[19px] max-[429px]:hidden md:hidden lg:inline ${inGame ? "hidden sm:inline" : ""}`}>小小估價師</span>
           </Link>
           <nav className="ml-2 hidden items-center gap-1 md:flex lg:ml-4" aria-label="主選單">
