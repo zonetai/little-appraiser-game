@@ -7,7 +7,7 @@ import { EASY, tooHardForBasic } from "@/lib/content/easy";
 import { QUIZ, WORLDS, leadEmoji, plain, tierInfo, type QuizQ, type TierId } from "@/lib/content";
 import { addXP, checkBadges, getState, logEvent, readLog, tierOf, toast, tstat, update, useGame, useHydrated, xpMult } from "@/lib/game/store";
 import { sfx } from "@/lib/game/sfx";
-import { shuffle } from "@/lib/game/util";
+import { seeded, shuffle, shuffleOpts } from "@/lib/game/util";
 import { burstFrom } from "@/lib/ui/fx";
 import { worldHue } from "@/lib/ui/hue";
 import { ContentIcon } from "@/lib/ui/icons";
@@ -24,15 +24,10 @@ type Run = {
 const timed = (m: Mode) => m === "challenge" || m === "duel";
 const MODE_NAME: Record<Mode, string> = { practice: "練習模式", challenge: "挑戰模式", review: "錯題本", duel: "約朋友對戰" };
 
-/* 同一個代碼 → 同一組題目（mulberry32） */
-function seeded(seed: number) {
-  let a = seed >>> 0;
-  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
-function seededPick<T>(a: readonly T[], n: number, seed: number) {
-  const r = seeded(seed), b = a.slice();
-  for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
-  return b.slice(0, n);
+/* 同一個代碼 → 同一組題目、同樣的選項順序 */
+function seededPick(a: readonly QuizQ[], n: number, seed: number) {
+  const r = seeded(seed);
+  return shuffle(a, r).slice(0, n).map((q) => shuffleOpts(q, r));
 }
 /* 錯題本：每題看最後一次的作答，最後一次答錯的就還在本子裡 */
 function wrongQs(): QuizQ[] {
@@ -70,7 +65,7 @@ export default function Quiz() {
   const start = useCallback((mode: Mode, world = "all", duel?: Duel) => {
     let tier = tierOf();
     let qs: QuizQ[];
-    if (mode === "review") qs = shuffle(wrongQs()).slice(0, 10);
+    if (mode === "review") qs = shuffle(wrongQs()).slice(0, 10).map((q) => shuffleOpts(q));
     else if (mode === "duel") {
       const d = duel ?? { seed: Math.floor(Math.random() * 2 ** 31) + 1, tier };
       duel = d; tier = d.tier;
@@ -78,7 +73,7 @@ export default function Quiz() {
     } else {
       let p = pool(tier);
       if (mode !== "challenge" && world !== "all") { const p2 = p.filter((q) => q.w === world); if (p2.length >= 4) p = p2; }
-      qs = shuffle(p).slice(0, mode === "challenge" ? 15 : Math.min(10, p.length));
+      qs = shuffle(p).slice(0, mode === "challenge" ? 15 : Math.min(10, p.length)).map((q) => shuffleOpts(q));
     }
     if (!qs.length) return;
     sfx.click();

@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, CheckCircle, Detective, SealCheck, Star } from "
 import { MISSIONS, tierInfo, type Mission, type TierId } from "@/lib/content";
 import { addXP, checkBadges, feedback, getState, logEvent, tierOf, update, useGame, useHydrated, xpMult } from "@/lib/game/store";
 import { sfx } from "@/lib/game/sfx";
+import { shuffleOpts } from "@/lib/game/util";
 import { HUE } from "@/lib/ui/hue";
 import { ContentIcon } from "@/lib/ui/icons";
 import { MASCOT, NG_FACES, OK_FACES, pick, stkSrc } from "@/lib/ui/mascot";
@@ -30,7 +31,9 @@ export default function MissionGame() {
   const [done, setDone] = useState<Done | null>(null);
 
   const open = useCallback((idx: number) => {
-    const m = MISSIONS[idx];
+    /* 每次接任務都把每個決定的選項打亂（題庫裡正確答案大多寫在 B） */
+    const m0 = MISSIONS[idx];
+    const m = { ...m0, steps: m0.steps.map((st) => shuffleOpts(st)) };
     sfx.click();
     setDone(null);
     setRun({ m, idx, started: false, i: 0, correct: 0, chosen: null, results: Array(m.steps.length).fill(null), face: "normal", gain: 0 });
