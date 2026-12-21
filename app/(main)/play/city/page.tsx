@@ -92,7 +92,7 @@ function Menu({ start }: { start: (li: number) => void }) {
                 <span className="mt-1 flex flex-wrap gap-1.5">
                   {Object.entries(L.req).map(([k, c]) => (
                     <span key={k} className="num flex items-center gap-1 rounded-xl bg-paper py-0.5 pl-0.5 pr-2 text-[14px] font-semibold text-ink-2" title={ITEMS[k].name}>
-                      <span className={`grid size-[26px] place-items-center rounded-lg ${HUE[itemHue(k)].soft}`}><CityIcon k={k} size={22} /></span>×{c}
+                      <span className={`grid size-[26px] place-items-center rounded-lg ${HUE[itemHue(k)].soft}`}><CityIcon k={k} size={22} /></span><span className="sr-only">{ITEMS[k].name}</span>×{c}
                     </span>
                   ))}
                 </span>
@@ -231,7 +231,7 @@ function Play({ run, setRun, finish, menu }: { run: Run; setRun: (r: Run) => voi
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-paper via-paper/95 to-paper/0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-6">
-        <button onClick={() => allPlaced && finish(run)} disabled={!allPlaced}
+        <button onClick={() => allPlaced && finish(run)} disabled={!allPlaced} aria-label={allPlaced ? "完成規劃" : `還要放 ${left} 個設施`}
           className={`mx-auto flex h-14 w-full max-w-2xl items-center justify-center gap-2 rounded-2xl font-display text-[20px] ${allPlaced ? "btn-3d bg-leaf text-ink" : "cursor-not-allowed border-[3px] border-dashed border-ink-3 bg-mute text-ink-2"}`}
           style={allPlaced ? edge : undefined}>
           <FlagCheckered size={22} weight="fill" />
