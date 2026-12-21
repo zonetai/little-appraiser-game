@@ -6,6 +6,7 @@ import { ArrowLeft, Books, GameController, House, Medal, SpeakerHigh, SpeakerSla
 import { useEffect } from "react";
 import { levelOf, levelProgress, toggleSound, toggleZhuyin, useGame, useHydrated } from "@/lib/game/store";
 import { startCloud } from "@/lib/game/cloud";
+import { SketchDefs } from "@/components/art/SketchDefs";
 import { iconFor } from "@/lib/ui/icons";
 
 const NAV = [
@@ -26,6 +27,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => { document.documentElement.dataset.zhuyin = S.zhuyin === false ? "off" : "on"; }, [S.zhuyin]);
   return (
     <div className="min-h-dvh">
+      <SketchDefs />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2">跳到主要內容</a>
       <header className="sticky top-0 z-30 border-b-[3px] border-ink bg-white print:hidden">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-3 sm:px-4">

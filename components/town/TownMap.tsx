@@ -24,24 +24,54 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
     { k: "site", x: 222, y: 570, name: "工地", sub: "蓋城市", href: "/play/city" },
     { k: "calc", x: 118, y: 690, name: "計算所", sub: midOpen ? "動手算" : "中階開放", href: "/play/calc", locked: midOpen ? undefined : "中階開放" },
   ];
-  const cloud = (top: number, delay: number) => (
-    <svg className="cloud-drift" style={{ top: `${top}%`, left: 0, animationDelay: `${delay}s` }} width="60" height="26" viewBox="0 0 60 26" aria-hidden>
-      <path d="M8 24q-8 0-6-8q2-6 10-4q2-10 14-8q8 1 10 8q4-6 12-2q8 4 4 14z" fill="#fff" stroke="#1b1b1b" strokeWidth="2.2" strokeLinejoin="round" />
+  /* 雲：跟估小泰貼圖裡的雲同一種——淡藍、底部一塊深一點的藍、細墨線 */
+  const cloud = (top: number, delay: number, w = 64) => (
+    <svg className="cloud-drift" style={{ top: `${top}%`, left: 0, animationDelay: `${delay}s` }} width={w} height={w * 0.45} viewBox="0 0 64 29" aria-hidden>
+      <g filter="url(#sk)" strokeLinejoin="round">
+        <path d="M9 26q-8 0-7-7q1-6 9-5q1-9 11-9q7 0 10 6q4-5 11-3q8 2 7 9q8-1 9 5q0 4-5 4z" fill="#c4e8fa" stroke="#1b1b1b" strokeWidth="2" />
+        <path d="M5 21q22 4 54 0q3 4-4 5H9q-5 0-4-5z" fill="#8fd0f0" />
+      </g>
     </svg>
   );
+  /* 樹：蓬蓬的樹冠（右下一塊陰影、左上一道反光）＋樹幹＋地上的影子 */
+  const tree = (x: number, y: number, r: number, k: number) => (
+    <g key={k} transform={`translate(${x} ${y}) scale(${r / 20})`}>
+      <ellipse cx="0" cy="21" rx="18" ry="4.5" fill="rgba(27,27,27,.15)" stroke="none" />
+      <path d="M-3 6h6v15h-6z" fill="#b97a45" />
+      <path d="M-19 2q-3-12 8-14q2-10 12-9q9-1 11 8q11 1 9 11q-1 9-11 9h-20q-10 0-9-5z" fill="#6cc152" />
+      <path d="M4 7q10 1 13-8q4 10-6 14h-9z" fill="#46a03a" stroke="none" />
+      <path d="M-11-5q2-4 7-4" stroke="#fff" strokeWidth="2.4" fill="none" />
+    </g>
+  );
+  const ROAD = ["M-20 240 C 90 200, 160 300, 250 270 S 380 220, 410 240", "M-20 580 C 100 550, 260 630, 410 580", "M180 -10 C 165 140, 195 240, 175 410 S 185 740, 175 870"];
+  const TUFTS = [[40, 150], [140, 120], [320, 300], [30, 420], [250, 470], [130, 520], [320, 640], [40, 700], [220, 800], [130, 840]];
+  const FLOWERS: [number, number, string][] = [[60, 205, "#ff7a59"], [300, 215, "#ffc531"], [40, 525, "#ffc531"], [320, 520, "#ff7a59"], [150, 660, "#fff"]];
+  const TREES = [[26, 190, 15], [336, 180, 13], [34, 806, 18], [74, 834, 12], [332, 462, 14], [22, 476, 12]];
   return (
-    <div className="relative mx-auto aspect-[358/860] w-full max-w-[440px] overflow-hidden rounded-[26px] bg-[#9bd77f] shadow-card">
+    <div className="relative mx-auto aspect-[358/860] w-full max-w-[440px] overflow-hidden rounded-[26px] bg-[#a6dc86] shadow-card">
       <svg viewBox="0 0 358 860" className="absolute inset-0 h-full w-full" aria-hidden>
-        <path d="M-20 240 C 90 200, 160 300, 250 270 S 380 220, 410 240" fill="none" stroke="#f4e3b5" strokeWidth="34" strokeLinecap="round" />
-        <path d="M-20 240 C 90 200, 160 300, 250 270 S 380 220, 410 240" fill="none" stroke="#1b1b1b" strokeWidth="2.5" strokeDasharray="10 10" />
-        <path d="M-20 580 C 100 550, 260 630, 410 580" fill="none" stroke="#f4e3b5" strokeWidth="34" strokeLinecap="round" />
-        <path d="M-20 580 C 100 550, 260 630, 410 580" fill="none" stroke="#1b1b1b" strokeWidth="2.5" strokeDasharray="10 10" />
-        <path d="M180 -10 C 165 140, 195 240, 175 410 S 185 740, 175 870" fill="none" stroke="#f4e3b5" strokeWidth="28" />
-        <path d="M270 810 q40-30 80 0 q-40 30-80 0z" fill="#7fc8ee" stroke="#1b1b1b" strokeWidth="2.5" />
-        <g fill="#5bb549" stroke="#1b1b1b" strokeWidth="2.5"><circle cx="24" cy="200" r="13" /><circle cx="336" cy="190" r="11" /><circle cx="36" cy="820" r="15" /><circle cx="72" cy="840" r="10" /><circle cx="330" cy="470" r="12" /><circle cx="24" cy="480" r="10" /></g>
+        <g filter="url(#sk-lg)" strokeLinejoin="round" strokeLinecap="round">
+          {/* 草地的深淺色塊與小草 */}
+          <g fill="#95d175"><ellipse cx="70" cy="160" rx="80" ry="40" /><ellipse cx="300" cy="420" rx="70" ry="45" /><ellipse cx="90" cy="760" rx="90" ry="40" /><ellipse cx="290" cy="740" rx="60" ry="30" /></g>
+          <g stroke="#4e9d3c" strokeWidth="2" fill="none">{TUFTS.map(([x, y], i) => <path key={i} d={`M${x} ${y}l2-6 2 6 2-8 2 8`} />)}</g>
+          {/* 路：粗墨線當外框，再蓋米色路面，中間一條淡淡的虛線 */}
+          {ROAD.map((d, i) => <path key={`o${i}`} d={d} fill="none" stroke="#1b1b1b" strokeWidth={i === 2 ? 33 : 39} />)}
+          {ROAD.map((d, i) => <path key={`f${i}`} d={d} fill="none" stroke="#f6e7bd" strokeWidth={i === 2 ? 28 : 34} />)}
+          {ROAD.slice(0, 2).map((d, i) => <path key={`d${i}`} d={d} fill="none" stroke="#d6bd7f" strokeWidth="2.5" strokeDasharray="10 12" />)}
+          {/* 池塘 */}
+          <path d="M262 812 q44-36 92 -2 q-40 34 -92 2z" fill="#8fd0f0" stroke="#1b1b1b" strokeWidth="2.6" />
+          <path d="M286 808q14-8 28 0M300 820q10-5 20 0" stroke="#fff" strokeWidth="2" fill="none" />
+          {/* 小花 */}
+          {FLOWERS.map(([x, y, c], i) => (
+            <g key={i} transform={`translate(${x} ${y})`} stroke="#1b1b1b" strokeWidth="1.4" fill={c}>
+              <circle cx="-3" cy="0" r="2.6" /><circle cx="3" cy="0" r="2.6" /><circle cx="0" cy="-3" r="2.6" /><circle cx="0" cy="3" r="2.6" /><circle r="1.6" fill="#ffc531" />
+            </g>
+          ))}
+        </g>
         <g fill="rgba(27,27,27,.14)"><ellipse cx="78" cy="118" rx="50" ry="7" /><ellipse cx="280" cy="134" rx="48" ry="7" /><ellipse cx="78" cy="358" rx="42" ry="7" /><ellipse cx="290" cy="354" rx="42" ry="7" /><ellipse cx="180" cy="514" rx="62" ry="8" /><ellipse cx="80" cy="672" rx="50" ry="7" /><ellipse cx="288" cy="656" rx="42" ry="7" /><ellipse cx="180" cy="776" rx="42" ry="7" /></g>
+        <g filter="url(#sk)" stroke="#1b1b1b" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">{TREES.map(([x, y, r], i) => tree(x, y, r, i))}</g>
       </svg>
-      {cloud(22, -4)}{cloud(58, -14)}
+      {cloud(20, -4)}{cloud(57, -14, 52)}{cloud(86, -9, 46)}
       {list.map((b) => (
         <Link key={b.k} href={b.locked ? "#" : b.href} aria-disabled={!!b.locked} onClick={(e) => { if (b.locked) e.preventDefault(); }}
           aria-label={b.locked ? `${b.name}（${b.locked}）` : `${b.name}：${b.sub}`}

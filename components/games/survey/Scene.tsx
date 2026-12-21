@@ -4,11 +4,36 @@ import type { Template } from "@/lib/games/survey";
 
 const K = "#1b1b1b";
 
-function Clouds() {
+/* 雲：跟估小泰貼圖的雲一樣——淡藍、底部深一點的藍 */
+function Cloud({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
-    <g fill="#fff" stroke={K} strokeWidth={2.2} strokeLinejoin="round">
-      <path d="M18 40q6-9 15-4q7-8 15 0q8 0 7 7H15q-4-3 3-3z" />
-      <path d="M262 28q6-9 15-4q7-8 15 0q8 0 7 7h-40q-4-3 3-3z" />
+    <g transform={`translate(${x} ${y}) scale(${s})`} strokeLinejoin="round">
+      <path d="M9 26q-8 0-7-7q1-6 9-5q1-9 11-9q7 0 10 6q4-5 11-3q8 2 7 9q8-1 9 5q0 4-5 4z" fill="#c4e8fa" stroke={K} strokeWidth={2} />
+      <path d="M5 21q22 4 54 0q3 4-4 5H9q-5 0-4-5z" fill="#8fd0f0" />
+    </g>
+  );
+}
+function Clouds() {
+  return <g><Cloud x={12} y={22} s={0.8} /><Cloud x={250} y={12} s={0.7} /></g>;
+}
+/* 太陽：一圈短短的光芒 */
+function Sun({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`} stroke={K} strokeLinecap="round">
+      <g strokeWidth={2.6}>{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <path key={a} d="M0-24v-6" transform={`rotate(${a})`} />)}</g>
+      <circle r="16" fill="#ffc531" strokeWidth={2.6} />
+      <path d="M-7-6a9 9 0 0 1 8-5" stroke="#fff" strokeWidth={2.4} fill="none" />
+    </g>
+  );
+}
+/* 樹：蓬蓬的樹冠＋陰影＋反光，r 是大概的半徑 */
+function Tree({ x, y, r, c = "#6cc152" }: { x: number; y: number; r: number; c?: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${r / 20})`} stroke={K} strokeWidth={2.4 * 20 / r} strokeLinejoin="round" strokeLinecap="round">
+      <path d="M-3 6h6v22h-6z" fill="#b97a45" />
+      <path d="M-19 2q-3-12 8-14q2-10 12-9q9-1 11 8q11 1 9 11q-1 9-11 9h-20q-10 0-9-5z" fill={c} />
+      <path d="M4 7q10 1 13-8q4 10-6 14h-9z" fill="#46a03a" stroke="none" />
+      <path d="M-11-5q2-4 7-4" stroke="#fff" fill="none" />
     </g>
   );
 }
@@ -39,10 +64,12 @@ function Cat({ x, y }: { x: number; y: number }) {
 export function Scene({ template, has }: { template: Template; has: Set<string> }) {
   return (
     <svg viewBox="0 0 352 394" className="absolute inset-0 h-full w-full" aria-hidden>
-      <rect width="352" height="394" fill="#eaf6fc" />
-      <Clouds />
-      {template === "apt" ? <Apt has={has} /> : <House has={has} />}
-      <Road bike={has.has("bike")} />
+      <rect width="352" height="394" fill="#e3f4fc" />
+      <g filter="url(#sk)" strokeLinecap="round">
+        <Clouds />
+        {template === "apt" ? <Apt has={has} /> : <House has={has} />}
+        <Road bike={has.has("bike")} />
+      </g>
     </svg>
   );
 }
@@ -58,7 +85,7 @@ function Apt({ has }: { has: Set<string> }) {
           <rect x="300" y="96" width="20" height="8" rx="2" fill="#1689c7" strokeWidth={2} />
         </g>
       ) : (
-        <g strokeWidth={2.5}><circle cx="318" cy="70" r="16" fill="#ffc531" /><path d="M318 44v-6M318 102v-6M292 70h-6M350 70h-6" strokeLinecap="round" /></g>
+        <Sun x={318} y={70} />
       )}
       <g fill="rgba(27,27,27,.14)" stroke="none"><ellipse cx="176" cy="344" rx="84" ry="6" /><ellipse cx="48" cy="344" rx="44" ry="5" /><ellipse cx="300" cy="344" rx="44" ry="5" /></g>
       {has.has("roof") && (
@@ -70,10 +97,10 @@ function Apt({ has }: { has: Set<string> }) {
       <rect x="104" y="92" width="144" height="250" fill={has.has("paint") ? "#f6e2b3" : "#f6ebd9"} strokeWidth={3} />
       <rect x="228" y="93.5" width="18.5" height="247" fill="#e8d7bc" stroke="none" />
       <path d="M104 152h144M104 212h144M104 272h144" strokeWidth={1.8} strokeDasharray="4 4" />
-      <g fill="#fff" strokeWidth={2.4}>
-        <rect x="118" y="106" width="44" height="30" /><rect x="190" y="106" width="44" height="30" />
-        <rect x="118" y="166" width="44" height="30" /><rect x="190" y="166" width="44" height="30" />
-        <rect x="118" y="226" width="44" height="30" /><rect x="190" y="226" width="44" height="30" />
+      <g fill="#cfeaf8" strokeWidth={2.4}>
+        {[[118, 106], [190, 106], [118, 166], [190, 166], [118, 226], [190, 226]].map(([x, y]) => (
+          <g key={`${x}${y}`}><rect x={x} y={y} width="44" height="30" rx="2" /><path d={`M${x + 30} ${y + 6}l-10 10M${x + 38} ${y + 8}l-5 5`} stroke="#fff" strokeWidth={2.6} /><path d={`M${x - 3} ${y + 32}h50`} strokeWidth={3} /></g>
+        ))}
       </g>
       <g strokeWidth={2}><path d="M126 106v30M134 106v30M142 106v30M150 106v30M198 166v30M206 166v30M214 166v30M222 166v30M126 226v30M134 226v30M142 226v30M150 226v30" /></g>
       <g fill="#fff" strokeWidth={2.2}><rect x="240" y="114" width="24" height="16" rx="2" /><rect x="88" y="176" width="24" height="16" rx="2" /></g>
@@ -103,8 +130,7 @@ function Apt({ has }: { has: Set<string> }) {
       )}
       {has.has("park") && (
         <g strokeWidth={3}>
-          <path d="M290 342v-40" strokeWidth={4} /><circle cx="290" cy="286" r="26" fill="#5bb549" />
-          <path d="M330 342v-26" strokeWidth={3.5} /><circle cx="330" cy="304" r="16" fill="#7fcb63" />
+          <Tree x={290} y={304} r={26} /><Tree x={332} y={320} r={16} c="#7fcb63" />
           <rect x="268" y="326" width="40" height="6" rx="2" fill="#ffc531" strokeWidth={2.2} /><path d="M272 332v10M304 332v10" strokeWidth={2.4} />
         </g>
       )}
@@ -137,7 +163,7 @@ function House({ has }: { has: Set<string> }) {
           <path d="M252 162v58M268 162v58M284 162v58M300 162v58M316 162v58M332 162v58" stroke="#5bb549" strokeWidth={3} strokeDasharray="6 6" />
         </g>
       ) : (
-        <g strokeWidth={2.5}><circle cx="318" cy="70" r="16" fill="#ffc531" /><path d="M318 44v-6M318 102v-6M292 70h-6M350 70h-6" strokeLinecap="round" /></g>
+        <Sun x={318} y={70} />
       )}
       <g fill="rgba(27,27,27,.14)" stroke="none"><ellipse cx="176" cy="344" rx="96" ry="6" /></g>
       {/* 透天：三層樓、斜屋頂 */}
@@ -178,7 +204,7 @@ function House({ has }: { has: Set<string> }) {
         </g>
       )}
       {!has.has("school") && (
-        <g strokeWidth={3}><path d="M296 342v-34" strokeWidth={4} /><circle cx="296" cy="296" r="22" fill="#5bb549" /></g>
+        <Tree x={296} y={311} r={22} />
       )}
       {has.has("cat") && <Cat x={156} y={38} />}
     </g>

@@ -120,12 +120,16 @@ function Hero() {
 
 function HouseLine({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 58" className={className} aria-hidden stroke="#1b1b1b" strokeWidth="3" strokeLinejoin="round">
+    <svg viewBox="0 0 64 58" className={className} aria-hidden stroke="#1b1b1b" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" filter="url(#sk)">
+      <path d="M42 10h7v12h-7z" fill="#c9d3d9" strokeWidth="2.5" />
       <rect x="12" y="24" width="40" height="30" fill="#fff" />
+      <path d="M44 25.5h6.5v27H44z" fill="#dcebf3" stroke="none" />
       <path d="M6 28 32 6l26 22z" fill="#ff7a59" />
-      <rect x="27" y="36" width="10" height="18" fill="#1689c7" />
-      <rect x="16" y="32" width="8" height="8" fill="#d9f0fb" strokeWidth="2.5" />
-      <rect x="41" y="32" width="8" height="8" fill="#d9f0fb" strokeWidth="2.5" />
+      <path d="M32 9 54 27H32z" fill="#e35d3d" stroke="none" opacity="0.5" />
+      <path d="M27 54V40q5-5 10 0v14" fill="#1689c7" />
+      <rect x="16" y="32" width="8" height="8" rx="1.5" fill="#cfeaf8" strokeWidth="2.5" />
+      <rect x="41" y="32" width="8" height="8" rx="1.5" fill="#cfeaf8" strokeWidth="2.5" />
+      <path d="M4 54h56" strokeWidth="3" />
     </svg>
   );
 }

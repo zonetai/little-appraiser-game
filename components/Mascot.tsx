@@ -34,7 +34,7 @@ export function Skyline({ className = "" }: { className?: string }) {
       <svg viewBox="0 0 360 24" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-6 w-full">
         <path d="M0 10 Q90 0 180 8 T360 6 V24 H0Z" fill="#9bd77f" />
       </svg>
-      <svg viewBox="0 0 260 60" className="absolute bottom-0 right-3 h-[52px] w-auto sm:right-8 sm:h-[60px]" stroke="#1b1b1b" strokeWidth="2.5" strokeLinejoin="round">
+      <svg viewBox="0 0 260 60" className="absolute bottom-0 right-3 h-[52px] w-auto sm:right-8 sm:h-[60px]" stroke="#1b1b1b" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" filter="url(#sk)">
         <rect x="8" y="28" width="34" height="26" fill="#fff" />
         <path d="M4 30 L25 12 L46 30Z" fill="#ff7a59" />
         <rect x="20" y="40" width="9" height="14" fill="#1689c7" />
