@@ -3,7 +3,7 @@
    規則照舊版 app.js＋tiers.js：初階 60 秒、中階 45 秒、進階 35 秒，各階層題庫不同；
    答對 +5 XP，連續答對 5 題以上再 +5；初階最佳存 tfBest，中階／進階存 t.mid／t.adv.tfBest。 */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle, Circle, Fire, Lightning, Timer, X, XCircle } from "@phosphor-icons/react";
+import { ArrowRight, CheckCircle, Circle, Fire, Lightning, Timer, X, XCircle } from "@phosphor-icons/react";
 import { BADGES, TF, tierInfo, type TfQ, type TierId } from "@/lib/content";
 import { HARD_FOR_BASIC } from "@/lib/content/easy";
 import { GAMES } from "@/lib/game/games";
@@ -17,7 +17,8 @@ import { GameHeader, HowTo, ModeTile, ResultScreen, cheer, useReadLock } from "@
 const G = GAMES.find((g) => g.id === "tf")!;
 const SECS: Record<TierId, number> = { basic: 60, mid: 45, adv: 35 };
 const BADGE: Record<TierId, { id: string; at: number }> = { basic: { id: "speed", at: 15 }, mid: { id: "tf_mid", at: 18 }, adv: { id: "tf_adv", at: 15 } };
-const LOCK_MS = 700;
+/* 換句之後先等一下再接受作答（免得連點跳過一句）；太長的話孩子點了沒反應會以為壞掉 */
+const LOCK_MS = 350;
 
 /* 初階不放有專業名詞（公設比、容積率…）的句子，這些算中階（跟快問快答同一份名單） */
 const hard = (q: TfQ) => HARD_FOR_BASIC.some((w) => q.s.includes(w));
@@ -106,6 +107,8 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
   finishRef.current = finish;
   const over = useRef(false);
   const advT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /* 答錯看解說的時候暫停倒數，不吃掉 60 秒 */
+  const paused = useRef(false);
   const comboRef = useRef<HTMLSpanElement>(null);
 
   /* 預備：3、2、1 之後才開始計時 */
@@ -122,6 +125,7 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
     sfx.click();
     let n = run.secs;
     const id = setInterval(() => {
+      if (paused.current) return;
       n -= 1;
       setLeft(n);
       if (n <= 5 && n > 0) sfx.tick();
@@ -153,13 +157,19 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
     const next: Run = { ...r, chosen: v, correct: r.correct + (good ? 1 : 0), combo, maxCombo: Math.max(r.maxCombo, combo), wrong: good ? r.wrong : [...r.wrong, cq], gain };
     setRun(next);
     if (xp) addXP(xp, "", true);
-    /* 答對 0.6 秒、答錯 1.3 秒後換下一句；題目用完就把這個階層的題庫洗牌接在後面 */
-    advT.current = setTimeout(() => {
-      if (over.current) return;
-      const cur = runRef.current;
-      const qs = cur.i + 1 >= cur.qs.length ? cur.qs.concat(shuffle(pool(cur.tier))) : cur.qs;
-      setRun({ ...cur, qs, i: cur.i + 1, chosen: null });
-    }, good ? 600 : 1300);
+    /* 答對 0.6 秒後換下一句；答錯停 2.5 秒看解說（倒數暫停，點一下可以跳過）。
+       題目用完就把這個階層的題庫洗牌接在後面 */
+    if (!good) paused.current = true;
+    advT.current = setTimeout(goNext, good ? 600 : 2500);
+  };
+  const goNext = () => {
+    clearTimeout(advT.current);
+    paused.current = false;
+    if (over.current) return;
+    const cur = runRef.current;
+    if (cur.chosen === null) return;
+    const qs = cur.i + 1 >= cur.qs.length ? cur.qs.concat(shuffle(pool(cur.tier))) : cur.qs;
+    setRun({ ...cur, qs, i: cur.i + 1, chosen: null });
   };
   const answerRef = useRef(answer);
   answerRef.current = answer;
@@ -233,6 +243,11 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
               <p className="rise mt-3 text-[16px] leading-relaxed text-ink-2" aria-live="polite">
                 <b className={ok ? "text-ok-700" : "text-ng-700"}>{q.t ? "是真的" : "是假的"}</b>：{q.e}
               </p>
+            )}
+            {answered && !ok && (
+              <button type="button" onClick={goNext} className="mt-3 inline-flex min-h-10 items-center gap-1 rounded-full border-[2.5px] border-ink bg-white px-4 font-display text-[15px]">
+                看懂了，下一句<ArrowRight size={16} weight="bold" />
+              </button>
             )}
           </div>
         </>
