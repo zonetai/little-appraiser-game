@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+/* 色票：給孩子的明亮暖色。青綠是主色（估小泰的領結），每個遊戲／主題另有一個代表色，
+   金黃只給 XP 與獎勵，綠／紅只給答對／答錯。 */
+@theme {
+  --color-paper: #fff8ea;
+  --color-card: #ffffff;
+  --color-ink: #24313a;
+  --color-ink-2: #4f5d66;
+  --color-ink-3: #7d8a92;
+  --color-line: #f1e5cc;
+  --color-line-2: #e6d5b3;
+
+  --color-brand: #13858c;
+  --color-brand-700: #0c666c;
+  --color-brand-50: #e2f5f3;
+  --color-brand-100: #c3ebe6;
+
+  --color-gold: #f2a91c;
+  --color-gold-700: #b87806;
+  --color-gold-50: #fff1cf;
+  --color-ok: #2fa35f;
+  --color-ok-700: #1f7d47;
+  --color-ok-50: #e3f6ea;
+  --color-ng: #e5573f;
+  --color-ng-700: #b83c27;
+  --color-ng-50: #fde9e4;
+
+  /* 遊戲與主題的代表色（底色＋圖示色＋按下去的陰影色） */
+  --color-sun: #f5a524;   --color-sun-50: #fff2d4;   --color-sun-700: #b8740a;
+  --color-coral: #f2735a; --color-coral-50: #ffe9e3; --color-coral-700: #c24e37;
+  --color-sky: #3f9ee0;   --color-sky-50: #e2f1fc;   --color-sky-700: #2275b0;
+  --color-leaf: #43ad62;  --color-leaf-50: #e4f6e8;  --color-leaf-700: #2b8247;
+  --color-grape: #8f6fd8; --color-grape-50: #efe9fc; --color-grape-700: #6a4db3;
+  --color-teal: #13858c;  --color-teal-50: #e2f5f3;  --color-teal-700: #0c666c;
+
+  --font-sans: var(--font-fredoka), var(--font-noto), "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-display: var(--font-fredoka), var(--font-huninn), var(--font-noto), "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-num: var(--font-fredoka), var(--font-noto), system-ui, sans-serif;
+
+  --radius-4xl: 2rem;
+  --shadow-card: 0 2px 0 rgb(226 205 160 / 0.45), 0 12px 28px -18px rgb(160 120 40 / 0.35);
+  --shadow-lift: 0 3px 0 rgb(226 205 160 / 0.5), 0 18px 36px -18px rgb(160 120 40 / 0.45);
+
+  --ease-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  body {
+    @apply text-ink antialiased;
+    background: linear-gradient(180deg, #dff3fb 0, #fff8ea 340px) no-repeat, #fff8ea;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid color-mix(in oklab, var(--color-brand) 55%, white); outline-offset: 2px; border-radius: 12px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer components {
+  /* 標題字：jf open 粉圓（只有一種粗細，不要讓瀏覽器硬加粗） */
+  .font-display { font-family: var(--font-display); font-weight: 400; font-synthesis-weight: none; letter-spacing: 0.01em; }
+  .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+  .tap { transition: transform 160ms var(--ease-spring), background-color 160ms, box-shadow 200ms, border-color 160ms; }
+  .tap:active { transform: scale(0.97); }
+
+  /* 立體按鈕：底下一條較深的「厚度」，按下去會沉下去。--edge 設成按鈕顏色的深色版 */
+  .btn-3d {
+    --edge: var(--color-brand-700);
+    box-shadow: 0 5px 0 var(--edge);
+    transition: transform 110ms ease-out, box-shadow 110ms ease-out, background-color 160ms, filter 160ms;
+  }
+  .btn-3d:hover { filter: brightness(1.05); }
+  .btn-3d:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge); }
+  .btn-3d:disabled { transform: none; }
+
+  /* 可以點的白卡：粗一點的邊＋底下的厚度，按下去會沉 */
+  .pillow {
+    background: #fff;
+    border: 2px solid var(--color-line);
+    box-shadow: 0 4px 0 var(--color-line);
+    transition: transform 110ms ease-out, box-shadow 110ms ease-out, border-color 160ms, background-color 160ms;
+  }
+  .pillow:hover { border-color: var(--color-line-2); box-shadow: 0 4px 0 var(--color-line-2); }
+  .pillow:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--color-line-2); }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes sheet { from { transform: translateY(100%); } to { transform: none; } }
+.rise { animation: rise 420ms var(--ease-spring) both; }
+.pop { animation: pop 380ms var(--ease-spring) both; }
+.sheet-in { animation: sheet 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* ---------- 遊戲特效（lib/ui/fx.ts 與各遊戲共用） ---------- */
+.fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+.fx-star { position: absolute; transform: translate(-50%, -50%); animation: fx-star 820ms cubic-bezier(0.2, 0.8, 0.3, 1) both; filter: drop-shadow(0 1px 1px rgb(122 84 16 / 0.25)); }
+@keyframes fx-star {
+  0% { transform: translate(-50%, -50%) scale(0.3) rotate(0); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--r)); opacity: 0; }
+}
+.fx-float { position: absolute; transform: translate(-50%, 0); white-space: nowrap; font: 700 16px/1.4 var(--font-num); color: #7a5410; background: var(--color-gold-50); padding: 2px 9px; border-radius: 9px; box-shadow: 0 6px 14px -8px rgb(122 84 16 / 0.5); animation: fx-float 1100ms ease-out both; }
+@keyframes fx-float {
+  0% { transform: translate(-50%, 8px) scale(0.7); opacity: 0; }
+  18% { transform: translate(-50%, -6px) scale(1.12); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(-50%, -54px) scale(1); opacity: 0; }
+}
+/* 答對：彈一下；答錯：輕輕搖頭 */
+.boing { animation: boing 560ms var(--ease-spring) both; }
+@keyframes boing { 0% { transform: scale(1); } 30% { transform: scale(1.05); } 55% { transform: scale(0.98); } 100% { transform: scale(1); } }
+.shake { animation: shake 440ms ease both; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+/* 估小泰：跳出來、平常輕輕晃、被點到扭一下 */
+.mascot-in { animation: mascot-in 620ms var(--ease-spring) both, bob 2.8s ease-in-out 700ms infinite; }
+@keyframes mascot-in { 0% { transform: scale(0.3) rotate(-14deg); opacity: 0; } 60% { transform: scale(1.12) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+.bob { animation: bob 3s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-1.5deg); } }
+.wiggle { animation: wiggle 720ms ease both; }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-9deg) scale(1.06); } 40% { transform: rotate(8deg) scale(1.04); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
+/* 連擊數字放大、火焰跳動、計時快到時脈動 */
+.combo-pop { animation: combo-pop 520ms var(--ease-spring) both; }
+@keyframes combo-pop { 0% { transform: scale(1.9); } 100% { transform: scale(1); } }
+.flicker { animation: flicker 900ms ease-in-out infinite; transform-origin: 50% 85%; }
+@keyframes flicker { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.18) rotate(-7deg); } }
+.pulse-ng { animation: pulse-ng 1s ease-in-out infinite; }
+@keyframes pulse-ng { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+/* 慶祝卡背後的光芒 */
+.rays { background: repeating-conic-gradient(from 0deg, rgb(224 180 92 / 0.32) 0 11deg, transparent 11deg 30deg); border-radius: 9999px; -webkit-mask: radial-gradient(circle, #000 30%, transparent 68%); mask: radial-gradient(circle, #000 30%, transparent 68%); animation: spin 16s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* 估小泰的對話泡泡 */
+.say { animation: say 2600ms ease both; }
+@keyframes say { 0% { opacity: 0; transform: translateY(6px) scale(0.9); } 10% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-4px); } }
+
+/* 說明文章內文 */
+.prose-kid { font-size: 16px; line-height: 1.85; color: var(--color-ink-2); }
+.prose-kid > * + * { margin-top: .75rem; }
+.prose-kid b, .prose-kid strong { color: var(--color-ink); font-weight: 600; }
+.prose-kid ul:not(.plain) { display: grid; gap: .55rem; }
+.prose-kid ul:not(.plain) > li { position: relative; padding-left: 1.15rem; }
+.prose-kid ul:not(.plain) > li::before { content: ""; position: absolute; left: .1rem; top: .72em; width: .45rem; height: .45rem; border-radius: 99px; background: var(--color-line-2); }
+.prose-kid h3 { font-family: var(--font-display); font-weight: 400; font-size: 18px; color: var(--color-ink); margin-top: 1.25rem; }
+
+/* 列印（證書）：白底、不印背景漸層與畫面特效 */
+@media print {
+  @page { margin: 12mm; }
+  body { background: #fff !important; }
+  .fx-layer { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
