@@ -1,6 +1,8 @@
 "use client";
 /* 估價小鎮地圖：每棟建築是一個玩法，還沒解鎖的建築畫成灰色上鎖，讓孩子看得到下一個目標。
-   建築位置用百分比，地圖跟著寬度等比縮放（設計稿 358×800）。 */
+   建築位置用百分比，地圖跟著寬度等比縮放（設計稿 358×860）。
+   2026-12：加上會動的車、路人、貓、鳥、鴨子（Movers），公園、公車站、捷運站、便利商店、路燈、住家（scenery），
+   升級才蓋好的空地、節日裝飾；點小東西會跳出一句小知識（不給 XP）。 */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -8,7 +10,17 @@ import { LockSimple } from "@phosphor-icons/react";
 import { Owl } from "@/components/owl/Owl";
 import { CARDS, MISSIONS, type GameState } from "@/lib/content";
 import { levelOf } from "@/lib/game/store";
+import { sfx } from "@/lib/game/sfx";
+import { activeSeason } from "@/lib/town/season";
 import { BLD_W, BUILDINGS } from "./buildings";
+import { Movers, ROADS } from "./Movers";
+import { BusStop, Home, Lamp, Lot, MrtEntrance, Park, Store, Tree, XmasTree } from "./scenery";
+
+type Spot = { id: string; x: number; y: number; w: number; h: number; label: string; fact: string };
+/* 節日裝飾的畫法：id 對應 lib/town/season.ts 的 SEASONS，放在廣場左前方 */
+const DECOR: Record<string, React.ReactNode> = {
+  xmas: <XmasTree x={32} y={552} />,
+};
 
 /* 我的小泰平常站在今日委託前面的人行道上（設計稿座標，腳的位置） */
 const OWL_HOME = { x: 90, y: 556 };
@@ -22,7 +34,16 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
   const [owlAt, setOwlAt] = useState(OWL_HOME);
   const [moving, setMoving] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const [fact, setFact] = useState<{ id: string; text: string; x: number; y: number } | null>(null);
+  const factTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /* 減少動態：車、鳥不出現，路人和動物停在原地 */
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    const m = matchMedia("(prefers-reduced-motion: reduce)");
+    const on = () => setStill(m.matches);
+    on(); m.addEventListener("change", on);
+    return () => { m.removeEventListener("change", on); clearTimeout(timer.current); clearTimeout(factTimer.current); };
+  }, []);
   /* 點房子：小泰先跳到那棟房子門口，再換頁（減少動態時直接換頁） */
   const go = (e: React.MouseEvent, b: B) => {
     e.preventDefault();
@@ -53,27 +74,50 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
       </g>
     </svg>
   );
-  /* 樹：蓬蓬的樹冠（右下一塊陰影、左上一道反光）＋樹幹＋地上的影子 */
-  const tree = (x: number, y: number, r: number, k: number) => (
-    <g key={k} transform={`translate(${x} ${y}) scale(${r / 20})`}>
-      <ellipse cx="0" cy="21" rx="18" ry="4.5" fill="rgba(27,27,27,.15)" stroke="none" />
-      <path d="M-3 6h6v15h-6z" fill="#b97a45" />
-      <path d="M-19 2q-3-12 8-14q2-10 12-9q9-1 11 8q11 1 9 11q-1 9-11 9h-20q-10 0-9-5z" fill="#6cc152" />
-      <path d="M4 7q10 1 13-8q4 10-6 14h-9z" fill="#46a03a" stroke="none" />
-      <path d="M-11-5q2-4 7-4" stroke="#fff" strokeWidth="2.4" fill="none" />
-    </g>
-  );
-  const ROAD = ["M-20 240 C 90 200, 160 300, 250 270 S 380 220, 410 240", "M-20 580 C 100 550, 260 630, 410 580", "M180 -10 C 165 140, 195 240, 175 410 S 185 740, 175 870"];
+  const ROAD = ROADS;
   const TUFTS = [[40, 150], [140, 120], [320, 300], [30, 420], [250, 470], [130, 520], [320, 640], [40, 700], [220, 800], [130, 840]];
-  const FLOWERS: [number, number, string][] = [[60, 205, "#ff7a59"], [300, 215, "#ffc531"], [40, 525, "#ffc531"], [320, 520, "#ff7a59"], [150, 660, "#fff"]];
-  const TREES = [[26, 190, 15], [336, 180, 13], [34, 806, 18], [74, 834, 12], [332, 462, 14], [22, 476, 12]];
+  const FLOWERS: [number, number, string][] = [[60, 205, "#ff7a59"], [300, 215, "#ffc531"], [150, 660, "#fff"], [250, 360, "#ff7a59"]];
+  const TREES = [[26, 186, 15], [336, 180, 13], [140, 822, 12], [118, 380, 10]];
+  /* 空地：升到那一級就蓋好一棟房子 */
+  const LOTS = [
+    { x: 8, y: 474, w: 56, lv: 2, wall: "#fff1c2", roof: "#1689c7", roofS: "#0f6fa3" },
+    { x: 188, y: 744, w: 42, lv: 3, wall: "#ffe6dd", roof: "#5bb549", roofS: "#3f9433" },
+    { x: 72, y: 852, w: 56, lv: 4, wall: "#ffffff", roof: "#7556c8", roofS: "#53389c" },
+  ];
+  const LAMPS = [[12, 304], [208, 344], [152, 652], [342, 646]];
+  const season = ready ? activeSeason() : null;
+  /* 點小東西跳出來的小知識（不給 XP） */
+  const SPOTS: Spot[] = [
+    { id: "mrt", x: 194, y: 186, w: 72, h: 62, label: "捷運站", fact: "離捷運近，房子通常比較貴。" },
+    { id: "park", x: 262, y: 404, w: 92, h: 112, label: "公園", fact: "走路就到公園，住起來舒服，附近的房子通常會貴一點。" },
+    { id: "cat", x: 306, y: 508, w: 28, h: 22, label: "貓咪", fact: "喵～貓咪很可愛，但估價師只看跟房子有關的事喔。" },
+    { id: "bus", x: 292, y: 530, w: 66, h: 40, label: "公車站", fact: "家門口就有公車站，出門很方便，這也是加分的條件。" },
+    { id: "store", x: 192, y: 772, w: 72, h: 66, label: "便利商店", fact: "家附近有便利商店、市場，買東西很方便，這叫「生活機能好」。" },
+    { id: "pond", x: 262, y: 782, w: 92, h: 62, label: "池塘", fact: "看得到水的房子很受歡迎，但估價師也會查一下：下大雨會不會淹水？" },
+    { id: "home", x: 112, y: 150, w: 42, h: 48, label: "住家", fact: "這是透天厝：從一樓到頂樓都是同一家人的。" },
+    { id: "home2", x: 6, y: 806, w: 52, h: 46, label: "住家", fact: "房子蓋好到現在過了幾年，叫做「屋齡」。這間是新蓋的喔！" },
+    ...LAMPS.map(([x, y], i) => ({ id: `lamp${i}`, x: x - 6, y: y - 36, w: 22, h: 38, label: "路燈", fact: "晚上路燈亮亮的，走路回家比較安心，大家也比較想住。" })),
+    ...LOTS.map((l, i) => lv >= l.lv
+      ? { id: `lot${i}`, x: l.x - 4, y: l.y - 50, w: l.w + 8, h: 52, label: "新房子", fact: `你升到 Lv.${l.lv}，小鎮蓋好一棟新房子了！小鎮變熱鬧，房子也會更搶手。` }
+      : { id: `lot${i}`, x: l.x - 4, y: l.y - 42, w: l.w + 8, h: 44, label: `空地（Lv.${l.lv} 解鎖）`, fact: `升到 Lv.${l.lv}，這塊空地就會蓋新房子！蓋之前要先查清楚這塊地可以蓋什麼。` }),
+    ...(season ? [{ id: "season", x: 6, y: 484, w: 50, h: 70, label: season.name, fact: season.fact }] : []),
+  ];
+  const tap = (sp: Spot) => {
+    sfx.click();
+    clearTimeout(factTimer.current);
+    setFact({ id: sp.id, text: sp.fact, x: sp.x + sp.w / 2, y: sp.y });
+    factTimer.current = setTimeout(() => setFact(null), 4200);
+  };
   return (
-    <div className="relative mx-auto aspect-[358/860] w-full max-w-[440px] overflow-hidden rounded-[26px] bg-[#a6dc86] shadow-card">
+    <div className="relative mx-auto aspect-[358/860] w-full max-w-[440px] overflow-clip rounded-[26px] bg-[#a6dc86] shadow-card">
       <svg viewBox="0 0 358 860" className="absolute inset-0 h-full w-full" aria-hidden>
         <g filter="url(#sk-lg)" strokeLinejoin="round" strokeLinecap="round">
           {/* 草地的深淺色塊與小草 */}
           <g fill="#95d175"><ellipse cx="70" cy="160" rx="80" ry="40" /><ellipse cx="300" cy="420" rx="70" ry="45" /><ellipse cx="90" cy="760" rx="90" ry="40" /><ellipse cx="290" cy="740" rx="60" ry="30" /></g>
           <g stroke="#4e9d3c" strokeWidth="2" fill="none">{TUFTS.map(([x, y], i) => <path key={i} d={`M${x} ${y}l2-6 2 6 2-8 2 8`} />)}</g>
+          {/* 事務所前的廣場人行道（小泰站的地方），先畫，讓路蓋在它下緣 */}
+          <path d="M-4 536h268q14 0 14 12v20H-4z" fill="#efe3c2" stroke="#1b1b1b" strokeWidth="2.4" />
+          <path d="M30 538v20M70 538v20M110 538v22M150 538v22M190 538v24M230 538v26" stroke="#d6c69b" strokeWidth="2" />
           {/* 路：粗墨線當外框，再蓋米色路面，中間一條淡淡的虛線 */}
           {ROAD.map((d, i) => <path key={`o${i}`} d={d} fill="none" stroke="#1b1b1b" strokeWidth={i === 2 ? 33 : 39} />)}
           {ROAD.map((d, i) => <path key={`f${i}`} d={d} fill="none" stroke="#f6e7bd" strokeWidth={i === 2 ? 28 : 34} />)}
@@ -89,13 +133,25 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
           ))}
         </g>
         <g fill="rgba(27,27,27,.14)"><ellipse cx="78" cy="118" rx="50" ry="7" /><ellipse cx="280" cy="134" rx="48" ry="7" /><ellipse cx="78" cy="358" rx="42" ry="7" /><ellipse cx="290" cy="354" rx="42" ry="7" /><ellipse cx="180" cy="514" rx="62" ry="8" /><ellipse cx="86" cy="732" rx="50" ry="7" /><ellipse cx="292" cy="706" rx="42" ry="7" /></g>
-        <g filter="url(#sk)" stroke="#1b1b1b" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">{TREES.map(([x, y, r], i) => tree(x, y, r, i))}</g>
+        <g filter="url(#sk)" stroke="#1b1b1b" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">
+          {TREES.map(([x, y, r], i) => <Tree key={i} x={x} y={y} r={r} />)}
+          <Park />
+          <BusStop />
+          <MrtEntrance />
+          <Store />
+          <Home x={114} y={196} w={34} wall="#d9f0fb" roof="#ff7a59" />
+          <Home x={10} y={850} w={44} roof="#ffc531" roofS="#eba613" />
+          {LOTS.map((l, i) => (lv >= l.lv ? <Home key={i} x={l.x + (l.w - Math.min(l.w, 48)) / 2} y={l.y} w={Math.min(l.w, 48)} wall={l.wall} roof={l.roof} roofS={l.roofS} /> : <Lot key={i} x={l.x} y={l.y} w={l.w} lv={l.lv} />))}
+          {LAMPS.map(([x, y], i) => <Lamp key={i} x={x} y={y} />)}
+          {season && DECOR[season.id]}
+        </g>
       </svg>
+      <Movers still={still} />
       {cloud(20, -4)}{cloud(57, -14, 52)}{cloud(86, -9, 46)}
       {list.map((b) => (
         <Link key={b.k} href={b.locked ? "#" : b.href} aria-disabled={!!b.locked} onClick={(e) => go(e, b)}
           aria-label={b.locked ? `${b.name}（${b.locked}）` : `${b.name}：${b.sub}`}
-          className="town-bld absolute flex flex-col items-center" style={{ left: `${(b.x / 358) * 100}%`, top: `${(b.y / 860) * 100}%`, width: `${((BLD_W[b.k] + 28) / 358) * 100}%` }}>
+          className="town-bld absolute z-[6] flex flex-col items-center" style={{ left: `${(b.x / 358) * 100}%`, top: `${(b.y / 860) * 100}%`, width: `${((BLD_W[b.k] + 28) / 358) * 100}%` }}>
           <span className={`block ${b.locked ? "opacity-70 grayscale" : ""}`} style={{ width: `${(BLD_W[b.k] / (BLD_W[b.k] + 28)) * 100}%` }}>{BUILDINGS[b.k]}</span>
           {b.locked && <span className="absolute right-[6%] top-0 grid size-8 place-items-center rounded-full border-[3px] border-ink bg-gold"><LockSimple size={15} weight="bold" /></span>}
           <span className={`-mt-0.5 whitespace-nowrap rounded-xl border-[2.5px] border-ink px-2.5 pb-1 pt-0.5 text-center leading-tight shadow-[0_3px_0_#1b1b1b] ${b.hot ? "bg-gold" : "bg-white"}`}>
@@ -104,11 +160,22 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
           </span>
         </Link>
       ))}
+      {SPOTS.map((sp) => (
+        <button key={sp.id} type="button" onClick={() => tap(sp)} aria-label={`${sp.label}：點一下看小知識`}
+          className="town-spot absolute z-[5] rounded-xl" style={{ left: `${(sp.x / 358) * 100}%`, top: `${(sp.y / 860) * 100}%`, width: `${(sp.w / 358) * 100}%`, height: `${(sp.h / 860) * 100}%` }} />
+      ))}
       <div className={`owl-walker ${moving ? "moving" : ""} ${owlAt.x < OWL_HOME.x ? "flip" : ""}`} aria-hidden
         style={{ left: `${((owlAt.x - OWL_W / 2) / 358) * 100}%`, top: `${((owlAt.y - OWL_W * 1.03) / 860) * 100}%`, width: `${(OWL_W / 358) * 100}%` }}>
         <span className="owl-shadow" />
         <div className="owl-body"><div className="owl-face"><Owl className="block w-full" /></div></div>
       </div>
+      <p aria-live="polite" className="sr-only">{fact?.text ?? ""}</p>
+      {fact && (
+        <div key={fact.id + fact.text} aria-hidden className="town-fact pointer-events-none absolute z-20 w-max max-w-[64%] -translate-x-1/2 -translate-y-full rounded-2xl border-[3px] border-ink bg-white px-3 py-2 text-[14px] leading-snug shadow-[3px_4px_0_#1b1b1b]"
+          style={{ left: `${(Math.min(Math.max(fact.x, 96), 262) / 358) * 100}%`, top: `calc(${(fact.y / 860) * 100}% - 4px)` }}>
+          {fact.text}
+        </div>
+      )}
     </div>
   );
 }

@@ -206,3 +206,6 @@
 @keyframes owl-shadow { 0%, 62%, 82%, 100% { transform: scaleX(1); } 70% { transform: scaleX(.8); } }
 @keyframes owl-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16%); } }
 @keyframes owl-shadow-hop { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.7); } }
+.town-spot:hover, .town-spot:focus-visible { background: rgb(255 255 255 / .22); outline: 2.5px dashed #1b1b1b; outline-offset: 0; }
+.town-fact { animation: town-fact .32s var(--ease-spring) both; }
+@keyframes town-fact { from { opacity: 0; scale: .9; } }
