@@ -1,10 +1,9 @@
 "use client";
-/* 城市規劃師的格子地圖：住宅格顯示地價（越高越綠、太低變紅），設施格是實心彩色方塊，河流山地是淡色不能蓋。
+/* 城市規劃師的格子地圖：住宅格顯示地價（越高越綠、太低變紅），設施格是淡色底＋手繪設施圖（CityArt），河流山地是淡色不能蓋。
    play 時可點；結算畫面用 small 版本當縮圖。 */
-import { House } from "@phosphor-icons/react";
 import type { Hue } from "@/lib/ui/hue";
 import { HUE } from "@/lib/ui/hue";
-import { iconFor } from "@/lib/ui/icons";
+import { CityIcon } from "./CityArt";
 import { ITEMS } from "@/lib/games/city";
 
 /* 每種設施的代表色：加分的用綠藍黃紫青，嫌惡設施用珊瑚紅 */
@@ -27,6 +26,7 @@ export function CityGrid({ grid, n, vals, onCell, small = false, disabled = fals
 }) {
   const big = n <= 5, mid = n === 6;
   const ico = small ? 12 : big ? 24 : mid ? 21 : 17;
+  const art = small ? 14 : big ? 40 : mid ? 34 : 28;
   const txt = small ? "text-[9px]" : big ? "text-[15px]" : mid ? "text-[14px]" : "text-[12px]";
   const gap = small ? 2 : n >= 7 ? 3 : 5;
   return (
@@ -35,25 +35,24 @@ export function CityGrid({ grid, n, vals, onCell, small = false, disabled = fals
         const item = ITEMS[g];
         const fixed = !!item?.fixed;
         const v = vals[i];
-        const I = iconFor(item?.ico);
         const h = HUE[itemHue(g)];
         const r = small ? "rounded-[4px]" : n >= 7 ? "rounded-[9px]" : "rounded-xl";
         const look = g === "home" ? homeTone(v ?? 100)
           : fixed ? `${h.soft} ${h.ink} opacity-90`
-          : `${h.solid}`;
+          : `${h.soft}`;
         /* 設施格：墨線外框＋往下推的硬邊陰影，跟全站的按鈕同一種畫法 */
         const shadow = g !== "home" && !fixed ? { boxShadow: small ? "0 0 0 1px #1b1b1b" : "0 0 0 2.5px #1b1b1b, 0 3px 0 2.5px #1b1b1b" } : undefined;
         const label = g === "home" ? `住宅，地價 ${v}` : `${item?.name}${fixed ? "（不能蓋）" : ""}`;
         const content = g === "home" ? (
           <>
-            <House size={ico} weight="fill" className="opacity-35" />
+            <CityIcon k="home" size={ico + 2} className="opacity-40" />
             {!small && <span key={v} className={`num pop -mt-0.5 font-semibold leading-none ${txt}`}>{v}</span>}
           </>
         ) : (
-          <I size={ico + (small ? 0 : 3)} weight={fixed ? "duotone" : "fill"} className={g === "home" ? "" : "pop"} />
+          <span className={fixed ? "opacity-80" : "pop"}><CityIcon k={g} size={art} /></span>
         );
         if (small || !onCell) {
-          return <span key={i} className={`grid aspect-square place-items-center ${r} ${look}`} style={shadow}>{g === "home" ? <House size={ico} weight="fill" className="opacity-35" /> : <I size={ico} weight="fill" />}</span>;
+          return <span key={i} className={`grid aspect-square place-items-center ${r} ${look}`} style={shadow}>{g === "home" ? <CityIcon k="home" size={art} className="opacity-40" /> : <CityIcon k={g} size={art} />}</span>;
         }
         return (
           <button key={i} type="button" aria-label={label} aria-disabled={fixed || disabled || undefined}

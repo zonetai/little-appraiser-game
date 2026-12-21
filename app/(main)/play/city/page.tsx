@@ -10,7 +10,7 @@ import { sfx } from "@/lib/game/sfx";
 import { ITEMS, LEVELS, cityBaseGrid, cityBest, cityRemaining, cityStars, cityTargets, cityValues, legendFor, levelsFor, type CityLevel } from "@/lib/games/city";
 import { burstFrom, floatText, replay } from "@/lib/ui/fx";
 import { HUE } from "@/lib/ui/hue";
-import { ContentIcon } from "@/lib/ui/icons";
+import { CityIcon } from "@/components/games/city/CityArt";
 import { GameHeader, ResultScreen } from "@/components/game/ui";
 import { CityGrid, itemHue } from "@/components/games/city/CityGrid";
 
@@ -92,7 +92,7 @@ function Menu({ start }: { start: (li: number) => void }) {
                 <span className="mt-1 flex flex-wrap gap-1.5">
                   {Object.entries(L.req).map(([k, c]) => (
                     <span key={k} className="num flex items-center gap-1 rounded-xl bg-paper py-0.5 pl-0.5 pr-2 text-[14px] font-semibold text-ink-2" title={ITEMS[k].name}>
-                      <ContentIcon emoji={ITEMS[k].ico} size={26} hue={itemHue(k)} />×{c}
+                      <span className={`grid size-[26px] place-items-center rounded-lg ${HUE[itemHue(k)].soft}`}><CityIcon k={k} size={22} /></span>×{c}
                     </span>
                   ))}
                 </span>
@@ -111,7 +111,7 @@ function Menu({ start }: { start: (li: number) => void }) {
         <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {legendFor(tier).map(([k, v]) => (
             <li key={k} className="flex items-center gap-3 rounded-[20px] bg-white px-3 py-2.5 shadow-card">
-              <ContentIcon emoji={v.ico} size={40} hue={itemHue(k)} />
+              <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${HUE[itemHue(k)].soft}`}><CityIcon k={k} size={34} /></span>
               <span className="min-w-0">
                 <span className="block font-display text-[16px]">{v.name}</span>
                 <span className="block text-[13px] leading-snug text-ink-2">{v.desc}</span>
@@ -201,7 +201,7 @@ function Play({ run, setRun, finish, menu }: { run: Run; setRun: (r: Run) => voi
                   <button key={k} role="radio" aria-checked={on} onClick={() => pickTool(k)}
                     className={`relative flex min-w-0 flex-col items-center gap-0.5 rounded-2xl border-2 px-0.5 pb-1.5 pt-2 transition ${on ? `${h.soft} -translate-y-0.5` : "pillow"}`}
                     style={on ? { borderColor: h.edge, boxShadow: `0 4px 0 ${h.edge}` } : undefined}>
-                    <ContentIcon emoji={it.ico} size={34} hue={itemHue(k)} weight={on ? "fill" : "duotone"} />
+                    <CityIcon k={k} size={34} />
                     <span className="w-full truncate text-center text-[12px] font-semibold leading-tight">{it.name}</span>
                     <span className={`num absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full px-1 text-[12px] font-semibold ${r === null ? "border-2 border-ink bg-white text-ink-2" : r > 0 ? `border-2 border-ink ${h.solid}` : "border-2 border-ink bg-ok text-white"}`}>
                       {r === null ? "∞" : r > 0 ? r : <Check size={13} weight="bold" aria-label="放完了" />}
@@ -211,7 +211,7 @@ function Play({ run, setRun, finish, menu }: { run: Run; setRun: (r: Run) => voi
               })}
             </div>
             <p className="mt-2 flex items-start gap-2 rounded-2xl bg-white/70 px-3 py-2 text-[14px] leading-snug text-ink-2">
-              <ContentIcon emoji={cur.ico} size={24} hue={itemHue(tool)} className="mt-px" />
+              <CityIcon k={tool} size={24} className="mt-px" />
               <span><b className="font-semibold text-ink">{cur.name}</b>：{tool === "home" ? "點設施可以把它移回住宅" : cur.desc}</span>
             </p>
           </div>
