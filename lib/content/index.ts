@@ -34,7 +34,7 @@ export type GameState = {
 export type World = { id: string; name: string; color: string; desc: string };
 export type Card = { w: string; ico: string; t: string; q: string; a: string; tip: string; fun?: string };
 export type QuizQ = { w: string; lv: number; q: string; o: string[]; a: number; e: string; draft?: boolean };
-export type TfQ = { s: string; t: boolean; e: string; lv?: number };
+export type TfQ = { s: string; t: boolean; e: string; lv?: number; draft?: boolean };
 export type Level = { xp: number; name: string; ico: string };
 export type Badge = { id: string; ico: string; name: string; desc: string; tier?: TierId; test: (s: GameState) => boolean };
 export type Tier = { id: TierId; name: string; ico: string; desc: string; unlock: string };

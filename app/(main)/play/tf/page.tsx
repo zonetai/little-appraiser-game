@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, CheckCircle, Circle, Fire, Lightning, Timer, X, XCircle } from "@phosphor-icons/react";
 import { BADGES, TF, tierInfo, type TfQ, type TierId } from "@/lib/content";
-import { HARD_FOR_BASIC } from "@/lib/content/easy";
+import { BASIC_TF_KEEP, EASY_TF } from "@/lib/content/easyTf";
 import { GAMES } from "@/lib/game/games";
 import { addXP, checkBadges, getState, logEvent, tierOf, update, useGame, useHydrated, xpMult } from "@/lib/game/store";
 import { sfx } from "@/lib/game/sfx";
@@ -20,16 +20,16 @@ const BADGE: Record<TierId, { id: string; at: number }> = { basic: { id: "speed"
 /* 換句之後先等一下再接受作答（免得連點跳過一句）；太長的話孩子點了沒反應會以為壞掉 */
 const LOCK_MS = 350;
 
-/* 初階不放有專業名詞（公設比、容積率…）的句子，這些算中階（跟快問快答同一份名單） */
-const hard = (q: TfQ) => HARD_FOR_BASIC.some((w) => q.s.includes(w));
-const basicQ = (q: TfQ) => !((q.lv ?? 1) > 1) && !hard(q);
-const pool = (t: TierId) => TF.filter((q) => (t === "basic" ? basicQ(q) : t === "mid" ? (q.lv || 1) <= 2 : (q.lv || 1) >= 2));
-function deck(t: TierId) {
-  let p = shuffle(pool(t));
-  /* 中階：第 2 級和有專業名詞的基礎句全部＋隨機 8 題一般基礎題 */
-  if (t === "mid") p = shuffle(p.filter((q) => q.lv === 2 || hard(q)).concat(shuffle(p.filter(basicQ)).slice(0, 8)));
-  return p;
-}
+/* 題庫：
+   初階＝國小中年級的生活題（EASY_TF）＋原本第 1 級裡孩子看得懂的（BASIC_TF_KEEP），約 41 題；
+   中階＝第 1 級其他題（比較法、房價所得比這類專業句）＋第 2 級；進階＝第 2 級以上（照舊）。 */
+const KEEP = new Set(BASIC_TF_KEEP);
+const lv1 = (q: TfQ) => (q.lv ?? 1) === 1;
+const BASIC_POOL = [...EASY_TF, ...TF.filter((q) => lv1(q) && KEEP.has(q.s))];
+const MID_POOL = TF.filter((q) => (lv1(q) && !KEEP.has(q.s)) || q.lv === 2);
+const ADV_POOL = TF.filter((q) => (q.lv ?? 1) >= 2);
+const pool = (t: TierId) => (t === "basic" ? BASIC_POOL : t === "mid" ? MID_POOL : ADV_POOL);
+const deck = (t: TierId) => shuffle(pool(t));
 const bestOf = (s: ReturnType<typeof getState>, t: TierId) => (t === "basic" ? s.tfBest : s.t[t]?.tfBest || 0);
 const edge = (h: Hue) => ({ "--edge": HUE[h].edge }) as React.CSSProperties;
 
