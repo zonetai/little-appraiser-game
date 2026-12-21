@@ -7,6 +7,7 @@ import {
 } from "@phosphor-icons/react";
 import { BADGES, CARDS, CERTS, LEVELS, MISSIONS, WORLDS, plain, type Cert } from "@/lib/content";
 import { gameName } from "@/lib/game/names";
+import { Pic } from "@/components/Pic";
 
 const API = "/api/rpc/";
 const ATOK = "kid-admin-token", AUSER = "kid-admin-user";
@@ -157,7 +158,7 @@ function Login({ setup, msg, onSwitch, onDone }: { setup: boolean; msg: string; 
   const input = "h-12 w-full rounded-2xl border-2 border-line bg-white px-3.5 text-[16px] outline-none focus:border-brand";
   return (
     <div className="rise mx-auto mt-6 max-w-sm rounded-4xl bg-white p-6 shadow-card">
-      <img src="/assets/stk-zhuanye.png" alt="估小泰：交給專業的來" className="mx-auto h-28 w-auto" />
+      <Pic h={112} src="/assets/stk-zhuanye.png" alt="估小泰：交給專業的來" className="mx-auto h-28 w-auto" />
       <h1 className="mt-2 text-center font-display text-[24px]">{setup ? "第一次設定後台帳號" : "後台登入"}</h1>
       {msg && <p className="mt-3 rounded-2xl bg-sun-50 px-3 py-2 text-[14px] text-sun-700">{msg}</p>}
       <form onSubmit={submit} className="mt-4 space-y-3">

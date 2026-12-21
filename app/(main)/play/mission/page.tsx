@@ -9,6 +9,7 @@ import { HUE } from "@/lib/ui/hue";
 import { ContentIcon } from "@/lib/ui/icons";
 import { MASCOT, NG_FACES, OK_FACES, pick, stkSrc } from "@/lib/ui/mascot";
 import { Dots, Explain, GameHeader, LockBar, NextBar, Option, ResultScreen, cheer, useReadLock } from "@/components/game/ui";
+import { Pic } from "@/components/Pic";
 
 /* 每個任務開場用的估小泰貼圖（同舊版；中階、進階任務用預設） */
 const MSTK: Record<string, string> = { qc: "tongxiao", committee: "zhuanye", mediation: "ok", bank: "jingda", court: "tiekou", renewal: "xiankan", expro: "xiankan", shop: "qiazhi", ethics: "duck" };
@@ -113,7 +114,7 @@ function Intro({ r, go, back }: { r: Run; go: () => void; back: () => void }) {
       <div className="rise relative mt-3 overflow-hidden rounded-[30px] bg-white p-5 pt-6 shadow-lift">
         <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-coral-50" />
         <div className="relative flex items-end gap-3">
-          <img src={stkSrc(stk)} alt={`${MASCOT}貼圖`} className="mascot-in h-28 w-auto shrink-0" />
+          <Pic h={112} src={stkSrc(stk)} alt={`${MASCOT}貼圖`} className="mascot-in h-28 w-auto shrink-0" />
           <div className="mb-1 min-w-0">
             <span className="inline-flex items-center gap-1 rounded-full bg-coral px-2.5 py-0.5 text-[13px] font-semibold text-ink"><Detective size={15} weight="fill" />新任務</span>
             <h1 className="mt-1.5 font-display text-[23px] leading-snug">{m.title}</h1>

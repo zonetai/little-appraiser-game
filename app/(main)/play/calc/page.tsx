@@ -9,6 +9,7 @@ import { sfx } from "@/lib/game/sfx";
 import { CALC_N, calcGen, calcLockMs, type CalcQ } from "@/lib/games/calc";
 import { MASCOT, NG_FACES, OK_FACES, faceSrc, pick, stkSrc } from "@/lib/ui/mascot";
 import { Dots, Explain, GameHeader, LockBar, ModeTile, NextBar, Option, ResultScreen, cheer, starsFor, useReadLock } from "@/components/game/ui";
+import { Pic } from "@/components/Pic";
 
 type Run = { tier: TierId; qs: CalcQ[]; i: number; score: number; chosen: number | null; results: (boolean | null)[]; face: string; gain: number; wrongRun: number };
 const withUnit = (v: string, u: string) => `${v}${u ? " " + u : ""}`;
@@ -50,7 +51,7 @@ function Menu({ start }: { start: () => void }) {
   if (ready && tier === "basic") {
     return (
       <div className="rise mx-auto max-w-sm pt-6 text-center">
-        <img src={stkSrc("tiekou")} alt={`${MASCOT}：鐵口直斷`} className="bob mx-auto h-36 w-auto" />
+        <Pic h={144} src={stkSrc("tiekou")} alt={`${MASCOT}：鐵口直斷`} className="bob mx-auto h-36 w-auto" />
         <p className="mt-4 inline-flex items-center gap-1 rounded-full bg-grape-50 px-3 py-1 text-[14px] font-semibold text-grape-700"><LockKey size={16} weight="fill" />中階解鎖</p>
         <h1 className="mt-2 font-display text-[24px]">估價計算所是中階以上的遊戲</h1>
         <p className="mt-2 leading-relaxed text-ink-2">集滿初階 13 枚徽章解鎖中階後，就可以來這裡練習容積、折舊、收益法的計算。</p>
@@ -160,7 +161,7 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
           <span className="font-semibold">{MASCOT}這樣算：</span><span className="num">{q.e}</span>
           {!ok && run.wrongRun >= 3 && (
             <span className="mt-3 flex items-start gap-2 rounded-2xl bg-white/80 p-2.5 text-[15px] leading-relaxed text-ink-2">
-              <img src={faceSrc("worried")} alt={`${MASCOT}：擔心`} className="size-10 shrink-0 object-contain" />
+              <Pic w={40} src={faceSrc("worried")} alt={`${MASCOT}：擔心`} className="size-10 shrink-0 object-contain" />
               {MASCOT}提醒：連續錯三題了。拿出紙筆，照上面的算式自己算一次再繼續，不用急。
             </span>
           )}

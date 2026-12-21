@@ -7,6 +7,7 @@ import { BADGES, CARDS, CERTS, MISSIONS } from "@/lib/content";
 import { levelOf, update, useGame, useHydrated } from "@/lib/game/store";
 import { HUE, type Hue } from "@/lib/ui/hue";
 import { iconFor } from "@/lib/ui/icons";
+import { Pic } from "@/components/Pic";
 
 const CERT_HUE: Hue[] = ["leaf", "sky", "grape"];
 
@@ -53,7 +54,7 @@ export default function Cert() {
       {/* 證書本體 */}
       <article className="rise mt-5 rounded-[28px] bg-gradient-to-br from-gold via-[#f7c95a] to-gold p-2 shadow-lift print:mt-0 print:shadow-none" style={{ animationDelay: "80ms" }} aria-label="證書">
         <div className="relative overflow-hidden rounded-[22px] border-2 border-gold/50 bg-[#fffdf6] px-5 pb-6 pt-7 text-center sm:px-10">
-          <img src="/assets/gxt-wink.png" alt="估小泰" className="mx-auto size-24 object-contain sm:size-28" />
+          <Pic sizes="(min-width: 640px) 112px, 96px" src="/assets/gxt-wink.png" alt="估小泰" className="mx-auto size-24 object-contain sm:size-28" />
           <p className="mt-1 text-[14px] font-semibold tracking-[0.2em] text-gold-700">小小估價師大冒險</p>
           <p className="text-[13px] text-ink-3">估專業 ・ 泰安心</p>
           <h2 className="mt-3 font-display text-[26px] leading-snug sm:text-[32px]">{top ? `${top.full}證書` : "學習歷程證明"}</h2>

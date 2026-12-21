@@ -13,6 +13,7 @@ import { Scene } from "@/components/games/survey/Scene";
 import { makeShareCard } from "@/lib/games/shareCard";
 import { lookOf } from "@/lib/owl/look";
 import { owlDataUrl } from "@/lib/owl/draw";
+import { Pic } from "@/components/Pic";
 
 const TIME = 45;
 type Saved = { id: string; p: number; d: number };
@@ -139,7 +140,7 @@ export default function Survey() {
           </div>
 
           <div className="flex items-start gap-2" aria-live="polite">
-            <img key={n} src={last ? faceSrc(last.d > 0 ? "sparkle" : last.d < 0 ? "skeptical" : "smirk") : stkSrc("xiankan")} alt="估小泰" className={`size-[76px] shrink-0 object-contain ${last ? "boing" : ""}`} />
+            <Pic w={76} key={n} src={last ? faceSrc(last.d > 0 ? "sparkle" : last.d < 0 ? "skeptical" : "smirk") : stkSrc("xiankan")} alt="估小泰" className={`size-[76px] shrink-0 object-contain ${last ? "boing" : ""}`} />
             <div key={`b${n}`} className="pop flex-1 rounded-[18px] rounded-tl-[6px] border-[3px] border-ink bg-white px-3 py-2 shadow-[3px_3px_0_#1b1b1b]">
               <p className="font-display text-[17px]">{last ? last.t : "點閃閃的地方找線索！"}</p>
               <p className="zhuyin mt-0.5 text-[16px] text-ink-2">{last ? last.b : "有的線索讓房子變貴、有的變便宜，也有假的！最後價錢由你決定。"}</p>
@@ -174,7 +175,7 @@ function Intro({ c, onGo }: { c: ReturnType<typeof commissionFor>; onGo: () => v
   return (
     <div className="space-y-4 pt-2">
       <div className="relative flex items-end gap-1">
-        <img src={stkSrc("xiankan")} alt="估小泰拿著望遠鏡飛進來" className="fly-in w-[150px] shrink-0" />
+        <Pic w={150} src={stkSrc("xiankan")} alt="估小泰拿著望遠鏡飛進來" className="fly-in w-[150px] shrink-0" />
         {[0, 1, 2].map((i) => (
           <svg key={i} className="feather" style={{ left: 40 + i * 36, top: 60 + (i % 2) * 20, animationDelay: `${0.55 + i * 0.15}s` }} width="20" height="32" viewBox="0 0 22 34" aria-hidden>
             <path d="M11 32C3 24 2 12 11 2c9 10 8 22 0 30z" fill={i === 1 ? "#1689c7" : "#fff"} stroke="#1b1b1b" strokeWidth="2" /><path d="M11 32V8" stroke="#1b1b1b" strokeWidth="1.6" />

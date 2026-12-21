@@ -9,7 +9,8 @@
     "build": "next build",
     "start": "next start -p 3310",
     "db:migrate": "node scripts/db-migrate.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "assets:sized": "node scripts/size-assets.mjs"
   },
   "engines": {
     "node": ">=22"

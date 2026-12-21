@@ -10,6 +10,7 @@ import { cloudEvents, useCloud } from "@/lib/game/cloud";
 import { gameName } from "@/lib/game/names";
 import { HUE, worldHue } from "@/lib/ui/hue";
 import { stkSrc } from "@/lib/ui/mascot";
+import { Pic } from "@/components/Pic";
 
 type Ev = { time: number; game: string; world?: string | null; question?: string | null; chosen?: string | null; correct?: string | null; ok?: boolean | null; extra?: Record<string, unknown> };
 const WRONG_GAMES = ["quiz", "tf", "mission", "comp", "price"];
@@ -98,7 +99,7 @@ export default function Records() {
         </div>
       ) : !data.all.length ? (
         <div className="rise mx-auto mt-8 max-w-sm text-center">
-          <img src={stkSrc("xiankan")} alt="估小泰：現勘中" className="bob mx-auto h-36 w-auto" />
+          <Pic h={144} src={stkSrc("xiankan")} alt="估小泰：現勘中" className="bob mx-auto h-36 w-auto" />
           <p className="mt-3 font-display text-[21px]">還沒有答題紀錄</p>
           <p className="mt-1 leading-relaxed text-ink-2">{user ? "從現在開始，每答一題都會記錄下來。" : "沒登入時紀錄只存在這台裝置；登入後會同步到雲端。"}</p>
           <Link href="/play" className="btn-3d mt-5 inline-flex h-13 items-center rounded-2xl bg-brand px-7 font-display text-[18px] text-white">去遊樂場</Link>

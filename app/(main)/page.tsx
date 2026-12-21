@@ -14,6 +14,7 @@ import { Owl } from "@/components/owl/Owl";
 import { LegacyHash } from "@/components/LegacyHash";
 import { TownMap } from "@/components/town/TownMap";
 import { commissionFor, todayKey } from "@/lib/games/survey";
+import { Pic } from "@/components/Pic";
 
 export default function Home() {
   const S = useGame();
@@ -185,7 +186,7 @@ function DailyCard() {
           <div className="rise mt-4 space-y-3 text-[16px] leading-[1.85]">
             <p>{c.a}</p>
             <div className="flex gap-3 rounded-3xl bg-brand-50 p-3.5 text-[15px] text-ink-2">
-              <img src="/assets/gxt-wink.png" alt="" className="mascot-in size-12 shrink-0 object-contain" />
+              <Pic w={48} src="/assets/gxt-wink.png" alt="" className="mascot-in size-12 shrink-0 object-contain" />
               <p><b className="font-display font-normal text-brand">{MASCOT}小知識　</b>{c.tip}</p>
             </div>
             <Link href="/learn" className="inline-flex items-center gap-1 text-[15px] font-semibold text-brand hover:underline">去知識庫看更多 <ArrowRight size={15} weight="bold" /></Link>

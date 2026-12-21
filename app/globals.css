@@ -130,7 +130,8 @@
 .mascot-in { animation: mascot-in 620ms var(--ease-spring) both, bob 2.8s ease-in-out 700ms infinite; }
 @keyframes mascot-in { 0% { transform: scale(0.3) rotate(-14deg); opacity: 0; } 60% { transform: scale(1.12) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
 .bob { animation: bob 3s ease-in-out infinite; }
-@keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-1.5deg); } }
+/* 只上下動、不轉：圖片轉角度時每一格都要重新取樣，線稿會糊 */
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .wiggle { animation: wiggle 720ms ease both; }
 @keyframes wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-9deg) scale(1.06); } 40% { transform: rotate(8deg) scale(1.04); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
 /* 連擊數字放大、火焰跳動、計時快到時脈動 */

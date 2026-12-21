@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { GXT, MASCOT, faceSrc } from "@/lib/ui/mascot";
 import { replay } from "@/lib/ui/fx";
 import { sfx } from "@/lib/game/sfx";
+import { Pic } from "@/components/Pic";
 
 export function MascotSay({ face = "normal", text, size = 64, className = "", tone = "card" }:
   { face?: string; text: React.ReactNode; size?: number; className?: string; tone?: "card" | "brand" }) {
@@ -18,7 +19,7 @@ export function MascotSay({ face = "normal", text, size = 64, className = "", to
   return (
     <div className={`flex items-end gap-2 ${className}`}>
       <button type="button" onClick={poke} className="shrink-0 rounded-full" aria-label={`戳一下${MASCOT}`}>
-        <img ref={img} src={faceSrc(face)} alt="" width={size} height={size} className="bob object-contain" style={{ width: size, height: size }} />
+        <Pic w={size} ref={img} src={faceSrc(face)} alt="" width={size} height={size} className="bob object-contain" style={{ width: size, height: size }} />
       </button>
       <div className={`zhuyin relative mb-2 rounded-[20px] rounded-bl-[6px] border-[3px] border-ink px-4 py-2.5 text-[16px] shadow-[4px_4px_0_#1b1b1b] ${tone === "brand" ? "bg-brand text-white" : "bg-card text-ink"}`}>
         {extra ?? text}

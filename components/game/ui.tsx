@@ -11,6 +11,7 @@ import { HUE, type Hue } from "@/lib/ui/hue";
 import { MASCOT, STK, faceSrc, stkSrc } from "@/lib/ui/mascot";
 import { sfx } from "@/lib/game/sfx";
 import { markShown } from "@/lib/game/store";
+import { Pic } from "@/components/Pic";
 
 const edge = (h: Hue) => ({ "--edge": HUE[h].edge }) as React.CSSProperties;
 
@@ -79,7 +80,7 @@ export function LockBar({ ms, locked, runKey }: { ms: number; locked: boolean; r
   return (
     <div className="mt-3 overflow-hidden rounded-2xl bg-white shadow-card" role="status">
       <div className="flex items-center gap-2 px-3 py-2 text-[14px] text-ink-2">
-        <img src={faceSrc(locked ? "normal" : "ok")} alt="" className="size-7 object-contain" />
+        <Pic w={28} src={faceSrc(locked ? "normal" : "ok")} alt="" className="size-7 object-contain" />
         {locked ? `${MASCOT}：先把題目看完再作答…` : "看完題目了，可以作答"}
       </div>
       {locked
@@ -121,7 +122,7 @@ export function cheer(el: Element | null | undefined, gain: number) {
 export function Explain({ ok, face, title, gain, children, innerRef }: { ok: boolean; face: string; title: string; gain?: number; children: React.ReactNode; innerRef?: React.Ref<HTMLDivElement> }) {
   return (
     <div ref={innerRef} className={`rise mt-5 flex gap-3 rounded-[26px] border-2 p-4 ${ok ? "border-ok/30 bg-ok-50" : "border-ng/25 bg-ng-50"}`} aria-live="polite">
-      <img src={faceSrc(face)} alt={`${MASCOT}的表情`} className="mascot-in size-16 shrink-0 object-contain" />
+      <Pic w={64} src={faceSrc(face)} alt={`${MASCOT}的表情`} className="mascot-in size-16 shrink-0 object-contain" />
       <div className="min-w-0 text-[16px] leading-[1.8]">
         <p className={`flex flex-wrap items-center gap-x-2 font-display text-[19px] ${ok ? "text-ok-700" : "text-ng-700"}`}>
           {title}
@@ -185,7 +186,7 @@ export function ResultScreen({ sticker, label, score, of, stars, title, note, on
     <div ref={box} className="rise mx-auto max-w-md overflow-x-clip pt-1 text-center">
       <div className="relative mx-auto grid h-48 w-48 place-items-center">
         {stars >= 2 && <span className="rays absolute -inset-10" aria-hidden />}
-        <img src={stkSrc(sticker)} alt={`${MASCOT}：${(STK[sticker] ?? STK.jiayou)[0]}`} className="mascot-in relative h-44 w-auto" />
+        <Pic h={176} src={stkSrc(sticker)} alt={`${MASCOT}：${(STK[sticker] ?? STK.jiayou)[0]}`} className="mascot-in relative h-44 w-auto" />
       </div>
       <div className="mt-1"><StarRow n={stars} /></div>
       <p className="mt-3 text-[15px] font-medium text-ink-3">{label}</p>

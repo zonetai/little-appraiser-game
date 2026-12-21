@@ -12,6 +12,7 @@ import { worldHue } from "@/lib/ui/hue";
 import { ContentIcon } from "@/lib/ui/icons";
 import { NG_FACES, OK_FACES, pick } from "@/lib/ui/mascot";
 import { Dots, Explain, GameHeader, LockBar, ModeTile, NextBar, Option, ResultScreen, cheer, starsFor, useReadLock } from "@/components/game/ui";
+import { Pic } from "@/components/Pic";
 
 type Mode = "practice" | "challenge" | "review" | "duel";
 type Duel = { seed: number; tier: TierId; them?: { name: string; score: number } };
@@ -109,7 +110,7 @@ export default function Quiz() {
 function Invite({ d, go, skip }: { d: Duel; go: () => void; skip: () => void }) {
   return (
     <div className="rise mx-auto max-w-md pt-4 text-center">
-      <img src="/assets/stk-tiekou.png" alt="估小泰：鐵口直斷" className="mascot-in mx-auto h-44 w-auto" />
+      <Pic h={176} src="/assets/stk-tiekou.png" alt="估小泰：鐵口直斷" className="mascot-in mx-auto h-44 w-auto" />
       <p className="mt-2 rounded-full border-[3px] border-ink bg-gold px-3 py-1 font-display text-[15px] inline-block">約朋友對戰・{tierInfo(d.tier).name}</p>
       {d.them ? (
         <h1 className="mt-4 font-display text-[26px] leading-snug">{d.them.name} 答對了 <span className="num text-[34px] text-brand">{d.them.score}</span> 題<br />換你挑戰同一組題目！</h1>

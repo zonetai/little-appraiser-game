@@ -8,6 +8,7 @@ import { HUE, type Hue } from "@/lib/ui/hue";
 import { iconFor } from "@/lib/ui/icons";
 import { GXT, STK } from "@/lib/ui/mascot";
 import { MascotSay } from "@/components/Mascot";
+import { Pic } from "@/components/Pic";
 
 const GROUPS: { id: TierId; name: string; hue: Hue }[] = [
   { id: "basic", name: "初階", hue: "leaf" },
@@ -86,7 +87,7 @@ export default function Badges() {
                 return (
                   <li key={b.id} className="flex flex-col items-center text-center">
                     <span className={`relative grid aspect-square w-full max-w-[132px] place-items-center rounded-[22px] ${on ? "" : "border-[2.5px] border-dashed border-ink/30 bg-white/60"}`}>
-                      <img src={artOf(b.id)} alt="" loading="lazy" className={on ? "sticker-cut w-[92%]" : "w-[70%] opacity-[0.12] brightness-0"}
+                      <Pic w={121} src={artOf(b.id)} alt="" loading="lazy" className={on ? "sticker-cut w-[92%]" : "w-[70%] opacity-[0.12] brightness-0"}
                         style={on ? { transform: `rotate(${TILT[i % TILT.length]}deg)` } : undefined} />
                       {!on && <LockSimple size={22} weight="bold" className="absolute text-ink/40" aria-hidden />}
                       {on && <span className="absolute -right-1 -top-1 grid size-7 place-items-center rounded-full border-[2.5px] border-ink bg-ok text-white"><Check size={14} weight="bold" /></span>}

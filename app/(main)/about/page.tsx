@@ -4,6 +4,7 @@ import { BookOpen, ClockCounterClockwise, Copyright, Feather, Hammer, ShieldChec
 import { A, ArticleHead, Block } from "@/components/Article";
 import { GxtGallery } from "@/components/GxtGallery";
 import { GXT } from "@/lib/ui/mascot";
+import { Pic } from "@/components/Pic";
 
 export const metadata: Metadata = { title: "關於本站", description: "小小估價師大冒險的製作說明、吉祥物估小泰、資料來源與授權。" };
 
@@ -52,7 +53,7 @@ export default function About() {
       <Block id="mascot" title="吉祥物：估小泰（Goodtime）" Icon={Feather} hue="teal">
         <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
           <div className="text-center">
-            <img src="/assets/gxt-normal.png" alt="估小泰" className="mx-auto w-40 object-contain" />
+            <Pic w={160} src="/assets/gxt-normal.png" alt="估小泰" className="mx-auto w-40 object-contain" />
             <p className="mt-1 font-display text-[17px] text-brand">估專業 ・ 泰安心</p>
           </div>
           <div>
@@ -88,7 +89,7 @@ export default function About() {
         <h3>LINE 情境貼圖</h3>
         <div className="grid grid-cols-3 gap-2">
           {[["stk-xiankan.png", "現勘中"], ["stk-jingda.png", "精打細算"], ["stk-tai-jingzhun.png", "泰精準"]].map(([f, a]) => (
-            <img key={f} src={`/assets/${f}`} alt={a} loading="lazy" className="w-full rounded-2xl bg-paper object-contain p-2" />
+            <Pic sizes="(min-width: 768px) 220px, 30vw" key={f} src={`/assets/${f}`} alt={a} loading="lazy" className="w-full rounded-2xl bg-paper object-contain p-2" />
           ))}
         </div>
         <p className="text-[14px] text-ink-3">網站中的情境貼圖（加油、早安、晚安、立馬處理、現勘中、掐指一算、精打細算、泰精準、泰崩潰、辛苦了、謝謝你、慶祝一下、鐵口直斷、交給專業的來、真的 duck 不必、Deadline、通宵趕報告、生日快樂與節慶款）取自第一波 LINE 貼圖設計，用在首頁問候、任務開場與升級慶祝。</p>

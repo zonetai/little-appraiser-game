@@ -10,6 +10,7 @@ import { HUE, worldHue } from "@/lib/ui/hue";
 import { ContentIcon } from "@/lib/ui/icons";
 import { MASCOT, stkSrc } from "@/lib/ui/mascot";
 import { MascotSay } from "@/components/Mascot";
+import { Pic } from "@/components/Pic";
 
 const WKEY = "kid-appraiser-learn-world";
 
@@ -91,7 +92,7 @@ export default function Learn() {
         </ul>
       ) : (
         <div className="rise mt-8 text-center">
-          <img src={stkSrc("duck")} alt={`${MASCOT}：真的 duck 不必`} className="bob mx-auto h-36 w-auto" />
+          <Pic h={144} src={stkSrc("duck")} alt={`${MASCOT}：真的 duck 不必`} className="bob mx-auto h-36 w-auto" />
           <p className="mt-3 font-display text-[20px]">找不到相關的卡片</p>
           <p className="mt-1 text-ink-2">換個關鍵字試試看。</p>
         </div>
@@ -131,7 +132,7 @@ function KCard({ c, i, read, open, onToggle }: { c: Card; i: number; read: boole
         <div className="rise space-y-3 px-4 pb-4 text-[16px] leading-[1.85]">
           <p>{c.a}</p>
           <div className="flex gap-3 rounded-3xl bg-brand-50 p-3.5 text-[15px] text-ink-2">
-            <img src="/assets/gxt-wink.png" alt="" className="mascot-in size-11 shrink-0 object-contain" />
+            <Pic w={44} src="/assets/gxt-wink.png" alt="" className="mascot-in size-11 shrink-0 object-contain" />
             <p><b className="font-display font-normal text-brand">{MASCOT}小知識　</b>{c.tip}</p>
           </div>
           {c.fun && (
