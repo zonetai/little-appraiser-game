@@ -93,7 +93,8 @@ export const cluesOf = (c: Commission) => c.clues.map((id) => CLUES[c.template][
 export function scoreOf(diff: number, truth: number) {
   const xp = diff <= 0.5 ? 40 : diff <= 1 ? 30 : diff <= 2 ? 20 : 10;
   const acc = Math.max(0, Math.min(100, Math.round(100 - (diff / truth) * 100)));
-  const stars = diff <= 0.5 ? 3 : diff <= 1.5 ? 2 : 1;
+  /* 星星跟著準度：90% 以上 3 顆、80% 以上 2 顆、其他 1 顆（結果頁和分享圖都用這個） */
+  const stars = acc >= 90 ? 3 : acc >= 80 ? 2 : 1;
   return { xp, acc, stars };
 }
 export const fmt = (n: number) => (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, "");

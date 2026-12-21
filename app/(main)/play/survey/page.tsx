@@ -13,6 +13,7 @@ import { Scene } from "@/components/games/survey/Scene";
 import { makeShareCard } from "@/lib/games/shareCard";
 import { myOwlOf, srcOf } from "@/lib/owl/mine";
 import { Pic } from "@/components/Pic";
+import { StarRow } from "@/components/game/ui";
 
 const TIME = 45;
 type Saved = { id: string; p: number; d: number };
@@ -95,6 +96,8 @@ export default function Survey() {
 
       {phase === "play" && (
         <div className="space-y-3 lg:grid lg:grid-flow-dense lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:content-start lg:gap-x-6 lg:gap-y-3 lg:space-y-0 [&>*]:lg:col-start-2">
+          {/* 計時和價格滑桿黏在頂部列下面：手機上往下看場景時，倒數和價錢一直看得到 */}
+          <div className="sticky top-16 z-20 -mx-1 space-y-2 bg-paper/95 px-1 pb-2 pt-1 backdrop-blur-sm lg:static lg:mx-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
           <div className="flex items-center gap-3 px-1">
             <div className="min-w-0 flex-1">
               <p className="font-display text-[14px] text-brand-700">現勘中{practice ? "・練習" : ""}</p>
@@ -115,6 +118,7 @@ export default function Survey() {
             <p className="flex justify-between text-[13px] text-ink-3">
               <span>{Math.floor(c.start * 0.7)} 萬</span><span>{found.length ? "看線索，拉到你覺得對的價錢" : `${c.client}說附近大概 ${c.start} 萬`}</span><span>{Math.ceil(c.start * 1.3)} 萬</span>
             </p>
+          </div>
           </div>
 
           <div className="relative aspect-[352/394] overflow-hidden rounded-[22px] shadow-card lg:!col-start-1 lg:row-span-5 lg:row-start-1 lg:self-start">
@@ -238,6 +242,7 @@ function Result({ c, p, diff, practice, stampRef, onAgain, clues, nfound }:
           <div><p className="text-[14px]">我估</p><p className="num text-[40px] font-extrabold leading-none">{fmt(p)}<span className="font-display text-[15px]"> 萬</span></p></div>
           <div><p className="text-[14px]">估小泰估</p><p className="num text-[40px] font-extrabold leading-none text-brand">{fmt(c.truth)}<span className="font-display text-[15px]"> 萬</span></p></div>
         </div>
+        <div className="mt-3"><StarRow n={sc.stars} /></div>
         <p className="mt-3 rounded-xl border-[2.5px] border-ink bg-gold-50 px-3 py-2 text-[15px]">只差 <b className="num text-[20px]">{fmt(diff)}</b> 萬，準度 <b className="num text-[20px]">{sc.acc}%</b></p>
         <div ref={stampRef} className="stamp absolute -right-2 -top-4 flex size-24 flex-col items-center justify-center rounded-full border-[5px] border-ng bg-white/70 font-display leading-tight text-ng">
           <span className="text-[12px]">估小泰認證</span><span className="text-[22px]">估好了</span><span className="num text-[12px]">{date}</span>
