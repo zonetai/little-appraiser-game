@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 /* 舊網址（GitHub Pages 時代的 *.html 與 #hash）都要能用：搬家轉址、孩子的書籤、老師發的連結 */
 const nextConfig: NextConfig = {
+  // 左下角的 Next.js 開發指示鈕在 375px 會蓋住底部導覽的「首頁」；出錯時仍會跳出來
+  devIndicators: false,
   async redirects() {
     return [
       { source: "/index.html", destination: "/", permanent: true },
