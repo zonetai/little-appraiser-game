@@ -47,7 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               const on = isActive(path, href);
               return (
                 <Link key={href} href={href} aria-current={on ? "page" : undefined}
-                  className={`tap flex items-center gap-1.5 whitespace-nowrap rounded-2xl px-3 py-2 text-[16px] lg:px-3.5 ${on ? "bg-brand font-display text-white shadow-[0_0_0_3px_#1b1b1b,0_4px_0_3px_#1b1b1b]" : "text-ink-2 hover:bg-gold-50 hover:text-ink"}`}>
+                  className={`tap flex items-center gap-1 whitespace-nowrap rounded-2xl px-2 py-2 text-[16px] lg:gap-1.5 lg:px-3.5 ${on ? "bg-brand font-display text-white shadow-[0_0_0_3px_#1b1b1b,0_4px_0_3px_#1b1b1b]" : "text-ink-2 hover:bg-gold-50 hover:text-ink"}`}>
                   <Icon size={18} weight={on ? "fill" : "regular"} />{label}
                 </Link>
               );
@@ -99,7 +99,7 @@ function LevelChip() {
       <span className="grid size-9 place-items-center rounded-xl border-2 border-ink bg-gold text-ink"><I size={22} weight="fill" /></span>
       <span className="leading-tight">
         <span className="block font-display text-[14px]">{L.lv.name}</span>
-        <span className="mt-1 block h-2.5 w-[68px] overflow-hidden rounded-full border-2 border-ink bg-white" aria-hidden>
+        <span className="mt-1 block h-2.5 w-[50px] overflow-hidden rounded-full border-2 border-ink bg-white min-[400px]:w-[68px] md:w-[56px] lg:w-[68px]" aria-hidden>
           <span className="block h-full bg-brand transition-[width] duration-700" style={{ width: `${Math.max(6, pct)}%` }} />
         </span>
       </span>
