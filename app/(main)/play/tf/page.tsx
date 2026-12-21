@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle, Circle, Fire, Lightning, Timer, X, XCircle } from "@phosphor-icons/react";
 import { BADGES, TF, tierInfo, type TfQ, type TierId } from "@/lib/content";
+import { HARD_FOR_BASIC } from "@/lib/content/easy";
 import { GAMES } from "@/lib/game/games";
 import { addXP, checkBadges, getState, logEvent, tierOf, update, useGame, useHydrated, xpMult } from "@/lib/game/store";
 import { sfx } from "@/lib/game/sfx";
@@ -18,11 +19,14 @@ const SECS: Record<TierId, number> = { basic: 60, mid: 45, adv: 35 };
 const BADGE: Record<TierId, { id: string; at: number }> = { basic: { id: "speed", at: 15 }, mid: { id: "tf_mid", at: 18 }, adv: { id: "tf_adv", at: 15 } };
 const LOCK_MS = 700;
 
-const pool = (t: TierId) => TF.filter((q) => (t === "basic" ? !((q.lv ?? 1) > 1) : t === "mid" ? (q.lv || 1) <= 2 : (q.lv || 1) >= 2));
+/* 初階不放有專業名詞（公設比、容積率…）的句子，這些算中階（跟快問快答同一份名單） */
+const hard = (q: TfQ) => HARD_FOR_BASIC.some((w) => q.s.includes(w));
+const basicQ = (q: TfQ) => !((q.lv ?? 1) > 1) && !hard(q);
+const pool = (t: TierId) => TF.filter((q) => (t === "basic" ? basicQ(q) : t === "mid" ? (q.lv || 1) <= 2 : (q.lv || 1) >= 2));
 function deck(t: TierId) {
   let p = shuffle(pool(t));
-  /* 中階：第 2 級全部＋隨機 8 題基礎題 */
-  if (t === "mid") p = shuffle(p.filter((q) => q.lv === 2).concat(shuffle(p.filter((q) => !((q.lv ?? 1) > 1))).slice(0, 8)));
+  /* 中階：第 2 級和有專業名詞的基礎句全部＋隨機 8 題一般基礎題 */
+  if (t === "mid") p = shuffle(p.filter((q) => q.lv === 2 || hard(q)).concat(shuffle(p.filter(basicQ)).slice(0, 8)));
   return p;
 }
 const bestOf = (s: ReturnType<typeof getState>, t: TierId) => (t === "basic" ? s.tfBest : s.t[t]?.tfBest || 0);
@@ -148,11 +152,11 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
     const next: Run = { ...r, chosen: v, correct: r.correct + (good ? 1 : 0), combo, maxCombo: Math.max(r.maxCombo, combo), wrong: good ? r.wrong : [...r.wrong, cq], gain };
     setRun(next);
     if (xp) addXP(xp, "", true);
-    /* 答對 0.6 秒、答錯 1.3 秒後換下一句；題目用完就整副 TF 洗牌接在後面（照舊版） */
+    /* 答對 0.6 秒、答錯 1.3 秒後換下一句；題目用完就把這個階層的題庫洗牌接在後面 */
     advT.current = setTimeout(() => {
       if (over.current) return;
       const cur = runRef.current;
-      const qs = cur.i + 1 >= cur.qs.length ? cur.qs.concat(shuffle(TF)) : cur.qs;
+      const qs = cur.i + 1 >= cur.qs.length ? cur.qs.concat(shuffle(pool(cur.tier))) : cur.qs;
       setRun({ ...cur, qs, i: cur.i + 1, chosen: null });
     }, good ? 600 : 1300);
   };

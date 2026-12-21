@@ -3,6 +3,7 @@
    約朋友對戰（同一組 10 題，網址帶著題組代碼和分數，朋友打開就是同一組題目）。規則與計分照舊版 app.js＋tiers.js。 */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Brain, CheckCircle, Copy, Fire, Lightning, NotebookIcon, ShareNetwork, Sword, Timer } from "@phosphor-icons/react";
+import { EASY, tooHardForBasic } from "@/lib/content/easy";
 import { QUIZ, WORLDS, leadEmoji, plain, tierInfo, type QuizQ, type TierId } from "@/lib/content";
 import { addXP, checkBadges, getState, logEvent, readLog, tierOf, toast, tstat, update, useGame, useHydrated, xpMult } from "@/lib/game/store";
 import { sfx } from "@/lib/game/sfx";
@@ -38,7 +39,7 @@ function wrongQs(): QuizQ[] {
   const last = new Map<string, boolean>();
   for (const e of readLog()) if (e.game === "quiz" && e.question) last.set(e.question, !!e.ok);
   const wrong = new Set([...last].filter(([, ok]) => !ok).map(([q]) => q));
-  return QUIZ.filter((q) => wrong.has(q.q));
+  return ALL_Q.filter((q) => wrong.has(q.q));
 }
 const TIERS_OK: TierId[] = ["basic", "mid", "adv"];
 function readDuelFromUrl(): Duel | null {
@@ -52,7 +53,12 @@ function readDuelFromUrl(): Duel | null {
 }
 
 const LV = ["", "基礎", "基礎", "中階", "進階"];
-const pool = (t: TierId) => QUIZ.filter((q) => (t === "basic" ? q.lv <= 2 : t === "mid" ? q.lv === 2 || q.lv === 3 : q.lv >= 3));
+/* 題庫：原本的題目＋初階生活題（lib/content/easy.ts）。初階只放 lv1、而且沒有專業名詞的題目；
+   原本標 lv1 但有公設比、容積率這類名詞的，移到中階 */
+const ALL_Q: QuizQ[] = [...QUIZ, ...EASY];
+const pool = (t: TierId) => t === "basic" ? ALL_Q.filter((q) => q.lv === 1 && !tooHardForBasic(q))
+  : t === "mid" ? ALL_Q.filter((q) => q.lv === 2 || q.lv === 3 || (q.lv === 1 && tooHardForBasic(q)))
+  : ALL_Q.filter((q) => q.lv >= 3);
 const secs = (t: TierId) => ({ basic: 20, mid: 15, adv: 10 })[t];
 
 export default function Quiz() {
