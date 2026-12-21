@@ -27,7 +27,7 @@
 | `api/rpc/[fn].mjs` | Vercel 函式 `/api/rpc/<函式名>`，實作在 `lib/server/` |
 | `lib/server/` | `kid.mjs` 孩子帳號與紀錄、`admin.mjs` 後台、`cubesprint.mjs` 魔方同步、`handoff.mjs` 搬家交接、`rpc.mjs` 分派與錯誤碼 |
 | `db/migrations/` | 資料表。新增一個編號較大的 `.sql`，Vercel 建置時自動套用；已經上線的檔案不要改 |
-| `scripts/` | `dev.mjs` 本機測試、`build.mjs` 複製靜態檔到 `dist/`、`db-migrate.mjs`、`admin-setup-code.mjs` 後台設定碼 |
+| `scripts/` | `dev.mjs` 本機測試、`build.mjs` 複製靜態檔到 `dist/`、`db-migrate.mjs`、`admin-setup-code.mjs` 後台設定碼、`import-supabase.mjs` 從舊 Supabase 搬資料 |
 | `assets/` | 吉祥物「估小泰（Goodtime）」表情圖、八視圖與 22 張情境貼圖、favicon（專有素材，保留所有權利） |
 
 網頁本身是純靜態檔，不需打包；修改內容只需編輯 `data.js`。
@@ -48,6 +48,10 @@
 - 舊網址每一頁載入 `move.js` 後立刻停止，把這台裝置 localStorage 裡 `kid-appraiser*`、`cubesprint*` 的資料交給新網址換一次性代碼，再轉到新網址的同一頁；新網址在其他程式執行前把資料寫回去。這台裝置在新網址已經有同一類資料時不覆蓋
 - 錄音室 `kids-record.html` 的錄音存在舊網址的瀏覽器資料庫，帶不走：舊網址只顯示搬家提示，不自動轉址
 - GitHub Pages 繼續從 `main` 發布，只是每一頁都會轉走，所以要一直開著
+- 舊資料在 Supabase 的 Zonetai_Dev_DB／kids-island（`vbqglkkkvsnuobbbysfk`）。`scripts/import-supabase.mjs` 把帳號（含密碼雜湊）、進度、答題紀錄、登入狀態、後台帳號、CubeSprint 同步資料搬到新庫：舊庫只讀，新庫一個交易寫完，可以重跑（已搬過的不會重複，新庫比較新的不會被蓋掉）。孩子不用重新登入、不用重設密碼，同步碼照樣能用
+  - 連線字串：舊庫 Connect → Session pooler，寫成 `SUPABASE_DB_URL=…` 放在 `.env.supabase`（不進 git）
+  - 試跑：`node --env-file=.env.local --env-file=.env.supabase scripts/import-supabase.mjs --dry`；拿掉 `--dry` 才真的寫入
+  - 上線那天：合併到 `main` 之前跑一次，GitHub Pages 轉址生效後再跑一次，補上中間舊網址新寫入的資料
 
 ## 原創與授權
 - 文字、題目、遊戲設計與程式碼均為原創，由執業不動產估價師規劃並與 AI（Anthropic Claude）協作製作，製作歷程見本倉庫的 commit 紀錄。
