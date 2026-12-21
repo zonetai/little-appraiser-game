@@ -2,14 +2,36 @@
 /* 估價小鎮地圖：每棟建築是一個玩法，還沒解鎖的建築畫成灰色上鎖，讓孩子看得到下一個目標。
    建築位置用百分比，地圖跟著寬度等比縮放（設計稿 358×800）。 */
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { LockSimple } from "@phosphor-icons/react";
+import { Owl } from "@/components/owl/Owl";
 import { CARDS, MISSIONS, type GameState } from "@/lib/content";
 import { levelOf } from "@/lib/game/store";
 import { BLD_W, BUILDINGS } from "./buildings";
 
+/* 我的小泰平常站在今日委託前面的人行道上（設計稿座標，腳的位置） */
+const OWL_HOME = { x: 90, y: 556 };
+const OWL_W = 56;
+const reducedMotion = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 type B = { k: keyof typeof BUILDINGS; x: number; y: number; name: string; sub: string; href: string; locked?: string; hot?: boolean };
 
 export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
+  const router = useRouter();
+  const [owlAt, setOwlAt] = useState(OWL_HOME);
+  const [moving, setMoving] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  /* 點房子：小泰先跳到那棟房子門口，再換頁（減少動態時直接換頁） */
+  const go = (e: React.MouseEvent, b: B) => {
+    e.preventDefault();
+    if (b.locked || moving) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || reducedMotion()) { if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(b.href); else router.push(b.href); return; }
+    setOwlAt({ x: b.x + (BLD_W[b.k] + 28) / 2 - 6, y: b.y + BLD_W[b.k] * 0.86 });
+    setMoving(true);
+    timer.current = setTimeout(() => router.push(b.href), 680);
+  };
   const lv = ready ? levelOf(s.xp).idx + 1 : 1;
   const doneMissions = ready ? MISSIONS.filter((m) => !m.tier && s.missions?.[m.id] != null).length : 0;
   const basicMissions = MISSIONS.filter((m) => !m.tier).length;
@@ -71,10 +93,9 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
       </svg>
       {cloud(20, -4)}{cloud(57, -14, 52)}{cloud(86, -9, 46)}
       {list.map((b) => (
-        <Link key={b.k} href={b.locked ? "#" : b.href} aria-disabled={!!b.locked} onClick={(e) => { if (b.locked) e.preventDefault(); }}
+        <Link key={b.k} href={b.locked ? "#" : b.href} aria-disabled={!!b.locked} onClick={(e) => go(e, b)}
           aria-label={b.locked ? `${b.name}（${b.locked}）` : `${b.name}：${b.sub}`}
           className="town-bld absolute flex flex-col items-center" style={{ left: `${(b.x / 358) * 100}%`, top: `${(b.y / 860) * 100}%`, width: `${((BLD_W[b.k] + 28) / 358) * 100}%` }}>
-          {b.hot && <img src="/assets/gxt-happy.png" alt="" className="bob absolute -right-7 top-[18%] z-10 w-[34%] object-contain" />}
           <span className={`block ${b.locked ? "opacity-70 grayscale" : ""}`} style={{ width: `${(BLD_W[b.k] / (BLD_W[b.k] + 28)) * 100}%` }}>{BUILDINGS[b.k]}</span>
           {b.locked && <span className="absolute right-[6%] top-0 grid size-8 place-items-center rounded-full border-[3px] border-ink bg-gold"><LockSimple size={15} weight="bold" /></span>}
           <span className={`-mt-0.5 whitespace-nowrap rounded-xl border-[2.5px] border-ink px-2.5 pb-1 pt-0.5 text-center leading-tight shadow-[0_3px_0_#1b1b1b] ${b.hot ? "bg-gold" : "bg-white"}`}>
@@ -83,6 +104,11 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
           </span>
         </Link>
       ))}
+      <div className={`owl-walker ${moving ? "moving" : ""} ${owlAt.x < OWL_HOME.x ? "flip" : ""}`} aria-hidden
+        style={{ left: `${((owlAt.x - OWL_W / 2) / 358) * 100}%`, top: `${((owlAt.y - OWL_W * 1.03) / 860) * 100}%`, width: `${(OWL_W / 358) * 100}%` }}>
+        <span className="owl-shadow" />
+        <div className="owl-body"><div className="owl-face"><Owl className="block w-full" /></div></div>
+      </div>
     </div>
   );
 }
