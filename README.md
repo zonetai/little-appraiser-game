@@ -45,7 +45,7 @@
 ## 搬家（2026-12）
 
 網站從 GitHub Pages 搬到 Vercel，資料庫從獨立的 Supabase 專案搬到中控的對外資料庫。
-- 舊網址每一頁載入 `move.js` 後立刻停止，把這台裝置 localStorage 裡 `kid-appraiser*`、`cubesprint*` 的資料交給新網址換一次性代碼，再轉到新網址的同一頁；新網址在其他程式執行前把資料寫回去。這台裝置在新網址已經有同一類資料時不覆蓋
+- 舊網址每一頁載入 `move.js` 後立刻停止，把這台裝置 localStorage 裡 `kid-appraiser*`、`cubesprint*` 的資料交給新網址換一次性代碼，再轉到新網址的同一頁；新網址在其他程式執行前把資料寫回去。這台裝置在新網址已經有同一類資料時不覆蓋。交接失敗（網路不穩、新網址正在部署）時不轉走：自動重試幾次，還是不行就停在舊網址讓孩子按「再試一次」，因為訪客的登入 token 只在這台裝置上，不帶過去就找不回帳號
 - 錄音室 `kids-record.html` 的錄音存在舊網址的瀏覽器資料庫，帶不走：舊網址只顯示搬家提示，不自動轉址
 - GitHub Pages 繼續從 `main` 發布，只是每一頁都會轉走，所以要一直開著
 - 舊資料在 Supabase 的 Zonetai_Dev_DB／kids-island（`vbqglkkkvsnuobbbysfk`）。`scripts/import-supabase.mjs` 把帳號（含密碼雜湊）、進度、答題紀錄、登入狀態、後台帳號、CubeSprint 同步資料搬到新庫：舊庫只讀，新庫一個交易寫完，可以重跑（已搬過的不會重複，新庫比較新的不會被蓋掉）。孩子不用重新登入、不用重設密碼，同步碼照樣能用

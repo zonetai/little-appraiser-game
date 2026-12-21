@@ -31,18 +31,44 @@
     }
     try{ window.stop(); }catch(e){}
     document.documentElement.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>搬家中…</title></head>' +
-      '<body style="font:18px/1.6 system-ui,sans-serif;text-align:center;padding:60px 20px;color:#2f3a40">🚚 網站搬家了，正在帶你到新網址…<br><a href="' + target + '">' + NEW.replace('https://', '') + '</a></body>';
+      '<body style="font:18px/1.6 system-ui,sans-serif;text-align:center;padding:60px 20px;margin:0;min-height:100vh;box-sizing:border-box;background:#fff;color:#2f3a40"><div id="mv">🚚 網站搬家了，正在帶你到新網址…</div></body>';
+    var show = function(html){ var el = document.getElementById('mv'); if (el) el.innerHTML = html; };
     var go = function(code){ location.replace(target + location.search + (code ? (location.search ? '&' : '?') + 'handoff=' + encodeURIComponent(code) : '') + location.hash); };
     var keys = {}, n = 0;
     if (ls && !ls.getItem(MOVED)) {
       for (var i = 0; i < ls.length; i++) { var k = ls.key(i); if (k && k !== MOVED && KEY_OK.test(k)) { keys[k] = ls.getItem(k); n++; } }
     }
     if (!n) { go(null); return; }
-    var done = false, timer = setTimeout(function(){ if (!done) { done = true; go(null); } }, 6000);
-    fetch(NEW + '/api/rpc/handoff_put', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ keys: keys }) })
-      .then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(j){ if (done) return; done = true; clearTimeout(timer); if (j && j.code) { try{ ls.setItem(MOVED, '1'); }catch(e){} } go(j && j.code); })
-      .catch(function(){ if (done) return; done = true; clearTimeout(timer); go(null); });
+    /* 交接失敗（網路不穩、新網址剛好在部署）時不能直接轉走：孩子多半是訪客，登入 token 只在這台裝置上，
+       不帶過去就找不回原本的帳號。所以先自動重試幾次，還是不行就停在這裡讓孩子按「再試一次」。 */
+    var tries = 0;
+    var giveUp = function(){
+      show('😥 現在連不上新網址，這台裝置的進度還好好地留著。<br>' +
+        '<button id="mv-retry" style="margin-top:20px;font:inherit;font-weight:700;padding:12px 28px;border:0;border-radius:999px;background:#2c7be5;color:#fff">再試一次</button>' +
+        '<div style="margin-top:32px;font-size:14px;color:#6b7780">或是 <a href="' + target + '">直接前往新網址</a>（這台裝置的進度不會帶過去）</div>');
+      var b = document.getElementById('mv-retry');
+      if (b) b.onclick = function(){ tries = 0; show('🚚 正在把進度搬到新網址，請稍等…'); attempt(); };
+    };
+    var attempt = function(){
+      tries++;
+      var done = false;
+      var fail = function(){
+        if (done) return; done = true; clearTimeout(timer);
+        if (tries < 6) { show('🚚 正在把進度搬到新網址，請稍等…'); setTimeout(attempt, 3000 * tries); } else giveUp();
+      };
+      var timer = setTimeout(fail, 8000);
+      fetch(NEW + '/api/rpc/handoff_put', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ keys: keys }) })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){
+          if (done) return;
+          if (!(j && j.code)) return fail();
+          done = true; clearTimeout(timer);
+          try{ ls.setItem(MOVED, '1'); }catch(e){}
+          go(j.code);
+        })
+        .catch(fail);
+    };
+    attempt();
     return;
   }
 
