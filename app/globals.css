@@ -12,6 +12,8 @@
   --color-line-2: #1b1b1b;
   /* 灰底（還沒完成、不能按）：淺灰底配 ink-2 字，對比 ≥ 7:1 */
   --color-mute: #e6edf1;
+  /* 沒亮的星星、空格：淺灰，不要用 line（line 已經是墨線黑） */
+  --color-dim: #b3bfc7;
 
   --color-brand: #1176ad;
   --color-brand-700: #0e5f8c;
@@ -50,7 +52,7 @@
 }
 
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; scrollbar-gutter: stable; }
   body {
     @apply text-ink antialiased;
     background: var(--color-paper);

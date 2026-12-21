@@ -43,6 +43,9 @@ export default function Survey() {
     return () => clearInterval(id);
   }, [phase]);
 
+  /* 換畫面（開始現勘、蓋章看結果）時回到最上面，不然結果卡的上半部會被捲掉 */
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [phase]);
+
   const has = useMemo(() => new Set(c.clues), [c]);
   const canStamp = found.length >= 3 || t === 0;
 
@@ -85,11 +88,11 @@ export default function Survey() {
   const result = phase === "done" ? { p: price, d: Math.abs(price - c.truth) } : saved && phase === "intro" ? { p: saved.p, d: saved.d } : null;
 
   return (
-    <div className="mx-auto max-w-md pb-6">
+    <div className={`mx-auto pb-6 ${phase === "play" ? "max-w-md lg:max-w-4xl" : "max-w-md"}`}>
       {phase === "intro" && !result && <Intro c={c} onGo={() => start(false)} />}
 
       {phase === "play" && (
-        <div className="space-y-3">
+        <div className="space-y-3 lg:grid lg:grid-flow-dense lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:content-start lg:gap-x-6 lg:gap-y-3 lg:space-y-0 [&>*]:lg:col-start-2">
           <div className="flex items-center gap-3 px-1">
             <div className="min-w-0 flex-1">
               <p className="font-display text-[14px] text-brand-700">現勘中{practice ? "・練習" : ""}</p>
@@ -112,7 +115,7 @@ export default function Survey() {
             </p>
           </div>
 
-          <div className="relative aspect-[352/394] overflow-hidden rounded-[22px] shadow-card">
+          <div className="relative aspect-[352/394] overflow-hidden rounded-[22px] shadow-card lg:!col-start-1 lg:row-span-5 lg:row-start-1 lg:self-start">
             <Scene template={c.template} has={has} />
             {clues.map((k, i) => {
               const got = found.includes(k.id);

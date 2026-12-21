@@ -267,7 +267,7 @@ function Result({ r, again }: { r: Done; again: () => void }) {
               <li key={k} className="rounded-[22px] border-2 border-line bg-white p-3.5 text-[15px] leading-relaxed">
                 <p className="font-display text-[17px]">「{q.s}」</p>
                 <p className="mt-1 text-ink-2">
-                  <span className={`mr-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-semibold text-white ${q.t ? "bg-sky" : "bg-coral"}`}>
+                  <span className={`mr-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-semibold ${q.t ? "bg-sky text-white" : "bg-coral text-ink"}`}>
                     {q.t ? <Circle size={13} weight="bold" /> : <X size={13} weight="bold" />}{q.t ? "真的" : "假的"}
                   </span>
                   {q.e}

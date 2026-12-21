@@ -67,9 +67,9 @@ export default function Learn() {
                 <button onClick={() => pickWorld(x.id)} aria-pressed={on}
                   className={`flex h-full w-full flex-col items-center gap-1 rounded-2xl px-1.5 pb-2 pt-2.5 text-center text-[13px] font-semibold leading-tight md:h-12 md:w-auto md:flex-row md:gap-2 md:pb-0 md:pl-1.5 md:pr-3.5 md:pt-0 md:text-left md:text-[15px] ${on ? `btn-3d ${h.solid}` : "pillow text-ink-2"}`}
                   style={on ? ({ "--edge": h.edge } as React.CSSProperties) : undefined}>
-                  <ContentIcon emoji={leadEmoji(x.name)} size={36} hue={worldHue(x.id)} weight="fill" className={on ? "!bg-white/25 !text-white" : ""} />
+                  <ContentIcon emoji={leadEmoji(x.name)} size={36} hue={worldHue(x.id)} weight="fill" className={on ? "!bg-white/40 !text-current" : ""} />
                   <span className="line-clamp-2 md:line-clamp-none">{plain(x.name)}</span>
-                  <span className={`num text-[12px] md:text-[13px] ${on ? "text-white/85" : "text-ink-3"}`}>{read}/{total}</span>
+                  <span className={`num text-[12px] md:text-[13px] ${on ? "opacity-90" : "text-ink-3"}`}>{read}/{total}</span>
                 </button>
               </li>
             );

@@ -181,7 +181,7 @@ export default function Records() {
                       <span className="num mr-2 text-ink-3">{fmt(e.time)}</span>
                       <span className="mr-2 font-semibold">{gameName(e.game)}</span>
                       <span className="text-ink-2">{(e.question || "").slice(0, 60)}{e.chosen ? ` → ${e.chosen}` : ""}</span>
-                      {stars != null && <span className="ml-1 inline-flex translate-y-0.5 gap-px" aria-label={`${stars} 顆星`}>{[0, 1, 2].map((k) => <Star key={k} size={13} weight="fill" className={k < stars ? "text-gold" : "text-line-2"} />)}</span>}
+                      {stars != null && <span className="ml-1 inline-flex translate-y-0.5 gap-px" aria-label={`${stars} 顆星`}>{[0, 1, 2].map((k) => <Star key={k} size={13} weight="fill" className={k < stars ? "text-gold" : "text-dim"} />)}</span>}
                       {score && <span className="num ml-1.5 text-ink-2">{score}</span>}
                     </span>
                   </li>

@@ -52,15 +52,15 @@ export default function Badges() {
             return (
               <li key={c.badge} className={`rise relative overflow-hidden rounded-[26px] p-4 ${on ? `${h.solid} shadow-lift` : "border-2 border-dashed border-line-2 bg-white/70"}`} style={{ animationDelay: `${i * 60}ms` }}>
                 <div className="flex items-center gap-3">
-                  <span className={`grid size-14 shrink-0 place-items-center rounded-2xl ${on ? "bg-white/25 text-white" : "bg-paper text-ink-3"}`}>
+                  <span className={`grid size-14 shrink-0 place-items-center rounded-2xl ${on ? "bg-white/40" : "bg-paper text-ink-3"}`}>
                     {on ? <I size={32} weight="fill" /> : <LockSimple size={26} weight="bold" />}
                   </span>
                   <div className="min-w-0">
-                    <p className={`text-[13px] font-semibold ${on ? "text-white/85" : "text-ink-3"}`}>{c.full}</p>
+                    <p className={`text-[13px] font-semibold ${on ? "opacity-90" : "text-ink-3"}`}>{c.full}</p>
                     <p className={`font-display text-[21px] leading-tight ${on ? "" : "text-ink-2"}`}>{c.name}</p>
                   </div>
                 </div>
-                <p className={`mt-2 text-[14px] leading-relaxed ${on ? "text-white/90" : "text-ink-3"}`}>{on ? c.line : c.desc}</p>
+                <p className={`mt-2 text-[14px] leading-relaxed ${on ? "opacity-90" : "text-ink-3"}`}>{on ? c.line : c.desc}</p>
               </li>
             );
           })}

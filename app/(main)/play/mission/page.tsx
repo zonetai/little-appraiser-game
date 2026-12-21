@@ -57,7 +57,7 @@ export default function MissionGame() {
 function MiniStars({ n }: { n: number }) {
   return (
     <span className="flex items-center gap-0.5" aria-label={`${n} 顆星`}>
-      {[0, 1, 2].map((k) => <Star key={k} size={16} weight="fill" className={k < n ? "text-gold" : "text-line-2"} />)}
+      {[0, 1, 2].map((k) => <Star key={k} size={16} weight="fill" className={k < n ? "text-gold" : "text-dim"} />)}
     </span>
   );
 }

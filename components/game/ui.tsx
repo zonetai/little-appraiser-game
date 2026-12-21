@@ -39,7 +39,7 @@ export function ModeTile({ hue, Icon: I, title, desc, best, onClick }: { hue: Hu
         <span className="grid size-12 place-items-center rounded-2xl bg-white/20"><I size={30} weight="fill" /></span>
         <span className="font-display text-[23px]">{title}</span>
       </span>
-      <span className="relative mt-2 block text-[15px] leading-relaxed text-white/90">{desc}</span>
+      <span className="relative mt-2 block text-[15px] leading-relaxed opacity-90">{desc}</span>
       <span className="num relative mt-3 flex items-center justify-between text-[15px] font-semibold">
         <span className="flex items-center gap-1">{best ? <><Star size={15} weight="fill" />{best}</> : "\u00a0"}</span>
         <span className="grid size-10 place-items-center rounded-full bg-white text-ink transition-transform group-hover:translate-x-0.5"><ArrowRight size={20} weight="bold" /></span>
@@ -151,7 +151,7 @@ export function StarRow({ n }: { n: number }) {
     <div className="flex items-end justify-center gap-1.5" aria-label={`${n} 顆星`}>
       {[0, 1, 2].map((i) => (
         <Star key={i} size={i === 1 ? 58 : 46} weight="fill"
-          className={`pop ${i < n ? "text-gold drop-shadow-[0_3px_0_var(--color-gold-700)]" : "text-line"}`}
+          className={`pop ${i < n ? "text-gold drop-shadow-[0_3px_0_var(--color-gold-700)]" : "text-dim"}`}
           style={{ animationDelay: `${250 + i * 220}ms` }} />
       ))}
     </div>

@@ -293,7 +293,7 @@ function Result({ r, again, menu }: { r: Run; again: () => void; menu: () => voi
         <div className="mx-auto flex max-w-xs flex-wrap justify-center gap-1.5">
           {r.hist.map((x, i) => (
             <span key={i} className="flex items-center gap-px rounded-full bg-white px-1.5 py-1 shadow-card" aria-label={`第 ${i + 1} 題 ${x} 顆星`}>
-              {[0, 1, 2].map((k) => <Star key={k} size={13} weight="fill" className={k < x ? "text-gold" : "text-line-2"} />)}
+              {[0, 1, 2].map((k) => <Star key={k} size={13} weight="fill" className={k < x ? "text-gold" : "text-dim"} />)}
             </span>
           ))}
         </div>

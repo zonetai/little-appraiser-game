@@ -55,7 +55,7 @@ export default function CityGame() {
 function MiniStars({ n, size = 16 }: { n: number; size?: number }) {
   return (
     <span className="flex items-center gap-0.5" aria-label={`${n} 顆星`}>
-      {[0, 1, 2].map((k) => <Star key={k} size={size} weight="fill" className={k < n ? "text-gold" : "text-line-2"} />)}
+      {[0, 1, 2].map((k) => <Star key={k} size={size} weight="fill" className={k < n ? "text-gold" : "text-dim"} />)}
     </span>
   );
 }
@@ -175,8 +175,8 @@ function Play({ run, setRun, finish, menu }: { run: Run; setRun: (r: Run) => voi
             <div className="relative mt-3 h-3.5 rounded-full bg-paper shadow-[inset_0_0_0_2px_var(--color-line)]">
               <div className={`h-full rounded-full transition-[width,background-color] duration-500 ${allPlaced ? "bg-leaf" : "bg-mute"}`} style={{ width: `${pos(total) * 100}%` }} />
               {[t1, t2, t3].map((t, k) => (
-                <span key={k} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${pos(t) * 100}%` }} aria-hidden>
-                  <Star size={k === 2 ? 22 : 18} weight="fill" className={allPlaced && total >= t ? "pop text-gold drop-shadow-[0_2px_0_var(--color-gold-700)]" : "text-line-2"} />
+                <span key={k} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${Math.min(pos(t) * 100, 95)}%` }} aria-hidden>
+                  <Star size={k === 2 ? 22 : 18} weight="fill" className={allPlaced && total >= t ? "pop text-gold drop-shadow-[0_2px_0_var(--color-gold-700)]" : "text-dim"} />
                 </span>
               ))}
             </div>
@@ -203,7 +203,7 @@ function Play({ run, setRun, finish, menu }: { run: Run; setRun: (r: Run) => voi
                     style={on ? { borderColor: h.edge, boxShadow: `0 4px 0 ${h.edge}` } : undefined}>
                     <ContentIcon emoji={it.ico} size={34} hue={itemHue(k)} weight={on ? "fill" : "duotone"} />
                     <span className="w-full truncate text-center text-[12px] font-semibold leading-tight">{it.name}</span>
-                    <span className={`num absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full px-1 text-[12px] font-semibold ${r === null ? "bg-white text-ink-3 shadow-card" : r > 0 ? `${h.solid}` : "bg-ok text-white"}`}>
+                    <span className={`num absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full px-1 text-[12px] font-semibold ${r === null ? "border-2 border-ink bg-white text-ink-2" : r > 0 ? `border-2 border-ink ${h.solid}` : "border-2 border-ink bg-ok text-white"}`}>
                       {r === null ? "∞" : r > 0 ? r : <Check size={13} weight="bold" aria-label="放完了" />}
                     </span>
                   </button>
