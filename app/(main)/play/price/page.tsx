@@ -19,7 +19,7 @@ import { MASCOT, NG_FACES, OK_FACES, pick } from "@/lib/ui/mascot";
 import { logQuestion, makeQ, perPing, reasons, type House, type PriceQ, type Reason } from "@/lib/games/price";
 import { CornerTag, Glyph, cardTone, type CardState } from "@/components/games/price/house";
 import { HouseArt } from "@/components/art/HouseArt";
-import { Dots, Explain, GameHeader, LockBar, ModeTile, NextBar, ResultScreen, cheer, starsFor, useReadLock } from "@/components/game/ui";
+import { Dots, Explain, GameHeader, HowTo, LockBar, ModeTile, NextBar, ResultScreen, cheer, starsFor, useReadLock } from "@/components/game/ui";
 
 const G = GAMES.find((g) => g.id === "price")!;
 const ROUND = 10;
@@ -82,14 +82,13 @@ function Menu({ start }: { start: () => void }) {
         <ModeTile hue="sun" Icon={Coins} title="開始比價" desc={desc} onClick={start}
           best={ready ? `最佳連勝 ${st.best}${st.cur ? ` · 目前 ${st.cur}` : ""}` : ""} />
       </div>
-      <section className="rise mt-8" style={{ animationDelay: "140ms" }} aria-labelledby="tips-h">
-        <h2 id="tips-h" className="px-1 font-display text-[20px]">估價師會看這些</h2>
-        <ul className="mt-3 flex flex-wrap gap-2">
+      <HowTo title="估價師會看這些" className="mt-6">
+        <ul className="flex flex-wrap gap-2">
           {tips.map(([I, h, t]) => (
-            <li key={t} className="flex items-center gap-1.5 rounded-full bg-white py-1 pl-1 pr-3 text-[15px] shadow-card"><Glyph I={I} hue={h} size={28} />{t}</li>
+            <li key={t} className="flex items-center gap-1.5 rounded-full bg-paper py-1 pl-1 pr-3 text-[15px] text-ink"><Glyph I={I} hue={h} size={28} />{t}</li>
           ))}
         </ul>
-      </section>
+      </HowTo>
     </div>
   );
 }

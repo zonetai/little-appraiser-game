@@ -12,7 +12,7 @@ import { sfx } from "@/lib/game/sfx";
 import { shuffle } from "@/lib/game/util";
 import { burstFrom } from "@/lib/ui/fx";
 import { HUE, type Hue } from "@/lib/ui/hue";
-import { GameHeader, ModeTile, ResultScreen, cheer, useReadLock } from "@/components/game/ui";
+import { GameHeader, HowTo, ModeTile, ResultScreen, cheer, useReadLock } from "@/components/game/ui";
 
 const G = GAMES.find((g) => g.id === "tf")!;
 const SECS: Record<TierId, number> = { basic: 60, mid: 45, adv: 35 };
@@ -82,12 +82,13 @@ function Menu({ start }: { start: () => void }) {
           desc={`${secs} 秒、題目不限。答對 +5 XP，連續答對 5 題以上每題再 +5。`}
           best={ready ? `最佳 ${bestOf(S, tier)} 題` : ""} />
       </div>
-      <div className="rise mt-6 flex items-center justify-center gap-3 text-[15px] text-ink-2" style={{ animationDelay: "140ms" }} aria-hidden>
-        <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 shadow-card"><Circle size={18} weight="bold" className="text-sky" />真的</span>
-        <span className="text-ink-3">或</span>
-        <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 shadow-card"><X size={18} weight="bold" className="text-coral" />假的</span>
-      </div>
-      <p className="mt-3 hidden text-center text-[13px] text-ink-3 sm:block">鍵盤：← 或 1 是「真的」，→ 或 2 是「假的」</p>
+      <HowTo title="怎麼玩" className="mt-6">
+        <p className="flex flex-wrap items-center gap-2">每句話按
+          <span className="flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-ink"><Circle size={18} weight="bold" className="text-sky" />真的</span>或
+          <span className="flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-ink"><X size={18} weight="bold" className="text-coral" />假的</span>
+        </p>
+        <p className="mt-2 hidden text-[13px] text-ink-3 sm:block">鍵盤：← 或 1 是「真的」，→ 或 2 是「假的」</p>
+      </HowTo>
     </div>
   );
 }

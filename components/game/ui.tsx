@@ -13,39 +13,51 @@ import { sfx } from "@/lib/game/sfx";
 import { markShown } from "@/lib/game/store";
 import { Pic } from "@/components/Pic";
 
-const edge = (h: Hue) => ({ "--edge": HUE[h].edge }) as React.CSSProperties;
-
-/* 遊戲選單上方：彩色圖示＋名稱＋難度＋估小泰的一句話 */
-export function GameHeader({ title, hue, Icon: I, tier, face = "happy", say }: { title: string; hue: Hue; Icon: Icon; tier?: string; face?: string; say: React.ReactNode }) {
-  const h = HUE[hue];
+/* 遊戲開始畫面，排法跟「遊樂場」一樣：左邊大標題、右邊小小的難度，
+   下面估小泰（原圖表情）說一句話；再下面是 ModeTile 大按鈕和 HowTo 說明框。
+   hue／Icon 留著給呼叫的地方用（大按鈕的顏色），標題列不再放彩色圖示塊。 */
+export function GameHeader({ title, tier, face = "happy", say }: { title: string; hue?: Hue; Icon?: Icon; tier?: string; face?: string; say: React.ReactNode }) {
   return (
     <header className="rise">
-      <div className="flex items-center gap-3 px-1">
-        <span className={`btn-3d grid size-14 place-items-center rounded-[20px] ${h.solid}`} style={edge(hue)}><I size={32} weight="fill" /></span>
-        <h1 className="font-display text-[28px] leading-tight">{title}</h1>
-        {tier && <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${h.soft} ${h.ink}`}>{tier}</span>}
+      <div className="flex items-end justify-between gap-3 px-1">
+        <h1 className="font-display text-[30px] leading-none">{title}</h1>
+        {tier && (
+          <Link href="/" className="shrink-0 text-[14px] text-ink-2 underline decoration-dotted underline-offset-4 hover:text-ink">
+            {tier}題目・換難度
+          </Link>
+        )}
       </div>
       <MascotSay face={face} text={say} size={60} className="mt-4" />
     </header>
   );
 }
 
-/* 選單上的大按鈕（練習、挑戰…） */
+/* 開始畫面的大按鈕：跟遊樂場「今天先玩這個」同一種卡——粗墨線框、底下一條厚度、
+   標題＋一句說明，右下角黑色圓形箭頭 */
 export function ModeTile({ hue, Icon: I, title, desc, best, onClick }: { hue: Hue; Icon: Icon; title: string; desc: string; best?: string; onClick: () => void }) {
   const h = HUE[hue];
   return (
-    <button onClick={onClick} className={`btn-3d group relative overflow-hidden rounded-[28px] p-5 text-left ${h.solid}`} style={edge(hue)}>
-      <span aria-hidden className="absolute -right-6 -top-6 size-28 rounded-full bg-white/12" />
-      <span className="relative flex items-center gap-3">
-        <span className="grid size-12 place-items-center rounded-2xl bg-white/20"><I size={30} weight="fill" /></span>
-        <span className="font-display text-[23px]">{title}</span>
+    <button type="button" onClick={onClick} className={`group flex flex-col rounded-[26px] border-[3px] border-ink p-5 text-left shadow-[0_5px_0_#1b1b1b] transition-transform active:translate-y-1 active:shadow-[0_1px_0_#1b1b1b] ${h.solid}`}>
+      <span className="flex items-center gap-2.5">
+        <I size={30} weight="fill" className="shrink-0" />
+        <span className="font-display text-[26px] leading-tight">{title}</span>
       </span>
-      <span className="relative mt-2 block text-[15px] leading-relaxed opacity-90">{desc}</span>
-      <span className="num relative mt-3 flex items-center justify-between text-[15px] font-semibold">
-        <span className="flex items-center gap-1">{best ? <><Star size={15} weight="fill" />{best}</> : "\u00a0"}</span>
-        <span className="grid size-10 place-items-center rounded-full bg-white text-ink transition-transform group-hover:translate-x-0.5"><ArrowRight size={20} weight="bold" /></span>
+      <span className="mt-1.5 block text-[15px] leading-relaxed">{desc}</span>
+      <span className="num mt-auto flex items-end justify-between gap-3 pt-4 text-[14px] font-semibold">
+        <span className="flex items-center gap-1">{best ? <><Star size={15} weight="fill" className="shrink-0" />{best}</> : "\u00a0"}</span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-white transition-transform group-hover:translate-x-0.5"><ArrowRight size={20} weight="bold" /></span>
       </span>
     </button>
+  );
+}
+
+/* 開始畫面最下面的說明：白底、淡墨線框（不能點，所以沒有厚度），每個遊戲同一種 */
+export function HowTo({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={`rise rounded-[24px] border-[3px] border-ink/15 bg-white p-4 ${className}`} style={{ animationDelay: "140ms" }}>
+      <h2 className="font-display text-[18px]">{title}</h2>
+      <div className="mt-2 text-[15px] leading-relaxed text-ink-2">{children}</div>
+    </section>
   );
 }
 

@@ -11,7 +11,7 @@ import { EST_START, adjText, adjusted, avgAdjusted, estNew, estScore, estTh, fea
 import { burstFrom, floatText, replay } from "@/lib/ui/fx";
 import { HUE, type Hue } from "@/lib/ui/hue";
 import { MASCOT, NG_FACES, OK_FACES, pick } from "@/lib/ui/mascot";
-import { Explain, GameHeader, LockBar, ModeTile, NextBar, ResultScreen, StarRow, starsFor, useReadLock } from "@/components/game/ui";
+import { Explain, GameHeader, HowTo, LockBar, ModeTile, NextBar, ResultScreen, StarRow, starsFor, useReadLock } from "@/components/game/ui";
 import { PriceSlider } from "@/components/games/estimate/PriceSlider";
 
 type Res = { v: number; err: number; stars: number; gain: number; face: string };
@@ -64,19 +64,20 @@ function Menu({ start }: { start: () => void }) {
   return (
     <div>
       <GameHeader title="價格猜猜樂" hue="sky" Icon={Target} tier={ti.name} face="smirk" say={say} />
-      <div className="rise mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2" style={{ animationDelay: "80ms" }}>
+      <div className="rise mt-6 grid gap-4 sm:max-w-md" style={{ animationDelay: "80ms" }}>
         <ModeTile hue="sky" Icon={Target} title="開始估價" desc={`一題一間房子，誤差 ${Math.round(estTh(tier)[0] * 100)}% 內拿 3 顆星。`} onClick={start}
           best={ready ? `3 星 ${est3} 次 · 已玩 ${played} 次` : ""} />
-        <ol className="grid grid-cols-3 gap-2 self-stretch">
+      </div>
+      <HowTo title="怎麼玩" className="mt-6">
+        <ol className="grid gap-2 sm:grid-cols-3">
           {steps.map((s, k) => (
-            <li key={k} className="flex flex-col items-center justify-center rounded-[24px] bg-white px-1.5 py-3.5 text-center shadow-card">
-              <span className={`grid size-11 place-items-center rounded-2xl ${HUE[s.h].soft} ${HUE[s.h].ink}`}><s.Icon size={26} weight="duotone" /></span>
-              <span className="mt-1.5 font-display text-[16px]"><span className="num mr-0.5 text-ink-3">{k + 1}</span>{s.t}</span>
-              <span className="text-[12px] leading-snug text-ink-3">{s.d}</span>
+            <li key={k} className="flex items-center gap-2.5">
+              <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${HUE[s.h].soft} ${HUE[s.h].ink}`}><s.Icon size={24} weight="duotone" /></span>
+              <span className="leading-tight"><span className="block font-display text-[16px] text-ink"><span className="num mr-1">{k + 1}</span>{s.t}</span><span className="text-[13px]">{s.d}</span></span>
             </li>
           ))}
         </ol>
-      </div>
+      </HowTo>
     </div>
   );
 }
