@@ -66,15 +66,6 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
     { k: "arena", x: 14, y: 640, name: "練功房", sub: "快問快答・真假・連連看", href: "/play/gym" },
     { k: "site", x: 226, y: 620, name: "城市規劃", sub: "蓋一座城市", href: "/play/city" },
   ];
-  /* 雲：跟估小泰貼圖裡的雲同一種——淡藍、底部一塊深一點的藍、細墨線 */
-  const cloud = (top: number, delay: number, w = 64) => (
-    <svg className="cloud-drift" style={{ top: `${top}%`, left: 0, animationDelay: `${delay}s` }} width={w} height={w * 0.45} viewBox="0 0 64 29" aria-hidden>
-      <g filter="url(#sk)" strokeLinejoin="round">
-        <path d="M9 26q-8 0-7-7q1-6 9-5q1-9 11-9q7 0 10 6q4-5 11-3q8 2 7 9q8-1 9 5q0 4-5 4z" fill="#c4e8fa" stroke="#1b1b1b" strokeWidth="2" />
-        <path d="M5 21q22 4 54 0q3 4-4 5H9q-5 0-4-5z" fill="#8fd0f0" />
-      </g>
-    </svg>
-  );
   const ROAD = ROADS;
   const TUFTS = [[40, 150], [140, 120], [320, 300], [30, 420], [250, 470], [130, 520], [320, 640], [40, 700], [220, 800], [130, 840]];
   const FLOWERS: [number, number, string][] = [[60, 205, "#ff7a59"], [300, 215, "#ffc531"], [150, 660, "#fff"], [250, 360, "#ff7a59"]];
@@ -148,7 +139,6 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
         </g>
       </svg>
       <Movers still={still} />
-      {cloud(20, -4)}{cloud(57, -14, 52)}{cloud(86, -9, 46)}
       {list.map((b) => (
         <Link key={b.k} href={b.locked ? "#" : b.href} aria-disabled={!!b.locked} onClick={(e) => go(e, b)}
           aria-label={b.locked ? `${b.name}（${b.locked}）` : `${b.name}：${b.sub}`}

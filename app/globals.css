@@ -187,8 +187,6 @@
 .town-bld:active { transform: scale(.94); }
 .town-bld svg { filter: drop-shadow(2px 3px 0 rgb(27 27 27 / .18)); animation: sway 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes sway { 0%, 100% { transform: none; } 50% { transform: scale(1.03,.97); } }
-.cloud-drift { position: absolute; animation: drift 22s linear infinite; }
-@keyframes drift { from { transform: translateX(-90px); } to { transform: translateX(460px); } }
 
 /* 貼紙簿：點點紙底、貼紙的白色裁切邊 */
 .dot-paper { background-color: #fffdf6; background-image: radial-gradient(circle, rgb(27 27 27 / 0.13) 1.4px, transparent 1.6px); background-size: 18px 18px; }
