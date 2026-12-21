@@ -80,8 +80,8 @@ export function mergeProgress(remote: Obj | null | undefined, local: Obj): Obj {
   out.tier = local.tier || remote.tier || "basic";
   out.name = local.name || remote.name || "";
   out.sound = local.sound !== undefined ? local.sound : remote.sound;
-  /* 小泰衣櫃：這台裝置有搭配過就用這台的，沒有就用雲端的（換新裝置登入時穿回原本的衣服） */
-  if (local.look === undefined && remote.look !== undefined) out.look = remote.look;
+  /* 選我的小泰：這台裝置選過就用這台的，沒有就用雲端的（換新裝置登入時還是同一隻） */
+  if (local.myOwl === undefined && remote.myOwl !== undefined) out.myOwl = remote.myOwl;
   return out;
 }
 

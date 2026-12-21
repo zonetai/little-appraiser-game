@@ -12,6 +12,10 @@ export const STK: Record<string, [string, string]> = {
   xinkule: ["辛苦了", "stk-xinkule.png"],
 };
 
+/* 貼紙簿：第 i 枚徽章貼的是 STK_ORDER[i] 這張貼圖（徽章比貼圖多時，後面接表情圖）。
+   「選我的小泰」也照這個對應：拿到那枚徽章，就能選那張貼圖當自己的小泰 */
+export const STK_ORDER = ["zhuanye", "jingda", "qiazhi", "tiekou", "xiankan", "jingzhun", "lima", "ok", "qingzhu", "jiayou", "ganxie", "xinkule", "tongxiao", "deadline", "duck", "bengkui", "zaoan", "wanan"];
+
 /* 表情：key → [表情名稱, 估小泰的一句話] */
 export const GXT: Record<string, [string, string]> = {
   happy: ["開心", "答對了，泰開心！"], sparkle: ["眼睛發亮", "哇，這個案例太棒了！"], wink: ["眨眼", "這題我有把握。"],

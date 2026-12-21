@@ -13,15 +13,15 @@ import { cloudClaim, cloudPull, cloudSignIn, cloudSignOut, cloudSignUp, resetPro
 import { sfx } from "@/lib/game/sfx";
 import { HUE, type Hue } from "@/lib/ui/hue";
 import { iconFor } from "@/lib/ui/icons";
-import { Owl } from "@/components/owl/Owl";
-import { Wardrobe } from "@/components/owl/Wardrobe";
+import { MyOwlPic } from "@/components/owl/MyOwl";
+import { OwlPicker } from "@/components/owl/OwlPicker";
 
 export default function Me() {
   return (
     <div className="space-y-6">
       <h1 className="rise px-1 font-display text-[30px]">我的</h1>
       <Profile />
-      <Wardrobe />
+      <OwlPicker />
       <Account />
       <Settings />
       <Shortcuts />
@@ -49,7 +49,7 @@ function Profile() {
   return (
     <section className="rise rounded-4xl bg-gradient-to-b from-white to-[#f4fbff] p-5 shadow-card" aria-label="我的資料">
       <div className="flex items-center gap-4">
-        <a href="#closet-h" className="w-20 shrink-0" aria-label="去小泰衣櫃換裝"><Owl className="bob block w-full" /></a>
+        <a href="#myowl-h" className="w-20 shrink-0" aria-label="去選我的小泰"><MyOwlPic w={80} className="bob block w-full" /></a>
         <div className="min-w-0 flex-1">
           <label htmlFor="my-name" className="text-[14px] text-ink-3">我的名字（會印在證書上）</label>
           <div className="mt-1 flex items-center gap-2 rounded-2xl border-2 border-line bg-white px-3 focus-within:border-brand">

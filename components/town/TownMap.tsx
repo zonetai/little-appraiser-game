@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LockSimple } from "@phosphor-icons/react";
-import { Owl } from "@/components/owl/Owl";
+import { MyOwlPic } from "@/components/owl/MyOwl";
 import { CARDS, MISSIONS, type GameState } from "@/lib/content";
 import { levelOf } from "@/lib/game/store";
 import { sfx } from "@/lib/game/sfx";
@@ -24,7 +24,8 @@ const DECOR: Record<string, React.ReactNode> = {
 
 /* 我的小泰平常站在今日委託前面的人行道上（設計稿座標，腳的位置） */
 const OWL_HOME = { x: 90, y: 556 };
-const OWL_W = 56;
+/* 大約房子高度的 40%（事務所約 112 高） */
+const OWL_H = 46, OWL_W = 50;
 const reducedMotion = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type B = { k: keyof typeof BUILDINGS; x: number; y: number; name: string; sub: string; href: string; locked?: string; hot?: boolean };
@@ -44,7 +45,7 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
     on(); m.addEventListener("change", on);
     return () => { m.removeEventListener("change", on); clearTimeout(timer.current); clearTimeout(factTimer.current); };
   }, []);
-  /* 點房子：小泰先跳到那棟房子門口，再換頁（減少動態時直接換頁） */
+  /* 點房子：小泰先平移到那棟房子門口，再換頁（減少動態時直接換頁） */
   const go = (e: React.MouseEvent, b: B) => {
     e.preventDefault();
     if (b.locked || moving) return;
@@ -109,7 +110,7 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
     factTimer.current = setTimeout(() => setFact(null), 4200);
   };
   return (
-    <div className="relative mx-auto aspect-[358/860] w-full max-w-[440px] overflow-clip rounded-[26px] bg-[#a6dc86] shadow-card">
+    <div className="relative mx-auto aspect-[358/860] w-full max-w-[440px] overflow-clip lg:max-w-[500px] rounded-[26px] bg-[#a6dc86] shadow-card">
       <svg viewBox="0 0 358 860" className="absolute inset-0 h-full w-full" aria-hidden>
         <g filter="url(#sk-lg)" strokeLinejoin="round" strokeLinecap="round">
           {/* 草地的深淺色塊與小草 */}
@@ -164,10 +165,10 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
         <button key={sp.id} type="button" onClick={() => tap(sp)} aria-label={`${sp.label}：點一下看小知識`}
           className="town-spot absolute z-[5] rounded-xl" style={{ left: `${(sp.x / 358) * 100}%`, top: `${(sp.y / 860) * 100}%`, width: `${(sp.w / 358) * 100}%`, height: `${(sp.h / 860) * 100}%` }} />
       ))}
-      <div className={`owl-walker ${moving ? "moving" : ""} ${owlAt.x < OWL_HOME.x ? "flip" : ""}`} aria-hidden
-        style={{ left: `${((owlAt.x - OWL_W / 2) / 358) * 100}%`, top: `${((owlAt.y - OWL_W * 1.03) / 860) * 100}%`, width: `${(OWL_W / 358) * 100}%` }}>
+      <div className={`owl-walker ${moving ? "moving" : ""}`} aria-hidden
+        style={{ left: `${((owlAt.x - OWL_W / 2) / 358) * 100}%`, top: `${((owlAt.y - OWL_H) / 860) * 100}%`, width: `${(OWL_W / 358) * 100}%`, height: `${(OWL_H / 860) * 100}%` }}>
         <span className="owl-shadow" />
-        <div className="owl-body"><div className="owl-face"><Owl className="block w-full" /></div></div>
+        <div className="owl-body h-full"><MyOwlPic sizes="(min-width: 1024px) 70px, 14vw" className="block h-full w-full object-contain object-bottom" /></div>
       </div>
       <p aria-live="polite" className="sr-only">{fact?.text ?? ""}</p>
       {fact && (

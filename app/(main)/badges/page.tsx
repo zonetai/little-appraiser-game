@@ -6,7 +6,7 @@ import { BADGES, CERTS, LEVELS, tierInfo, type Badge, type TierId } from "@/lib/
 import { levelOf, useGame, useHydrated } from "@/lib/game/store";
 import { HUE, type Hue } from "@/lib/ui/hue";
 import { iconFor } from "@/lib/ui/icons";
-import { GXT, STK } from "@/lib/ui/mascot";
+import { GXT, STK, STK_ORDER } from "@/lib/ui/mascot";
 import { MascotSay } from "@/components/Mascot";
 import { Pic } from "@/components/Pic";
 
@@ -18,7 +18,6 @@ const GROUPS: { id: TierId; name: string; hue: Hue }[] = [
 const CERT_HUE: Hue[] = ["leaf", "sky", "grape"];
 const shortName = (b: Badge) => CERTS.find((c) => c.badge === b.id)?.name ?? b.name;
 /* 每枚徽章對應一張貼紙：先用貼圖，再用表情，依徽章順序固定分配 */
-const STK_ORDER = ["zhuanye", "jingda", "qiazhi", "tiekou", "xiankan", "jingzhun", "lima", "ok", "qingzhu", "jiayou", "ganxie", "xinkule", "tongxiao", "deadline", "duck", "bengkui", "zaoan", "wanan"];
 const ART = [...STK_ORDER.map((k) => `/assets/${STK[k][1]}`), ...Object.keys(GXT).map((k) => `/assets/gxt-${k}.png`)];
 const artOf = (id: string) => ART[Math.max(0, BADGES.findIndex((b) => b.id === id)) % ART.length];
 const TILT = [-4, 3, -2, 5, -5, 2, 4, -3];

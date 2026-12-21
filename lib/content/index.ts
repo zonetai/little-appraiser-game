@@ -26,8 +26,8 @@ export type GameState = {
   tier: TierId;
   unlocked: { mid: boolean; adv: boolean };
   t: { mid: Record<string, number>; adv: Record<string, number> };
-  /* 小泰衣櫃（2026-12 新增；舊存檔沒有這欄，讀的時候用 lib/owl/look 的 lookOf 補預設） */
-  look?: { c: string; hat: string; glasses: boolean; tool: string };
+  /* 選我的小泰（2026-12 新增；舊存檔沒有這欄，讀的時候用 lib/owl/mine 的 myOwlOf 補預設） */
+  myOwl?: { pic: string; color: string; bg: string };
   [k: string]: unknown;
 };
 

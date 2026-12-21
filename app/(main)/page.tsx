@@ -10,7 +10,7 @@ import { burstFrom, floatText } from "@/lib/ui/fx";
 import { HUE, worldHue } from "@/lib/ui/hue";
 import { ContentIcon, iconFor } from "@/lib/ui/icons";
 import { MASCOT } from "@/lib/ui/mascot";
-import { Owl } from "@/components/owl/Owl";
+import { MyAvatar, MyOwlPic } from "@/components/owl/MyOwl";
 import { LegacyHash } from "@/components/LegacyHash";
 import { TownMap } from "@/components/town/TownMap";
 import { commissionFor, todayKey } from "@/lib/games/survey";
@@ -24,34 +24,32 @@ export default function Home() {
   return (
     <div className="space-y-7">
       <LegacyHash />
-      <div className="grid gap-7 lg:grid-cols-[1fr_minmax(0,440px)] lg:items-start">
-        <div className="space-y-6">
-          <Hero />
-          <DailyCard />
-          {/* 難度：之後會改成跟著等級自動進階，先保留 */}
-          <section aria-labelledby="tier-h" className="rise" style={{ animationDelay: "60ms" }}>
-            <h2 id="tier-h" className="mb-2 px-1 font-display text-[17px]">難度</h2>
-            <div className="grid grid-cols-3 gap-2">
-              {TIERS.map((t) => {
-                const locked = ready && t.id !== "basic" && !S.unlocked[t.id];
-                const on = ready && tier === t.id;
-                return (
-                  <button key={t.id} onClick={() => { sfx.click(); setTier(t.id); }} aria-pressed={on}
-                    className={`flex h-12 items-center justify-center gap-1.5 rounded-2xl font-display text-[17px] ${on ? "btn-3d bg-brand text-white" : "pillow text-ink-2"} ${locked ? "text-ink-3" : ""}`}>
-                    {locked && <LockSimple size={16} weight="fill" aria-label="未解鎖" />}{t.name}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="mt-2.5 px-1 text-[14px] leading-relaxed text-ink-3">{TIERS.find((t) => t.id === tier)!.desc}</p>
-          </section>
-        </div>
-        <section aria-labelledby="town-h" className="rise" style={{ animationDelay: "120ms" }}>
+      {/* 小鎮地圖是主角：手機上排在打招呼＋今日委託後面；電腦版左邊一欄窄窄的，地圖放大在右邊 */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-8">
+        <div className="lg:col-start-1 lg:row-start-1"><Hero /></div>
+        <section aria-labelledby="town-h" className="rise lg:col-start-2 lg:row-span-3 lg:row-start-1" style={{ animationDelay: "120ms" }}>
           <div className="mb-3 flex items-end justify-between px-1">
             <h2 id="town-h" className="font-display text-[24px]">估價小鎮</h2>
-            <span className="text-[14px] text-ink-3">點建築物開始玩</span>
+            <span className="text-[14px] text-ink-3">點建築物開始玩，點小東西看小知識</span>
           </div>
           <TownMap s={S} ready={ready} />
+        </section>
+        <div className="lg:col-start-1 lg:row-start-2"><DailyCard /></div>
+        {/* 難度：之後會改成跟著等級自動進階，先保留，收成一小列 */}
+        <section aria-labelledby="tier-h" className="rise flex flex-wrap items-center gap-x-3 gap-y-2 lg:col-start-1 lg:row-start-3" style={{ animationDelay: "60ms" }}>
+          <h2 id="tier-h" className="px-1 font-display text-[16px]">難度</h2>
+          <div className="grid flex-1 grid-cols-3 gap-2">
+            {TIERS.map((t) => {
+              const locked = ready && t.id !== "basic" && !S.unlocked[t.id];
+              const on = ready && tier === t.id;
+              return (
+                <button key={t.id} onClick={() => { sfx.click(); setTier(t.id); }} aria-pressed={on} title={t.desc}
+                  className={`flex h-10 items-center justify-center gap-1 rounded-xl font-display text-[15px] ${on ? "btn-3d bg-brand text-white" : "pillow text-ink-2"} ${locked ? "text-ink-3" : ""}`}>
+                  {locked && <LockSimple size={14} weight="fill" aria-label="未解鎖" />}{t.name}
+                </button>
+              );
+            })}
+          </div>
         </section>
       </div>
 
@@ -67,7 +65,7 @@ export default function Home() {
   );
 }
 
-/* 首頁上方：估小泰飛進來報今日委託（點他會再飛一次）、連續天數、今日委託卡 */
+/* 首頁上方：打招呼、連續天數、今日委託卡（我的小泰站在卡片上報委託） */
 function Hero() {
   const S = useGame();
   const ready = useHydrated();
@@ -76,11 +74,10 @@ function Hero() {
   const done = ready ? ((S.survey as Record<string, { p: number; d: number }> | undefined) ?? {})[key] : undefined;
   const streak = ready ? ((S.surveyLast === key || S.surveyLast === todayKey(new Date(Date.now() - 86400000))) ? (S.surveyStreak as number) || 0 : 0) : 0;
   const L = levelOf(ready ? S.xp : 0);
-  const [k, setK] = useState(0);
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-2.5">
-        <span className="block size-11 shrink-0 overflow-hidden rounded-full border-[3px] border-ink bg-white"><Owl head blink={false} className="block size-full" /></span>
+        <MyAvatar size={44} />
         <div className="min-w-0 flex-1">
           <p className="font-display text-[17px]">{ready && S.name ? `嗨，${S.name}！` : "嗨！小估價師"}</p>
           <p className="text-[13px] text-ink-3">{ready ? L.lv.name : "\u00a0"}</p>
@@ -89,22 +86,15 @@ function Hero() {
           <Fire size={18} weight="fill" className="flicker text-coral-700" /><span className="num text-[18px] font-extrabold">{streak}</span><span className="text-[13px]">天</span>
         </span>
       </div>
-      <div className="relative flex items-end gap-1">
-        <button key={k} type="button" onClick={() => { sfx.whoosh(); setK((x) => x + 1); }} className="fly-in w-[clamp(96px,28vw,132px)] shrink-0" aria-label="讓小泰再飛一次">
-          <Owl shadow className="bob block w-full" />
-        </button>
-        {[0, 1, 2].map((i) => (
-          <svg key={`${k}-${i}`} className="feather" style={{ left: 40 + i * 36, top: 60 + (i % 2) * 20, animationDelay: `${0.55 + i * 0.15}s` }} width="20" height="32" viewBox="0 0 22 34" aria-hidden>
-            <path d="M11 32C3 24 2 12 11 2c9 10 8 22 0 30z" fill={i === 1 ? "#1689c7" : "#fff"} stroke="#1b1b1b" strokeWidth="2" /><path d="M11 32V8" stroke="#1b1b1b" strokeWidth="1.6" />
-          </svg>
-        ))}
-        <div key={`s${k}`} className="said mb-6 rounded-[20px] rounded-bl-[6px] border-[3px] border-ink bg-white px-3.5 py-2.5 shadow-[4px_4px_0_#1b1b1b]">
-          <p className="font-display text-[19px] leading-snug">{done ? <>今天的委託<br />完成了！</> : <>叮咚！今天有<br />新的委託上門了</>}</p>
-          <p className="mt-1 text-[13px] text-ink-3">{done ? "明天還有新的房子要估喔" : c.line}</p>
+      <Link href="/play/survey" className="rise block rounded-[22px] bg-gold p-4 shadow-card transition-transform active:translate-y-1" style={{ animationDelay: "80ms" }}>
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-2"><span className="rounded-lg bg-ink px-2 py-0.5 font-display text-[13px] text-gold">今日委託</span><span className="text-[13px]">{key.slice(5).replace("-", "/")}・每天一件</span></p>
+            <p className="mt-2 font-display text-[17px] leading-snug">{done ? "今天的委託完成了！" : "叮咚！新的委託上門了"}</p>
+            <p className="text-[13px]">{done ? "明天還有新的房子要估喔" : c.line}</p>
+          </div>
+          <span className="-mr-1 -mt-1 w-[78px] shrink-0" aria-hidden><MyOwlPic w={78} className="bob block w-full" /></span>
         </div>
-      </div>
-      <Link href="/play/survey" className="rise block rounded-[22px] bg-gold p-4 shadow-card transition-transform active:translate-y-1" style={{ animationDelay: "900ms" }}>
-        <p className="flex items-center gap-2"><span className="rounded-lg bg-ink px-2 py-0.5 font-display text-[13px] text-gold">今日委託</span><span className="text-[13px]">{key.slice(5).replace("-", "/")}・每天一件</span></p>
         <div className="mt-2 flex items-center gap-3">
           <HouseLine className="h-14 w-16 shrink-0" />
           <div className="min-w-0">

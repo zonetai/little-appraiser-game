@@ -11,8 +11,7 @@ import { faceSrc, stkSrc } from "@/lib/ui/mascot";
 import { cluesOf, commissionFor, fmt, scoreOf, todayKey, type Clue } from "@/lib/games/survey";
 import { Scene } from "@/components/games/survey/Scene";
 import { makeShareCard } from "@/lib/games/shareCard";
-import { lookOf } from "@/lib/owl/look";
-import { owlDataUrl } from "@/lib/owl/draw";
+import { myOwlOf, srcOf } from "@/lib/owl/mine";
 import { Pic } from "@/components/Pic";
 
 const TIME = 45;
@@ -213,8 +212,8 @@ function Result({ c, p, diff, practice, stampRef, onAgain, clues, nfound }:
   const [busy, setBusy] = useState(false);
   const openCard = async () => {
     sfx.click(); setBusy(true);
-    /* 分享圖上的是孩子自己搭配的小泰 */
-    const owl = owlDataUrl(lookOf(getState()));
+    /* 分享圖上的是孩子自己選的小泰（原圖或換色版） */
+    const owl = srcOf(myOwlOf(getState()));
     const blob = await makeShareCard({ date, title: c.title, client: c.client, stars: sc.stars, acc: sc.acc, diff: fmt(diff), found: nfound, owl });
     setBusy(false);
     if (!blob) return;

@@ -13,13 +13,19 @@ const PICK = /^(gxt|stk)-.+\.png$|^owl(-glasses)?\.png$/;
 
 fs.mkdirSync(OUT, { recursive: true });
 const manifest = {};
-for (const f of fs.readdirSync(SRC).filter((f) => PICK.test(f) && f !== "gxt-turnaround.png")) {
+/* 原圖＋「選我的小泰」的換色版（public/assets/variants/，scripts/owl-variants.mjs 產生） */
+const files = [
+  ...fs.readdirSync(SRC).filter((f) => PICK.test(f) && f !== "gxt-turnaround.png"),
+  ...(fs.existsSync(path.join(SRC, "variants")) ? fs.readdirSync(path.join(SRC, "variants")).filter((f) => f.endsWith(".png")).map((f) => `variants/${f}`) : []),
+];
+fs.mkdirSync(path.join(OUT, "variants"), { recursive: true });
+for (const f of files) {
   const name = f.replace(/\.png$/, "");
   const img = sharp(path.join(SRC, f));
   const { width, height } = await img.metadata();
   const ws = WIDTHS.filter((w) => w < width);
   for (const w of ws) {
-    await sharp(path.join(SRC, f)).resize({ width: w, kernel: "lanczos3" }).png({ palette: true, quality: 100, effort: 10, compressionLevel: 9 }).toFile(path.join(OUT, `${name}-${w}.png`));
+    await sharp(path.join(SRC, f)).resize({ width: w, kernel: "lanczos3" }).png({ palette: true, quality: 100, effort: 10, dither: 0, compressionLevel: 9 }).toFile(path.join(OUT, `${name}-${w}.png`));
   }
   manifest[name] = [width, height, ws];
 }

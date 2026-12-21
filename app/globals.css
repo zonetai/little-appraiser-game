@@ -194,19 +194,12 @@
 .dot-paper { background-color: #fffdf6; background-image: radial-gradient(circle, rgb(27 27 27 / 0.13) 1.4px, transparent 1.6px); background-size: 18px 18px; }
 .sticker-cut { filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 0 rgb(27 27 27 / 0.25)); }
 
-/* ---------- 我的小泰（SVG）：眨眼、在小鎮上輕跳、跳去別棟房子 ---------- */
-.owl .owl-lid { transform-box: fill-box; transform-origin: 50% 50%; transform: scaleY(0); animation: owl-blink 4.8s infinite; }
-@keyframes owl-blink { 0%, 90%, 96%, 100% { transform: scaleY(0); } 93% { transform: scaleY(1); } }
+/* ---------- 小鎮上我的小泰（原圖 PNG）：只用 translateY 輕輕上下，點房子時平移過去 ---------- */
 .owl-walker { position: absolute; z-index: 15; transition: left .6s cubic-bezier(.45,0,.4,1), top .6s cubic-bezier(.45,0,.4,1); pointer-events: none; }
-.owl-walker .owl-body { animation: owl-idle 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
-.owl-walker.moving .owl-body { animation: owl-hop .3s ease-in-out infinite; }
-.owl-walker .owl-shadow { position: absolute; left: 22%; right: 22%; bottom: -2%; height: 9%; border-radius: 50%; background: rgb(27 27 27 / .2); animation: owl-shadow 2.6s ease-in-out infinite; }
-.owl-walker.moving .owl-shadow { animation: owl-shadow-hop .3s ease-in-out infinite; }
-.owl-walker.flip .owl-face { transform: scaleX(-1); }
-@keyframes owl-idle { 0%, 62%, 82%, 100% { transform: translateY(0); } 70% { transform: translateY(-9%); } 76% { transform: translateY(0); } 79% { transform: translateY(-3%); } }
-@keyframes owl-shadow { 0%, 62%, 82%, 100% { transform: scaleX(1); } 70% { transform: scaleX(.8); } }
-@keyframes owl-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16%); } }
-@keyframes owl-shadow-hop { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.7); } }
+.owl-walker .owl-body { position: relative; animation: owl-idle 2.8s ease-in-out infinite; }
+.owl-walker.moving .owl-body { animation: none; }
+.owl-walker .owl-shadow { position: absolute; left: 16%; right: 16%; bottom: -4%; height: 12%; border-radius: 50%; background: rgb(27 27 27 / .2); filter: blur(1px); }
+@keyframes owl-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5%); } }
 .town-spot:hover, .town-spot:focus-visible { background: rgb(255 255 255 / .22); outline: 2.5px dashed #1b1b1b; outline-offset: 0; }
 .town-fact { animation: town-fact .32s var(--ease-spring) both; }
 @keyframes town-fact { from { opacity: 0; scale: .9; } }
