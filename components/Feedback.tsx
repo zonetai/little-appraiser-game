@@ -40,7 +40,7 @@ export function Feedback() {
   useEffect(() => {
     let ps: { x: number; y: number; vx: number; vy: number; r: number; c: string; rot: number; vr: number }[] = [];
     let running = false;
-    const cols = ["#13858c", "#f5a524", "#43ad62", "#3f9ee0", "#8f6fd8", "#f2735a", "#ffd27a"];
+    const cols = ["#1689c7", "#ffc531", "#5bb549", "#ff7a59", "#8f6fd8", "#ffffff", "#ffc531"];
     confettiRef.current = (n = 120) => {
       const c = canvas.current;
       if (!c || matchMedia("(prefers-reduced-motion: reduce)").matches) return;

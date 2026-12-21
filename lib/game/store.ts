@@ -175,3 +175,5 @@ export function logEvent(ev: LogEvent) {
 }
 
 export function toggleSound() { update((s) => { s.sound = !s.sound; }); if (getState().sound) sfx.ok(); }
+/* 注音：預設打開；大一點的孩子可以在「我的」關掉，估小泰說的話就改成一般字 */
+export function toggleZhuyin() { update((s) => { s.zhuyin = s.zhuyin === false; }); }

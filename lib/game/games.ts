@@ -2,7 +2,7 @@
 /* 遊樂場的遊戲清單（名稱、說明、進度），照舊版 gameList()＋tiers.js 的估價計算所 */
 import type { Icon } from "@phosphor-icons/react";
 import type { Hue } from "@/lib/ui/hue";
-import { Brain, Calculator, City, Coins, Detective, HouseSimple, PuzzlePiece, Target, Timer } from "@phosphor-icons/react";
+import { Binoculars, Brain, Calculator, City, Coins, Detective, HouseSimple, PuzzlePiece, Target, Timer } from "@phosphor-icons/react";
 import { CITY_LEVELS, MISSIONS, type GameState } from "@/lib/content";
 import { tierOf, tstat } from "./store";
 
@@ -13,6 +13,8 @@ const ofTier = <T extends { tier?: string }>(list: T[], s: GameState) => list.fi
 export type GameInfo = { id: string; name: string; desc: string; Icon: Icon; hue: Hue; prog: (s: GameState) => string; ready: boolean };
 
 export const GAMES: GameInfo[] = [
+  { id: "survey", hue: "sun", name: "今日委託・現勘", desc: "每天一間房子，45 秒找線索，自己估價、蓋章，看看跟估小泰差多少。", Icon: Binoculars, ready: true,
+    prog: (s) => `連續 ${(s.surveyStreak as number) || 0} 天` },
   { id: "mission", hue: "coral", name: "估價師出任務", desc: "銀行、法院、都更、徵收……跟著真實情境一步步做決定。", Icon: Detective, ready: true,
     prog: (s) => { const l = ofTier(MISSIONS, s); return `完成 ${l.filter((m) => s.missions?.[m.id] != null).length} / ${l.length} 個任務`; } },
   { id: "quiz", hue: "teal", name: "快問快答", desc: "練習模式自選主題，挑戰模式 15 題計時連擊。", Icon: Brain, ready: true,

@@ -1,11 +1,12 @@
 "use client";
-/* 徽章：三張認證、依階層分組的徽章牆、等級階梯（照舊版 tiers.js 的 renderBadges）。 */
+/* 貼紙簿：三張認證、依階層分組的徽章（每枚徽章是一張估小泰貼紙，拿到才會貼上去）、等級階梯。 */
 import Link from "next/link";
 import { ArrowRight, Check, LockSimple, MapPin } from "@phosphor-icons/react";
 import { BADGES, CERTS, LEVELS, tierInfo, type Badge, type TierId } from "@/lib/content";
 import { levelOf, useGame, useHydrated } from "@/lib/game/store";
 import { HUE, type Hue } from "@/lib/ui/hue";
-import { ContentIcon, iconFor } from "@/lib/ui/icons";
+import { iconFor } from "@/lib/ui/icons";
+import { GXT, STK } from "@/lib/ui/mascot";
 import { MascotSay } from "@/components/Mascot";
 
 const GROUPS: { id: TierId; name: string; hue: Hue }[] = [
@@ -15,6 +16,11 @@ const GROUPS: { id: TierId; name: string; hue: Hue }[] = [
 ];
 const CERT_HUE: Hue[] = ["leaf", "sky", "grape"];
 const shortName = (b: Badge) => CERTS.find((c) => c.badge === b.id)?.name ?? b.name;
+/* 每枚徽章對應一張貼紙：先用貼圖，再用表情，依徽章順序固定分配 */
+const STK_ORDER = ["zhuanye", "jingda", "qiazhi", "tiekou", "xiankan", "jingzhun", "lima", "ok", "qingzhu", "jiayou", "ganxie", "xinkule", "tongxiao", "deadline", "duck", "bengkui", "zaoan", "wanan"];
+const ART = [...STK_ORDER.map((k) => `/assets/${STK[k][1]}`), ...Object.keys(GXT).map((k) => `/assets/gxt-${k}.png`)];
+const artOf = (id: string) => ART[Math.max(0, BADGES.findIndex((b) => b.id === id)) % ART.length];
+const TILT = [-4, 3, -2, 5, -5, 2, 4, -3];
 
 export default function Badges() {
   const S = useGame();
@@ -26,11 +32,11 @@ export default function Badges() {
   return (
     <div>
       <header className="rise flex items-end justify-between gap-3 px-1">
-        <h1 className="font-display text-[30px]">徽章</h1>
+        <h1 className="font-display text-[30px]">貼紙簿</h1>
         <span className="num mb-1 rounded-full bg-white px-3 py-1 text-[14px] font-semibold text-ink-2 shadow-card">{total} / {BADGES.length}</span>
       </header>
       <MascotSay className="mt-3" face={total ? "smug" : "ok"} size={56}
-        text={total ? `已經拿到 ${total} 枚了。每集滿一個階層，就換一張估小泰認證。` : "到遊樂場玩玩看，第一枚徽章很快就來。"} />
+        text={total ? `已經貼了 ${total} 張！每集滿一個階層，就換一張估小泰認證。` : "每拿到一枚徽章，就能貼一張估小泰貼紙。去小鎮玩玩看吧！"} />
 
       {/* 三張認證 */}
       <section className="mt-6" aria-labelledby="certs-h">
@@ -70,25 +76,23 @@ export default function Badges() {
         return (
           <section key={g.id} className="mt-8" aria-labelledby={`g-${g.id}`}>
             <div className="flex flex-wrap items-center gap-2 px-1">
-              <h2 id={`g-${g.id}`} className="font-display text-[22px]">{g.name}徽章</h2>
+              <h2 id={`g-${g.id}`} className="font-display text-[22px]">{g.name}貼紙</h2>
               <span className={`num rounded-full px-2.5 py-0.5 text-[14px] font-semibold ${h.soft} ${h.ink}`}>{n} / {list.length}</span>
               {!open && <span className="flex items-center gap-1 text-[14px] text-ink-3"><LockSimple size={15} weight="bold" />{tierInfo(g.id).unlock}</span>}
             </div>
-            <ul className={`mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 ${open ? "" : "opacity-60"}`}>
-              {list.map((b) => {
+            <ul className={`dot-paper mt-3 grid grid-cols-2 gap-x-3 gap-y-4 rounded-[26px] p-4 shadow-card min-[480px]:grid-cols-3 lg:grid-cols-4 ${open ? "" : "opacity-60"}`}>
+              {list.map((b, i) => {
                 const on = got(b.id);
                 return (
-                  <li key={b.id} className={`flex flex-col items-center rounded-[24px] p-3.5 text-center ${on ? "bg-white shadow-card" : "border-2 border-line bg-white/55"}`}>
-                    <span className="relative">
-                      <ContentIcon emoji={b.ico} size={58} hue={on ? g.hue : "teal"} weight={on ? "fill" : "duotone"} className={on ? "" : "opacity-40 grayscale"} />
-                      {on ? (
-                        <span className="absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full bg-ok text-white ring-2 ring-white"><Check size={14} weight="bold" /></span>
-                      ) : (
-                        <span className="absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full bg-line-2 text-white ring-2 ring-white"><LockSimple size={12} weight="bold" /></span>
-                      )}
+                  <li key={b.id} className="flex flex-col items-center text-center">
+                    <span className={`relative grid aspect-square w-full max-w-[132px] place-items-center rounded-[22px] ${on ? "" : "border-[2.5px] border-dashed border-ink/30 bg-white/60"}`}>
+                      <img src={artOf(b.id)} alt="" loading="lazy" className={on ? "sticker-cut w-[92%]" : "w-[70%] opacity-[0.12] brightness-0"}
+                        style={on ? { transform: `rotate(${TILT[i % TILT.length]}deg)` } : undefined} />
+                      {!on && <LockSimple size={22} weight="bold" className="absolute text-ink/40" aria-hidden />}
+                      {on && <span className="absolute -right-1 -top-1 grid size-7 place-items-center rounded-full border-[2.5px] border-ink bg-ok text-white"><Check size={14} weight="bold" /></span>}
                     </span>
-                    <h3 className={`mt-2 font-display text-[16px] leading-snug ${on ? "" : "text-ink-2"}`}>{shortName(b)}</h3>
-                    <p className="mt-1 text-[13px] leading-relaxed text-ink-3">{b.desc}</p>
+                    <h3 className={`mt-2 font-display text-[16px] leading-snug ${on ? "" : "text-ink-2"}`}>{shortName(b)}<span className="sr-only">{on ? "（已拿到）" : "（還沒拿到）"}</span></h3>
+                    <p className="mt-0.5 text-[13px] leading-relaxed text-ink-3">{b.desc}</p>
                   </li>
                 );
               })}

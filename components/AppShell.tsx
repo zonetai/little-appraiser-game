@@ -12,7 +12,7 @@ const NAV = [
   { href: "/", label: "首頁", Icon: House },
   { href: "/learn", label: "知識庫", Icon: Books },
   { href: "/play", label: "遊樂場", Icon: GameController },
-  { href: "/badges", label: "徽章", Icon: Medal },
+  { href: "/badges", label: "貼紙簿", Icon: Medal },
   { href: "/me", label: "我的", Icon: UserCircle },
 ];
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
@@ -21,11 +21,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const inGame = path.startsWith("/play/");
+  const S = useGame();
   useEffect(() => { startCloud(); }, []);
+  useEffect(() => { document.documentElement.dataset.zhuyin = S.zhuyin === false ? "off" : "on"; }, [S.zhuyin]);
   return (
     <div className="min-h-dvh">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2">跳到主要內容</a>
-      <header className="sticky top-0 z-30 bg-[#e9f7fc]/85 backdrop-blur-md print:hidden">
+      <header className="sticky top-0 z-30 border-b-[3px] border-ink bg-white print:hidden">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-3 sm:px-4">
           {inGame ? (
             <button onClick={() => (history.length > 1 ? router.back() : router.push("/play"))} className="pillow grid size-11 place-items-center rounded-2xl text-ink-2" aria-label="回上一頁">
@@ -33,15 +35,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           ) : null}
           <Link href="/" className="flex items-center gap-2 rounded-xl pr-1" aria-label="小小估價師大冒險首頁">
-            <img src="/assets/gxt-head.png" alt="" className="size-10 rounded-2xl bg-white p-0.5 shadow-card" width={40} height={40} />
-            <span className={`whitespace-nowrap font-display text-[19px] md:hidden lg:inline ${inGame ? "hidden sm:inline" : ""}`}>小小估價師</span>
+            <img src="/assets/gxt-head.png" alt="" className="size-10 rounded-full border-[3px] border-ink bg-white" width={40} height={40} />
+            <span className={`whitespace-nowrap font-display text-[19px] max-[359px]:hidden md:hidden lg:inline ${inGame ? "hidden sm:inline" : ""}`}>小小估價師</span>
           </Link>
           <nav className="ml-2 hidden items-center gap-1 md:flex lg:ml-4" aria-label="主選單">
             {NAV.map(({ href, label, Icon }) => {
               const on = isActive(path, href);
               return (
                 <Link key={href} href={href} aria-current={on ? "page" : undefined}
-                  className={`tap flex items-center gap-1.5 whitespace-nowrap rounded-2xl px-3 py-2 text-[16px] lg:px-3.5 ${on ? "bg-brand font-semibold text-white" : "text-ink-2 hover:bg-white hover:text-ink"}`}>
+                  className={`tap flex items-center gap-1.5 whitespace-nowrap rounded-2xl px-3 py-2 text-[16px] lg:px-3.5 ${on ? "bg-brand font-display text-white shadow-[0_0_0_3px_#1b1b1b,0_4px_0_3px_#1b1b1b]" : "text-ink-2 hover:bg-gold-50 hover:text-ink"}`}>
                   <Icon size={18} weight={on ? "fill" : "regular"} />{label}
                 </Link>
               );
@@ -57,15 +59,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main id="main" className={`mx-auto max-w-5xl px-4 pt-3 sm:px-5 ${inGame ? "pb-10" : "pb-32 md:pb-14"}`}>{children}</main>
 
       {!inGame && (
-        <nav className="fixed inset-x-0 bottom-0 z-30 print:hidden rounded-t-[26px] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_-12px_rgb(160_120_40/0.35)] backdrop-blur-md md:hidden" aria-label="主選單">
+        <nav className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 rounded-[22px] bg-white shadow-card print:hidden md:hidden" aria-label="主選單">
           <ul className="mx-auto grid max-w-md grid-cols-5">
             {NAV.map(({ href, label, Icon }) => {
               const on = isActive(path, href);
               return (
                 <li key={href}>
                   <Link href={href} aria-current={on ? "page" : undefined}
-                    className={`tap flex h-[70px] flex-col items-center justify-center gap-0.5 text-[13px] ${on ? "font-semibold text-brand" : "text-ink-3"}`}>
-                    <span className={`grid h-9 w-14 place-items-center rounded-full transition-all duration-300 ${on ? "bg-brand text-white shadow-[0_4px_0_var(--color-brand-700)]" : ""}`}>
+                    className={`tap flex h-[68px] flex-col items-center justify-center gap-0.5 font-display text-[13px] ${on ? "text-brand-700" : "text-ink-2"}`}>
+                    <span className={`grid h-9 w-14 place-items-center rounded-full transition-all duration-300 ${on ? "border-[2.5px] border-ink bg-brand text-white shadow-[0_3px_0_#1b1b1b]" : ""}`}>
                       <Icon size={24} weight={on ? "fill" : "duotone"} />
                     </span>
                     {label}
@@ -89,11 +91,11 @@ function LevelChip() {
   const pct = Math.round(levelProgress(S.xp) * 100);
   return (
     <Link href="/me" className="pillow flex items-center gap-2 rounded-2xl py-1 pl-1 pr-3" aria-label={`${L.lv.name}，${S.xp} XP`}>
-      <span className="grid size-9 place-items-center rounded-xl bg-gold-50 text-gold-700"><I size={22} weight="fill" /></span>
+      <span className="grid size-9 place-items-center rounded-xl border-2 border-ink bg-gold text-ink"><I size={22} weight="fill" /></span>
       <span className="leading-tight">
         <span className="block font-display text-[14px]">{L.lv.name}</span>
-        <span className="mt-1 block h-2 w-[68px] overflow-hidden rounded-full bg-gold-50" aria-hidden>
-          <span className="block h-full rounded-full bg-gold transition-[width] duration-700" style={{ width: `${Math.max(6, pct)}%` }} />
+        <span className="mt-1 block h-2.5 w-[68px] overflow-hidden rounded-full border-2 border-ink bg-white" aria-hidden>
+          <span className="block h-full bg-brand transition-[width] duration-700" style={{ width: `${Math.max(6, pct)}%` }} />
         </span>
       </span>
     </Link>
