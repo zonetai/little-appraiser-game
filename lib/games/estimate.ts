@@ -1,5 +1,5 @@
 /* 價格猜猜樂的出題與計分（照舊版 app.js estNew／estSubmit＋tiers.js 的中階、進階版本）。
-   初階：三個案例、每個 1–2 項差異，3 星誤差 5% 內；
+   初階：三個案例、每個 1–2 項差異，差異用「每坪 ± 幾萬元」的整數（國小中年級會算的加減），3 星誤差 5% 內；
    中階：三個案例、每個 2 項差異，3 星誤差 3% 內；
    進階：四個案例、其中一個是不正常交易要剔除，其餘 2 項差異，3 星誤差 3% 內。 */
 import { EST_FEATS, type TierId } from "@/lib/content";
@@ -11,7 +11,8 @@ const rint = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1
 const EST_GROUPS = [[0, 1], [4, 5], [6, 7, 8]];
 
 export type EstSubject = { zone: string; type: string; area: number; age: number };
-export type EstComp = { name: string; feats: number[]; adj: number; price: number; outlier?: boolean; note?: string };
+/* adj：差異的百分比（中階以上用）；wan：初階用，差異換成每坪幾萬元的整數 */
+export type EstComp = { name: string; feats: number[]; adj: number; price: number; outlier?: boolean; note?: string; wan?: number };
 export type EstQ = { P: number; subj: EstSubject; comps: EstComp[]; outlier: number; tier: TierId };
 
 function pickFeats(n: number, guardMax: number) {
@@ -40,6 +41,10 @@ export function estNew(tier: TierId): EstQ {
     }
     const feats = tier === "basic" ? pickFeats(rnd([1, 1, 2]), 50) : pickFeats(2, 60);
     const adj = feats.reduce((s, i) => s + EST_FEATS[i].adj, 0);
+    if (tier === "basic") {
+      const wan = feats.reduce((s, i) => s + featWan(i), 0);
+      return { name, feats, adj, wan, price: P + wan };
+    }
     return { name, feats, adj, price: Math.round(P * (1 + adj) * 10) / 10 };
   });
   return { P, subj, comps, outlier, tier };
@@ -54,11 +59,25 @@ export function estScore(v: number, q: EstQ) {
   return { err, stars };
 }
 
-/* 差異標籤：「離捷運站比標的近很多（+10%）」 */
+/* 初階：每一項差異換成每坪幾萬元（整數）。10% 約 5 萬，所以是百分比的一半、四捨五入，至少 1 萬 */
+export function featWan(i: number) {
+  const a = EST_FEATS[i].adj;
+  return Math.sign(a) * Math.max(1, Math.round(Math.abs(a) * 50));
+}
+/* 差異標籤：中階以上「離捷運站比標的近很多 +10%」，初階「+5 萬」 */
 export const featPct = (adj: number) => `${adj > 0 ? "+" : "−"}${Math.round(Math.abs(adj) * 100)}%`;
-/* 反推：案例價格 ÷ (1 ± 差異) */
-export const adjusted = (c: EstComp) => c.price / (1 + c.adj);
-export const adjText = (c: EstComp) => `${c.price} ÷ (1 ${c.adj >= 0 ? "+" : "−"} ${Math.abs(Math.round(c.adj * 100))}%)`;
+export const featTag = (i: number, tier: TierId) => {
+  if (tier !== "basic") return featPct(EST_FEATS[i].adj);
+  const w = featWan(i);
+  return `${w > 0 ? "+" : "−"}${Math.abs(w)} 萬`;
+};
+/* 反推：初階「案例價格 − 差異」（整數加減）；中階以上「案例價格 ÷ (1 ± 差異)」 */
+export const adjusted = (c: EstComp) => (c.wan != null ? c.price - c.wan : c.price / (1 + c.adj));
+export const adjText = (c: EstComp) => c.wan != null
+  ? `${c.price} ${c.wan >= 0 ? "−" : "+"} ${Math.abs(c.wan)}`
+  : `${c.price} ÷ (1 ${c.adj >= 0 ? "+" : "−"} ${Math.abs(Math.round(c.adj * 100))}%)`;
+/* 反推結果的寫法：初階是整數「= 40」，其他「≈ 40.9」 */
+export const adjShow = (c: EstComp) => (c.wan != null ? `= ${adjusted(c)}` : `≈ ${adjusted(c).toFixed(1)}`);
 export const validComps = (q: EstQ) => q.comps.filter((c) => !c.outlier);
 export const avgAdjusted = (q: EstQ) => { const v = validComps(q); return v.reduce((s, c) => s + adjusted(c), 0) / v.length; };
 

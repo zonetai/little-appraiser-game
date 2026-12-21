@@ -7,7 +7,7 @@ import { Coffee, MapPin, PaperPlaneTilt, Prohibit, Star, Target, TrendDown, Tren
 import { EST_FEATS, tierInfo, type TierId } from "@/lib/content";
 import { addXP, checkBadges, logEvent, tierOf, tstat, update, useGame, useHydrated, xpMult } from "@/lib/game/store";
 import { sfx } from "@/lib/game/sfx";
-import { EST_START, adjText, adjusted, avgAdjusted, estNew, estScore, estTh, featPct, type EstComp, type EstQ } from "@/lib/games/estimate";
+import { EST_START, adjShow, adjText, avgAdjusted, estNew, estScore, estTh, featTag, type EstComp, type EstQ } from "@/lib/games/estimate";
 import { burstFrom, floatText, replay } from "@/lib/ui/fx";
 import { HUE, type Hue } from "@/lib/ui/hue";
 import { MASCOT, NG_FACES, OK_FACES, pick } from "@/lib/ui/mascot";
@@ -100,13 +100,13 @@ function CompCard({ c, k, reveal }: { c: EstComp; k: number; reveal: boolean }) 
           return (
             <span key={i} className={`flex items-center gap-1 rounded-xl px-2 py-1 text-[14px] leading-snug ${up ? "bg-leaf-50 text-leaf-700" : "bg-coral-50 text-coral-700"}`}>
               {up ? <TrendUp size={16} weight="bold" className="shrink-0" /> : <TrendDown size={16} weight="bold" className="shrink-0" />}
-              <span>{EST_FEATS[i].label}<span className="num ml-1 font-semibold">{featPct(EST_FEATS[i].adj)}</span></span>
+              <span>{EST_FEATS[i].label}<span className="num ml-1 font-semibold">{featTag(i, c.wan != null ? "basic" : "mid")}</span></span>
             </span>
           );
         })}
       </div>
       {reveal && !c.outlier && (
-        <p className="pop num mt-2 rounded-xl bg-ok-50 px-2.5 py-1 text-[14px] text-ok-700">反推 {adjText(c)} <span className="whitespace-nowrap">≈ <b className="text-[16px]">{adjusted(c).toFixed(1)}</b> 萬</span></p>
+        <p className="pop num mt-2 rounded-xl bg-ok-50 px-2.5 py-1 text-[14px] text-ok-700">反推 {adjText(c)} <span className="whitespace-nowrap"><b className="text-[16px]">{adjShow(c)}</b> 萬</span></p>
       )}
       {reveal && c.outlier && (
         <p className="pop mt-2 flex items-center gap-1.5 rounded-xl bg-ng-50 px-2.5 py-1 font-display text-[16px] text-ng-700">
@@ -258,11 +258,11 @@ function Play({ run, setRun, stop }: { run: Run; setRun: (r: Run) => void; stop:
             <ul className="mt-1.5 space-y-1">
               {out && <li className="flex gap-1.5"><Prohibit size={18} weight="bold" className="mt-1 shrink-0 text-ng" /><span>案例 {out.name} 是不正常交易（{out.note}），<b>剔除不用</b>。</span></li>}
               {valid.map((c) => (
-                <li key={c.name} className="num">案例 {c.name}：{adjText(c)} <span className="whitespace-nowrap">≈ <b>{adjusted(c).toFixed(1)}</b> 萬</span></li>
+                <li key={c.name} className="num">案例 {c.name}：{adjText(c)} <span className="whitespace-nowrap"><b>{adjShow(c)}</b> 萬</span></li>
               ))}
-              <li>{tier === "basic" ? "三個調整後的價格都很接近，取其平均" : "取平均"} <span className="whitespace-nowrap">≈ <b className="num">{avgAdjusted(q).toFixed(1)}</b> 萬／坪</span>{tier === "basic" ? "，就是合理的估價。" : "。"}</li>
+              <li>{tier === "basic" ? <>三個案例調整後都是 <b className="num">{q.P}</b> 萬／坪，這就是合理的估價。</> : <>取平均 <span className="whitespace-nowrap">≈ <b className="num">{avgAdjusted(q).toFixed(1)}</b> 萬／坪</span>。</>}</li>
             </ul>
-            {tier === "basic" && <p className="mt-2 text-[14px] text-ink-2">小技巧：案例條件比標的「好」（+），它的價格就要往下調；比標的「差」（−），就要往上調。</p>}
+            {tier === "basic" && <p className="mt-2 text-[14px] text-ink-2">小技巧：案例比標的「好」（+5 萬），它的價格就要減回來；比標的「差」（−5 萬），就要加回來。</p>}
           </Explain>
         </>
       )}
