@@ -17,7 +17,8 @@ import type { Hue } from "@/lib/ui/hue";
 import { ContentIcon } from "@/lib/ui/icons";
 import { MASCOT, NG_FACES, OK_FACES, pick } from "@/lib/ui/mascot";
 import { logQuestion, makeQ, perPing, reasons, type House, type PriceQ, type Reason } from "@/lib/games/price";
-import { CornerTag, Glyph, TYPE_ICON, cardTone, type CardState } from "@/components/games/price/house";
+import { CornerTag, Glyph, cardTone, type CardState } from "@/components/games/price/house";
+import { HouseArt } from "@/components/art/HouseArt";
 import { Dots, Explain, GameHeader, LockBar, ModeTile, NextBar, ResultScreen, cheer, starsFor, useReadLock } from "@/components/game/ui";
 
 const G = GAMES.find((g) => g.id === "price")!;
@@ -114,14 +115,13 @@ function rows(h: House): Row[] {
 
 function HouseCard({ h, k, state, locked, onClick, tag, reveal, wide }:
   { h: House; k: number; state: CardState; locked: boolean; onClick: () => void; tag?: React.ReactNode; reveal: boolean; wide: boolean }) {
-  const T = TYPE_ICON[h.type];
   const open = state === "idle" || state === "sel";
   return (
     <button data-house={k} onClick={onClick} disabled={!open || locked} aria-label={`${L[k]} 房子，${h.type}`}
       className={`relative flex min-w-0 flex-col rounded-[24px] border-2 p-2.5 text-left transition-opacity sm:p-3.5 ${cardTone(state, locked && state === "idle")}`}>
       {tag}
       <span className="flex items-center gap-2">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sun text-ink shadow-[0_3px_0_var(--color-sun-700)]"><T size={26} weight="fill" /></span>
+        <HouseArt type={h.type} className="size-14 shrink-0 sm:size-16" />
         <span className="min-w-0">
           <span className="block font-display text-[19px] leading-tight">{L[k]} 房子</span>
           <span className="block truncate text-[13px] text-ink-2">{h.type}</span>

@@ -13,6 +13,7 @@ import type { Hue } from "@/lib/ui/hue";
 import { MASCOT, NG_FACES, OK_FACES, pick } from "@/lib/ui/mascot";
 import { logQuestion, makeComp, whyNot, type Cand, type CompQ, type Subj } from "@/lib/games/comp";
 import { CornerTag, Glyph, TYPE_ICON, cardTone, type CardState } from "@/components/games/price/house";
+import { HouseArt } from "@/components/art/HouseArt";
 import { Dots, Explain, GameHeader, LockBar, ModeTile, NextBar, ResultScreen, cheer, starsFor, useReadLock } from "@/components/game/ui";
 
 const G = GAMES.find((g) => g.id === "comp")!;
@@ -106,7 +107,6 @@ function SubjectCard({ s }: { s: Subj }) {
 /* 成交案例卡：答完後，和標的差太多的條件會標紅 */
 function CandCard({ c, k, state, locked, onClick, tag, flags }:
   { c: Cand; k: number; state: CardState; locked: boolean; onClick: () => void; tag?: React.ReactNode; flags: Set<string> | null }) {
-  const T = TYPE_ICON[c.type];
   const open = state === "idle" || state === "sel";
   const bad = (key: string) => (flags?.has(key) ? "rounded-md bg-ng-50 px-1 font-semibold text-ng-700" : "");
   const items: [string, Icon, Hue, string, string][] = [
@@ -117,7 +117,7 @@ function CandCard({ c, k, state, locked, onClick, tag, flags }:
       className={`relative flex min-w-0 flex-col rounded-[22px] border-2 p-2.5 text-left transition-opacity sm:p-3 ${cardTone(state, locked && state === "idle")}`}>
       {tag}
       <span className="flex items-center gap-2">
-        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-sun text-ink shadow-[0_3px_0_var(--color-sun-700)]"><T size={24} weight="fill" /></span>
+        <HouseArt type={c.type} className="size-12 shrink-0 sm:size-14" />
         <span className="min-w-0">
           <span className="num block font-display text-[18px] leading-tight">案例 {k + 1}</span>
           <span className={`block truncate text-[13px] text-ink-2 ${bad("type")}`}>{c.type}</span>

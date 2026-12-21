@@ -103,7 +103,6 @@ export default function Learn() {
 function KCard({ c, i, read, open, onToggle }: { c: Card; i: number; read: boolean; open: boolean; onToggle: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   const hue = worldHue(c.w);
-  const h = HUE[hue];
   const toggle = () => {
     sfx.click();
     if (!open && !read) {
@@ -125,9 +124,6 @@ function KCard({ c, i, read, open, onToggle }: { c: Card; i: number; read: boole
             {read && <CheckCircle size={20} weight="fill" className="mt-0.5 shrink-0 text-ok" aria-label="讀過了" />}
           </span>
           <span className="mt-1 block text-[15px] leading-relaxed text-ink-2">{c.q}</span>
-          {!open && <span className={`mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${h.soft} ${h.ink}`}>
-            {read ? "再看一次" : <>翻開看答案 <span className="num">+5 XP</span></>}
-          </span>}
         </span>
         <CaretDown size={20} weight="bold" className={`mt-1 shrink-0 text-ink-3 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>

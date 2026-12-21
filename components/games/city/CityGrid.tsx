@@ -41,7 +41,8 @@ export function CityGrid({ grid, n, vals, onCell, small = false, disabled = fals
         const look = g === "home" ? homeTone(v ?? 100)
           : fixed ? `${h.soft} ${h.ink} opacity-90`
           : `${h.solid}`;
-        const shadow = g !== "home" && !fixed ? { boxShadow: `0 ${small ? 1 : 3}px 0 ${h.edge}` } : undefined;
+        /* 設施格：墨線外框＋往下推的硬邊陰影，跟全站的按鈕同一種畫法 */
+        const shadow = g !== "home" && !fixed ? { boxShadow: small ? "0 0 0 1px #1b1b1b" : "0 0 0 2.5px #1b1b1b, 0 3px 0 2.5px #1b1b1b" } : undefined;
         const label = g === "home" ? `住宅，地價 ${v}` : `${item?.name}${fixed ? "（不能蓋）" : ""}`;
         const content = g === "home" ? (
           <>
