@@ -1,17 +1,16 @@
 /* ============================================================
-   小小估價師大冒險 — 雲端帳號與跨裝置同步（Supabase）
+   小小估價師大冒險 — 雲端帳號與跨裝置同步
    登入方式：暱稱 + 密碼，不需要 email。
-   帳號、密碼雜湊、登入 token 與進度都放在 Supabase 資料庫，
-   前端只透過 kid_signup / kid_login / kid_load / kid_save / kid_logout
-   這幾個資料庫函式存取（資料表本身有 RLS，前端不能直接讀寫）。
+   帳號、密碼雜湊、登入 token 與進度都放在中泰的對外資料庫，
+   前端只透過 /api/rpc/kid_signup、kid_login、kid_load、kid_save、kid_logout…
+   這幾個 API 存取（實作在 lib/server/kid.mjs），前端碰不到資料庫本身。
    ============================================================ */
 
-const SUPABASE_URL = 'https://vbqglkkkvsnuobbbysfk.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_wZl0mw0Hn18udcHJOFHg4w_BMkWvyrw'; // publishable key，可公開
+const API = '/api/rpc/';
 const TOKEN_KEY = 'kid-appraiser-token';
 const LOGOUT_KEY = 'kid-appraiser-loggedout';
 
-let sb = null, cloudUser = null, pushTimer = null, cloudStatus = 'off';
+let cloudOn = false, cloudUser = null, pushTimer = null, cloudStatus = 'off';
 
 function validNick(nick){
   nick = nick.trim();
@@ -23,6 +22,7 @@ function validNick(nick){
 const ERR_MAP = {
   NICK_LEN:'暱稱要 2 到 12 個字', NICK_SPACE:'暱稱不能有空白', PW_LEN:'密碼至少 6 個字',
   NICK_TAKEN:'這個暱稱已經有人用了，換一個或直接登入', NICK_RESERVED:'「訪客-」開頭是保留給系統的，請換一個暱稱', BAD_LOGIN:'暱稱或密碼不對，再試一次', BAD_TOKEN:'登入已過期，請重新登入',
+  LOGIN_LOCKED:'錯太多次了，請 10 分鐘後再試', TOO_MANY:'太多人同時建立帳號，請稍後再試', TOO_LARGE:'進度資料太大，無法上傳', NO_DB:'雲端暫時關閉中，進度先存在這台裝置',
 };
 function friendly(err){
   const m = (err && err.message) || String(err);
@@ -61,14 +61,15 @@ function mergeProgress(remote, local){
 }
 
 async function rpc(fn, args){
-  const {data, error} = await sb.rpc(fn, args);
-  if(error) throw error;
-  return data;
+  const r = await fetch(API + fn, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(args||{})});
+  let j = null; try{ j = await r.json(); }catch(e){}
+  if(!r.ok) throw new Error((j && j.message) || ('HTTP ' + r.status));
+  return j;
 }
 
 /* 下載並合併 */
 async function cloudPull(){
-  if(!sb || !cloudUser) return;
+  if(!cloudOn || !cloudUser) return;
   setCloudStatus('syncing','正在下載雲端進度…');
   let res;
   try{ res = await rpc('kid_load', {p_token: getToken()}); }
@@ -94,13 +95,13 @@ async function cloudPull(){
 
 /* 上傳（防抖動） */
 function cloudPush(){
-  if(!sb || !cloudUser) return;
+  if(!cloudOn || !cloudUser) return;
   clearTimeout(pushTimer);
   setCloudStatus('syncing','等待上傳…');
   pushTimer = setTimeout(cloudPushNow, 1500);
 }
 async function cloudPushNow(){
-  if(!sb || !cloudUser) return;
+  if(!cloudOn || !cloudUser) return;
   clearTimeout(pushTimer); pushTimer=null;
   try{ await rpc('kid_save', {p_token: getToken(), p_data: S}); setCloudStatus('ok', '進度已同步到雲端 '+new Date().toLocaleTimeString()); }
   catch(err){ setCloudStatus('err', friendly(err)); console.warn(err); }
@@ -108,9 +109,9 @@ async function cloudPushNow(){
 
 /* 逐題紀錄上傳 / 下載 */
 let flushTimer=null, flushing=false;
-function cloudQueueFlush(){ if(!sb||!cloudUser) return; clearTimeout(flushTimer); flushTimer=setTimeout(cloudFlushLog, 2500); }
+function cloudQueueFlush(){ if(!cloudOn||!cloudUser) return; clearTimeout(flushTimer); flushTimer=setTimeout(cloudFlushLog, 2500); }
 async function cloudFlushLog(){
-  if(!sb||!cloudUser||flushing) return; const pend=LOG.filter(e=>e.p); if(!pend.length) return;
+  if(!cloudOn||!cloudUser||flushing) return; const pend=LOG.filter(e=>e.p); if(!pend.length) return;
   flushing=true; clearTimeout(flushTimer);
   try{
     const batch=pend.slice(0,200);
@@ -120,7 +121,7 @@ async function cloudFlushLog(){
   }catch(err){ console.warn('log flush failed', err); }
   finally{ flushing=false; }
 }
-async function cloudEvents(limit){ if(!sb||!cloudUser) return null; try{ return await rpc('kid_events_list', {p_token:getToken(), p_limit:limit||1000}); }catch(e){ console.warn(e); return null; } }
+async function cloudEvents(limit){ if(!cloudOn||!cloudUser) return null; try{ return await rpc('kid_events_list', {p_token:getToken(), p_limit:limit||1000}); }catch(e){ console.warn(e); return null; } }
 
 /* 註冊 / 登入 / 登出 */
 async function afterAuth(res){
@@ -131,7 +132,7 @@ async function afterAuth(res){
   toast(`☁️ 嗨，${res.nickname}！進度已連上雲端`, 'level');
 }
 async function cloudGuest(){
-  if(!sb || cloudUser) return;
+  if(!cloudOn || cloudUser) return;
   try{ const res = await rpc('kid_guest', {}); setToken(res.token); cloudUser={id:res.id, nickname:res.nickname, guest:true}; try{ localStorage.removeItem(LOGOUT_KEY); }catch(e){} await cloudPull(); }
   catch(err){ console.warn('guest create failed', err); setCloudStatus('off'); }
 }
@@ -156,7 +157,7 @@ async function cloudSignIn(nick, pw){
   await afterAuth(res);
 }
 async function cloudSignOut(clearLocal){
-  if(sb && cloudUser){ clearTimeout(pushTimer); await cloudPushNow(); await cloudFlushLog(); try{ await rpc('kid_logout', {p_token: getToken()}); }catch(e){} }
+  if(cloudOn && cloudUser){ clearTimeout(pushTimer); await cloudPushNow(); await cloudFlushLog(); try{ await rpc('kid_logout', {p_token: getToken()}); }catch(e){} }
   cloudUser = null; setToken(''); try{ localStorage.setItem(LOGOUT_KEY,'1'); }catch(e){}
   if(clearLocal){ try{ localStorage.removeItem(KEY); }catch(e){} S = load(); refreshMeta(); go('home'); }
   setCloudStatus('off');
@@ -170,7 +171,7 @@ function closeAcct(){ $('acct-modal').classList.remove('show'); }
 function setAcctTab(t){ acctTab = t; renderAcct(); }
 function renderAcct(){
   const box = $('acct-body');
-  if(!sb){ box.innerHTML = `<p class="center muted">雲端功能目前無法使用（可能沒有網路）。你的進度仍會存在這台裝置上。</p>`; return; }
+  if(!cloudOn){ box.innerHTML = `<p class="center muted">雲端功能目前無法使用（可能沒有網路）。你的進度仍會存在這台裝置上。</p>`; return; }
   if(cloudUser && cloudUser.guest && acctTab!=='login'){
     box.innerHTML = `
       <div class="acct-hello">👋 你現在是訪客 <b>${esc(cloudUser.nickname)}</b></div>
@@ -237,8 +238,7 @@ async function acctSubmit(e){
 (function initCloud(){
   const btn = $('acct-btn');
   if(btn) btn.onclick = openAcct;
-  if(typeof supabase === 'undefined' || !supabase.createClient){ setCloudStatus('offline','無法載入雲端元件'); return; }
-  sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false, autoRefreshToken:false}});
+  cloudOn = true;
   setCloudStatus('off');
   const tok = getToken();
   if(tok){
@@ -251,9 +251,9 @@ async function acctSubmit(e){
   }
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && cloudUser && cloudStatus!=='syncing') cloudPull(); });
   window.addEventListener('beforeunload', ()=>{
-    if(!sb || !cloudUser || !navigator.sendBeacon) return;
-    if(pushTimer){ clearTimeout(pushTimer); navigator.sendBeacon(`${SUPABASE_URL}/rest/v1/rpc/kid_save?apikey=${SUPABASE_KEY}`, new Blob([JSON.stringify({p_token:getToken(), p_data:S})],{type:'application/json'})); }
+    if(!cloudOn || !cloudUser || !navigator.sendBeacon) return;
+    if(pushTimer){ clearTimeout(pushTimer); navigator.sendBeacon(API + 'kid_save', new Blob([JSON.stringify({p_token:getToken(), p_data:S})],{type:'application/json'})); }
     const pend=LOG.filter(e=>e.p).slice(0,200);
-    if(pend.length){ const okb=navigator.sendBeacon(`${SUPABASE_URL}/rest/v1/rpc/kid_log?apikey=${SUPABASE_KEY}`, new Blob([JSON.stringify({p_token:getToken(), p_events:pend.map(e=>({t:e.t, game:e.game, world:e.world||null, question:e.question||null, chosen:e.chosen||null, correct:e.correct||null, ok:(typeof e.ok==='boolean'?e.ok:null), extra:e.extra||{}}))})],{type:'application/json'})); if(okb){ const d=new Set(pend); LOG=LOG.filter(e=>!d.has(e)); logSave(); } }
+    if(pend.length){ const okb=navigator.sendBeacon(API + 'kid_log', new Blob([JSON.stringify({p_token:getToken(), p_events:pend.map(e=>({t:e.t, game:e.game, world:e.world||null, question:e.question||null, chosen:e.chosen||null, correct:e.correct||null, ok:(typeof e.ok==='boolean'?e.ok:null), extra:e.extra||{}}))})],{type:'application/json'})); if(okb){ const d=new Set(pend); LOG=LOG.filter(e=>!d.has(e)); logSave(); } }
   });
 })();

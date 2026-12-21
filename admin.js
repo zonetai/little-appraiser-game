@@ -1,9 +1,8 @@
 /* ============================================================
    小小估價師大冒險 — 管理後台
-   需要管理帳號密碼；所有資料都透過 kid_admin_* 資料庫函式讀取。
+   需要管理帳號密碼；所有資料都透過 /api/rpc/kid_admin_* 讀取（實作在 lib/server/admin.mjs）。
    ============================================================ */
-const SUPABASE_URL = 'https://vbqglkkkvsnuobbbysfk.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_wZl0mw0Hn18udcHJOFHg4w_BMkWvyrw'; // publishable key，可公開
+const API = '/api/rpc/';
 const ATOK = 'kid-admin-token', AUSER = 'kid-admin-user';
 
 const $ = id => document.getElementById(id);
@@ -11,11 +10,14 @@ const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&
 const GAME_NAMES = {quiz:'快問快答', tf:'真假快答', price:'哪間比較貴', estimate:'價格猜猜樂', comp:'找鄰居', city:'城市規劃師', mission:'估價師出任務', calc:'估價計算所', match:'連連看', card:'知識卡閱讀', quiz_done:'快問快答結算', tf_done:'真假快答結算', mission_done:'任務完成', calc_done:'計算所結算'};
 const SCORED = ['quiz','tf','price','estimate','comp','city','mission','calc'];
 const TIER_NAMES = {basic:'🌱 初階', mid:'🔬 中階', adv:'🐉 進階'};
-const ERR = {BAD_ADMIN_LOGIN:'帳號或密碼不對', ADMIN_LOCKED:'錯誤太多次，請 10 分鐘後再試', BAD_ADMIN:'登入已過期，請重新登入', SETUP_DONE:'後台帳號已經設定過了，請直接登入', BAD_CODE:'設定碼不對', USER_LEN:'帳號要 3 到 24 個字', ADMIN_PW_LEN:'密碼至少 10 個字', PW_LEN:'新密碼至少 6 個字', NO_ACCOUNT:'找不到這個帳號（訪客帳號不能重設密碼）'};
+const ERR = {NO_DB:'雲端資料庫還沒設定好', TOO_MANY:'嘗試太多次，請稍後再試', BAD_ADMIN_LOGIN:'帳號或密碼不對', ADMIN_LOCKED:'錯誤太多次，請 10 分鐘後再試', BAD_ADMIN:'登入已過期，請重新登入', SETUP_DONE:'後台帳號已經設定過了，請直接登入', BAD_CODE:'設定碼不對', USER_LEN:'帳號要 3 到 24 個字', ADMIN_PW_LEN:'密碼至少 10 個字', PW_LEN:'新密碼至少 6 個字', NO_ACCOUNT:'找不到這個帳號（訪客帳號不能重設密碼）'};
 
-let sb = null;
-try{ sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false, autoRefreshToken:false}}); }catch(e){}
-async function arpc(fn, args){ const {data, error} = await sb.rpc(fn, args); if(error) throw error; return data; }
+async function arpc(fn, args){
+  const r = await fetch(API + fn, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(args||{})});
+  let j = null; try{ j = await r.json(); }catch(e){}
+  if(!r.ok) throw new Error((j && j.message) || ('HTTP ' + r.status));
+  return j;
+}
 function friendly(e){ const m = (e && (e.err || e.message)) || String(e); for(const k in ERR){ if(m.includes(k)) return ERR[k]; } if(/fetch|network/i.test(m)) return '連不上雲端，請檢查網路'; return '發生問題：' + m; }
 function tok(){ try{ return sessionStorage.getItem(ATOK) || ''; }catch(e){ return ''; } }
 function setTok(t, u){ try{ if(t){ sessionStorage.setItem(ATOK, t); sessionStorage.setItem(AUSER, u||''); } else { sessionStorage.removeItem(ATOK); sessionStorage.removeItem(AUSER); } }catch(e){} }
@@ -223,5 +225,4 @@ async function admResetPw(id){
 }
 
 /* ---------- 啟動 ---------- */
-if(!sb){ $('adm-root').innerHTML = '<div class="adm-card"><p>無法載入雲端元件，請檢查網路後重新整理。</p></div>'; }
-else admLoad();
+admLoad();

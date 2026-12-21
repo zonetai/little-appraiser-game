@@ -2,6 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
+<script src="../move.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2f6fed">
 <title>魔方衝刺營 CubeSprint</title>
@@ -691,9 +692,8 @@ const CS = (function () {
   const ALGV = CS.verifyAll();
   const ALGS_OK = CS.ALGS.filter(a => ALGV[a.id].ok);
 
-  /* ================= 跨裝置同步（Supabase，只透過 cs_create / cs_pull / cs_push 三個資料庫函式） ================= */
-  const SB_URL = 'https://vbqglkkkvsnuobbbysfk.supabase.co';
-  const SB_KEY = 'sb_publishable_wZl0mw0Hn18udcHJOFHg4w_BMkWvyrw'; // publishable key，可公開
+  /* ================= 跨裝置同步（只透過 /api/rpc/cs_create、cs_pull、cs_push，實作在 lib/server/cubesprint.mjs） ================= */
+  const API = '/api/rpc/';
   const SYNC_KEY = 'cubesprint_sync';
   let SYNC = (() => { try { const o = JSON.parse(window.localStorage.getItem(SYNC_KEY) || 'null'); if (o && typeof o.code === 'string') return o; } catch (e) { } return { code: '', version: 0, last: 0 }; })();
   let syncState = SYNC.code ? 'idle' : 'off', syncMsg = '', syncBusy = false, syncAgain = false, pushTimer = 0;
@@ -701,7 +701,7 @@ const CS = (function () {
   const cleanCode = c => String(c || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
   const fmtCode = c => cleanCode(c).replace(/(.{4})(?=.)/g, '$1-');
   async function rpc(fn, args, keepalive) {
-    const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}), keepalive: !!keepalive });
+    const r = await fetch(API + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}), keepalive: !!keepalive });
     const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) { }
     if (!r.ok) { const e = new Error((j && j.message) || ('HTTP ' + r.status)); e.code = j && j.message; throw e; }
     return j;
@@ -766,7 +766,7 @@ const CS = (function () {
   function flushBeacon() {
     if (!SYNC.code || !pushTimer) return;
     clearTimeout(pushTimer); pushTimer = 0;
-    try { navigator.sendBeacon(SB_URL + '/rest/v1/rpc/cs_push?apikey=' + encodeURIComponent(SB_KEY), new Blob([JSON.stringify({ p_code: SYNC.code, p_data: syncPayload(), p_version: SYNC.version })], { type: 'application/json' })); } catch (e) { }
+    try { navigator.sendBeacon(API + 'cs_push', new Blob([JSON.stringify({ p_code: SYNC.code, p_data: syncPayload(), p_version: SYNC.version })], { type: 'application/json' })); } catch (e) { }
   }
   async function syncCreate() {
     setSync('syncing');

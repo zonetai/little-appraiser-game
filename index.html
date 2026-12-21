@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
+<script src="move.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>小小估價師大冒險｜不動產知識庫遊戲</title>
 <meta name="description" content="給國小學生的不動產知識庫遊戲網站：從估價師的角度認識房子、土地、價格與城市議題。">
@@ -196,7 +197,7 @@
       <ul>
         <li>遊戲中的價格、折舊率、調整幅度、收益率、城市地價加減成數，皆為<b>教學用簡化數字</b>，用來說明「方向」與「邏輯」，並非真實市場行情，也不能作為任何估價或投資依據。</li>
         <li>真實估價須依《不動產估價技術規則》進行，並由領有證照的不動產估價師簽證負責。</li>
-        <li><b>帳號與跨裝置同步：</b>第一次進站會自動建立一個「訪客-1234」帳號並記在這台裝置，進度與答題紀錄從第一題起就同步到雲端（Supabase）。按右上角的訪客名字，用<b>暱稱＋密碼</b>把訪客升級成正式帳號後，在別的電腦、平板或手機登入同一個暱稱即可接續，進度不會丟。暱稱可用中文，不需要 email；忘記密碼無法自行找回，老師可在管理後台協助重設。</li>
+        <li><b>帳號與跨裝置同步：</b>第一次進站會自動建立一個「訪客-1234」帳號並記在這台裝置，進度與答題紀錄從第一題起就同步到雲端（中泰不動產估價師聯合事務所的資料庫）。按右上角的訪客名字，用<b>暱稱＋密碼</b>把訪客升級成正式帳號後，在別的電腦、平板或手機登入同一個暱稱即可接續，進度不會丟。暱稱可用中文，不需要 email；忘記密碼無法自行找回，老師可在管理後台協助重設。</li>
         <li><b>答題紀錄：</b>每答一題（快問快答、真假快答、哪間比較貴、價格猜猜樂、找鄰居、城市規劃師、估價師出任務）都會記錄題目、孩子的作答、正解與時間，登入後同步到雲端。用孩子的暱稱與密碼登入「📒 紀錄」頁，可看各遊戲與各世界正確率、錯題清單、時間軸，並匯出 CSV 帶回班上討論。</li>
         <li><b>防連點：</b>每一題出現後有一小段「看題時間」（基礎題約 1 秒、比較題約 2 到 3 秒、計算題 3 到 4 秒），進度條跑完才能作答；計算題答錯要先看 3 秒算法才能到下一題，連錯三題會停 8 秒並提醒拿紙筆。每題的作答秒數會記在紀錄裡，後台看得到。</li>
         <li><b>學校共用電腦：</b>下課前請同學按「登出並清除這台的進度」，下一位同學才不會接到別人的進度。沒登入的同學可在徽章頁按「重新開始」清除。</li>
@@ -231,7 +232,7 @@
         <li><b>撰寫與開發：</b>與 AI 協作（Anthropic Claude），由估價師提出需求與審閱，AI 產出文字與程式碼；全程未參考或改寫任何特定第三方作品。</li>
         <li><b>製作歷程公開：</b>原始碼與每一次修改紀錄都公開在 <a href="https://github.com/zonetai/little-appraiser-game" target="_blank" rel="noopener">GitHub（zonetai/little-appraiser-game）</a>，可查看從第一版到現在的完整演進。</li>
         <li><b>視覺識別：</b>全站色調取自吉祥物「估小泰」的三個代表色：品牌藍、白色與黃色；估小泰的角色設定、表情圖與情境貼圖由品牌設計團隊製作。</li>
-        <li><b>使用的開源元件：</b>僅 <a href="https://github.com/supabase/supabase-js" target="_blank" rel="noopener">supabase-js</a>（MIT 授權）用於雲端帳號同步；圖示全部為 Unicode 表情符號，未使用任何外部圖片或字型檔。</li>
+        <li><b>使用的開源元件：</b>網頁本身沒有使用外部程式庫；伺服器端用 <a href="https://node-postgres.com/" target="_blank" rel="noopener">node-postgres</a> 與 <a href="https://github.com/dcodeIO/bcrypt.js" target="_blank" rel="noopener">bcrypt.js</a>（皆為 MIT 授權）；圖示全部為 Unicode 表情符號，未使用任何外部圖片或字型檔。</li>
       </ul>
       <h3>吉祥物：估小泰（Goodtime）</h3>
       <div class="gxt-profile">
@@ -285,7 +286,7 @@
         <li>商業使用或其他合作，請透過 GitHub 聯繫。</li>
       </ul>
       <h3>隱私</h3>
-      <p>不登入也能完整遊玩，進度只存在你的裝置。帳號（含自動建立的訪客帳號）僅儲存暱稱、密碼雜湊值、遊戲進度與逐題答題紀錄（題目、作答、對錯、時間），不收集 email、真實姓名或任何個人資料；資料存放於 Supabase 雲端資料庫。</p>
+      <p>不登入也能完整遊玩，進度只存在你的裝置。帳號（含自動建立的訪客帳號）僅儲存暱稱、密碼雜湊值、遊戲進度與逐題答題紀錄（題目、作答、對錯、時間），不收集 email、真實姓名或任何個人資料；資料存放於中泰不動產估價師聯合事務所管理的雲端資料庫（日本東京機房）。</p>
       <h3>版本紀錄</h3>
       <ul>
         <li><b>2026-11-05 v1：</b>單一網頁，4 個世界 35 張知識卡，5 個小遊戲與徽章。</li>
@@ -330,7 +331,6 @@
 <script src="data.js?v=33"></script>
 <script src="app.js?v=33"></script>
 <script src="tiers.js?v=33"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="cloud.js?v=33"></script>
 </body>
 </html>

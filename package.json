@@ -1,0 +1,20 @@
+{
+  "name": "little-appraiser-game",
+  "version": "2.14.0",
+  "private": true,
+  "type": "module",
+  "description": "小小估價師大冒險：靜態網頁＋Vercel 函式，資料存在中控的對外資料庫 zonetai_public（schema little_appraiser）",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "db:migrate": "node scripts/db-migrate.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@vercel/functions": "^4.0.6",
+    "bcryptjs": "^3.0.3",
+    "pg": "^8.23.1"
+  }
+}
