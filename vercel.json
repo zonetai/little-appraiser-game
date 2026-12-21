@@ -1,13 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
+  "framework": "nextjs",
   "regions": ["hnd1"],
   "buildCommand": "npm run db:migrate && npm run build",
-  "outputDirectory": "dist",
-  "cleanUrls": false,
   "headers": [
-    { "source": "/(.*)\\.(js|css|html)", "headers": [{ "key": "cache-control", "value": "public, max-age=0, must-revalidate" }] },
     { "source": "/assets/(.*)", "headers": [{ "key": "cache-control", "value": "public, max-age=86400" }] },
+    { "source": "/(move|kids|kids-voice)\\.js", "headers": [{ "key": "cache-control", "value": "public, max-age=0, must-revalidate" }] },
     { "source": "/(.*)", "headers": [
       { "key": "x-content-type-options", "value": "nosniff" },
       { "key": "referrer-policy", "value": "strict-origin-when-cross-origin" }

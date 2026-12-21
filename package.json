@@ -1,20 +1,34 @@
 {
   "name": "little-appraiser-game",
-  "version": "2.14.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "小小估價師大冒險：靜態網頁＋Vercel 函式，資料存在中控的對外資料庫 zonetai_public（schema little_appraiser）",
+  "description": "小小估價師大冒險：Next.js（App Router）＋ Vercel 函式，資料存在中控的對外資料庫 zonetai_public（schema little_appraiser）",
   "scripts": {
-    "dev": "node scripts/dev.mjs",
-    "build": "node scripts/build.mjs",
-    "db:migrate": "node scripts/db-migrate.mjs"
+    "dev": "next dev -p 3310",
+    "build": "next build",
+    "start": "next start -p 3310",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "@vercel/functions": "^4.0.6",
     "bcryptjs": "^3.0.3",
-    "pg": "^8.23.1"
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
   }
 }
