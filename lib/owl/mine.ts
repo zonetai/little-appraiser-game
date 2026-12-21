@@ -53,12 +53,19 @@ export const BGS: { id: string; name: string; hex: string }[] = [
   { id: "grape", name: "薰衣草", hex: "#e2d8fb" },
 ];
 
-export function lockReason(need: Need | undefined, s: { lv: number; badges: string[] }): string | null {
+/* 解鎖條件，分兩行顯示：top 是短短的開頭（Lv.2），name 是不該斷開的名字（破殼小泰） */
+export type Lock = { top: string; name: string };
+export function lockOf(need: Need | undefined, s: { lv: number; badges: string[] }): Lock | null {
   if (!need) return null;
-  if (need.lv && s.lv < need.lv) return `升到 Lv.${need.lv}「${LEVELS[need.lv - 1]?.name ?? ""}」`;
-  if (need.stk && s.badges.length < need.stk) return `貼紙簿集到 ${need.stk} 張`;
-  if (need.badge && !s.badges.includes(need.badge)) return `拿到「${BADGES.find((b) => b.id === need.badge)?.name ?? "徽章"}」`;
+  if (need.lv && s.lv < need.lv) return { top: `升到 Lv.${need.lv}`, name: LEVELS[need.lv - 1]?.name ?? "" };
+  if (need.stk && s.badges.length < need.stk) return { top: "貼紙簿", name: `集到 ${need.stk} 張` };
+  if (need.badge && !s.badges.includes(need.badge)) return { top: "拿到徽章", name: BADGES.find((b) => b.id === need.badge)?.name ?? "" };
   return null;
+}
+/* 一行文字版（螢幕報讀用） */
+export function lockReason(need: Need | undefined, s: { lv: number; badges: string[] }): string | null {
+  const l = lockOf(need, s);
+  return l && `${l.top}「${l.name}」`;
 }
 
 /* 讀存檔：欄位缺了、值不認得就用預設 */
@@ -75,5 +82,10 @@ export const picOf = (id: string) => PICS.find((p) => p.id === id) ?? PICS[0];
 export function srcOf(m: MyOwl) {
   const p = picOf(m.pic);
   return p.colors && m.color !== "blue" ? `/assets/variants/${p.id}-${m.color}.png` : `/assets/${p.file}`;
+}
+/* 頭像、小鎮地圖、首頁這些小地方用的圖：貼圖上有字和道具，縮小會擠成一團，
+   所以選了貼圖時改用同一個顏色的比讚小泰；完整貼圖只在「我的」頁和分享圖出現 */
+export function smallSrcOf(m: MyOwl) {
+  return picOf(m.pic).sticker ? srcOf({ ...m, pic: "owl" }) : srcOf(m);
 }
 export const bgOf = (id: string) => (BGS.find((b) => b.id === id) ?? BGS[0]).hex;

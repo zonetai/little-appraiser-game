@@ -4,7 +4,7 @@
 import { ArrowCounterClockwise, Check, LockSimple } from "@phosphor-icons/react";
 import { levelOf, update, useGame, useHydrated } from "@/lib/game/store";
 import { sfx } from "@/lib/game/sfx";
-import { BGS, COLORS, DEFAULT_MY_OWL, PICS, lockReason, myOwlOf, picOf, srcOf, type MyOwl } from "@/lib/owl/mine";
+import { BGS, COLORS, DEFAULT_MY_OWL, PICS, lockOf, lockReason, myOwlOf, picOf, srcOf, type Lock, type MyOwl } from "@/lib/owl/mine";
 import { Pic } from "@/components/Pic";
 import { MyAvatar } from "./MyOwl";
 
@@ -41,6 +41,7 @@ export function OwlPicker() {
             <Pic src={srcOf(m)} w={120} alt={`我的小泰：${cur.name}`} className="mx-auto block w-full" />
           </div>
           <MyAvatar size={64} m={m} />
+          {cur.sticker && <p className="max-w-40 text-[12.5px] leading-snug text-ink-3 md:text-center">貼圖有字和道具，縮小會擠，所以頭像和小鎮上用同顏色的比讚小泰；分享圖會用完整貼圖。</p>}
         </div>
 
         <div className="space-y-5">
@@ -49,7 +50,7 @@ export function OwlPicker() {
               <h3 className="font-display text-[17px]">{g.title}</h3>
               <ul className="mt-2 grid grid-cols-3 gap-2 min-[420px]:grid-cols-4 sm:grid-cols-6">
                 {g.list.map((p) => {
-                  const lock = lockReason(p.need, st), on = m.pic === p.id;
+                  const lock = lockReason(p.need, st), lk = lockOf(p.need, st), on = m.pic === p.id;
                   return (
                     <li key={p.id}>
                       <button type="button" disabled={!!lock} onClick={() => set({ pic: p.id })} aria-pressed={on}
@@ -57,7 +58,7 @@ export function OwlPicker() {
                         className={`relative flex h-full w-full flex-col items-center rounded-2xl border-[3px] px-1 pb-1.5 pt-1.5 text-center ${on ? "border-ink bg-gold-50 shadow-[0_3px_0_#1b1b1b]" : "border-ink/25 bg-white hover:border-ink"} ${lock ? "cursor-not-allowed" : ""}`}>
                         <Pic src={srcOf({ ...m, pic: p.id })} w={64} alt="" loading="lazy" className={`aspect-square w-full max-w-16 object-contain ${lock ? "opacity-30 grayscale" : ""}`} />
                         <span className="mt-0.5 font-display text-[13px] leading-tight">{p.name}</span>
-                        {lock && <span className="mt-0.5 flex items-start gap-0.5 text-left text-[11.5px] leading-snug text-ink-2"><LockSimple size={12} weight="fill" className="mt-0.5 shrink-0" />{lock}</span>}
+                        {lk && <LockText l={lk} />}
                         {on && <span className="absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full border-2 border-ink bg-brand text-white"><Check size={13} weight="bold" /></span>}
                       </button>
                     </li>
@@ -72,7 +73,7 @@ export function OwlPicker() {
             {!cur.colors && <p className="mt-1 text-[13px] text-ink-3">這張圖不能換顏色；選「比讚」「開心」「眨眼」「沒問題」「眼睛發亮」「戴眼鏡」才可以換。</p>}
             <ul className="mt-2 flex flex-wrap gap-2.5">
               {COLORS.map((c) => {
-                const lock = lockReason(c.need, st), on = m.color === c.id, off = !cur.colors;
+                const lock = lockReason(c.need, st), lk = lockOf(c.need, st), on = m.color === c.id, off = !cur.colors;
                 return (
                   <li key={c.id} className="flex w-[74px] flex-col items-center text-center">
                     <button type="button" disabled={!!lock || off} onClick={() => set({ color: c.id })} aria-pressed={on && !off}
@@ -81,7 +82,7 @@ export function OwlPicker() {
                       {lock ? <LockSimple size={17} weight="fill" className="text-white" /> : on && !off ? <Check size={19} weight="bold" className="text-white" /> : null}
                     </button>
                     <span className="mt-1.5 font-display text-[13px] leading-tight">{c.name}</span>
-                    {lock && <span className="text-[11.5px] leading-snug text-ink-2">{lock}</span>}
+                    {lk && <LockText l={lk} />}
                   </li>
                 );
               })}
@@ -108,5 +109,16 @@ export function OwlPicker() {
         </div>
       </div>
     </section>
+  );
+}
+
+/* 解鎖條件分兩行：「升到 Lv.2」／「破殼小泰」。名字用 keep-all 不從中間斷開，
+   真的太長（例如很長的徽章名）才在格子邊緣換行 */
+function LockText({ l }: { l: Lock }) {
+  return (
+    <span className="mt-0.5 block text-center text-[11.5px] leading-snug text-ink-2" aria-hidden>
+      <span className="flex items-center justify-center gap-0.5 whitespace-nowrap"><LockSimple size={12} weight="fill" className="shrink-0" />{l.top}</span>
+      <span className="block [overflow-wrap:anywhere] [word-break:keep-all]">{l.name}</span>
+    </span>
   );
 }
