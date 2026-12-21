@@ -266,7 +266,7 @@ function Result({ c, p, diff, practice, stampRef, onAgain, clues, nfound }:
         <button onClick={onAgain} className="btn-3d flex h-14 items-center justify-center gap-2 rounded-2xl bg-white font-display text-[17px]"><MagnifyingGlass size={20} weight="bold" />再勘一次</button>
       </div>
       <p className="text-center text-[13px] text-ink-3">再勘一次是練習，不會改今天的成績。明天會有新的委託！</p>
-      <Link href="/" className="block text-center font-display text-[15px] text-brand-700 underline">回小鎮</Link>
+      <Link href="/" className="mx-auto flex min-h-10 w-fit items-center px-3 font-display text-[15px] text-brand-700 underline">回小鎮</Link>
 
       {card && (
         <div role="dialog" aria-modal="true" aria-label="分享估價單" className="fixed inset-0 z-50 grid place-items-center bg-ink/60 p-4" onClick={() => setCard(null)}>

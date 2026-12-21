@@ -30,6 +30,6 @@ export function Block({ id, title, Icon: I, hue = "teal", children }: { id?: str
 }
 
 export function A({ href, children }: { href: string; children: React.ReactNode }) {
-  if (href.startsWith("http")) return <a href={href} target="_blank" rel="noopener noreferrer" className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] font-semibold text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand">{children}</a>;
-  return <Link href={href} className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] font-semibold text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand">{children}</Link>;
+  if (href.startsWith("http")) return <a href={href} target="_blank" rel="noopener noreferrer" className="inline-block min-h-6 min-w-6 text-center font-semibold text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand">{children}</a>;
+  return <Link href={href} className="inline-block min-h-6 min-w-6 text-center font-semibold text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand">{children}</Link>;
 }
