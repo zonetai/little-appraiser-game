@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { LockSimple } from "@phosphor-icons/react";
 import { CARDS, MISSIONS, type GameState } from "@/lib/content";
-import { levelOf, tierOf } from "@/lib/game/store";
+import { levelOf } from "@/lib/game/store";
 import { BLD_W, BUILDINGS } from "./buildings";
 
 type B = { k: keyof typeof BUILDINGS; x: number; y: number; name: string; sub: string; href: string; locked?: string; hot?: boolean };
@@ -13,16 +13,14 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
   const lv = ready ? levelOf(s.xp).idx + 1 : 1;
   const doneMissions = ready ? MISSIONS.filter((m) => !m.tier && s.missions?.[m.id] != null).length : 0;
   const basicMissions = MISSIONS.filter((m) => !m.tier).length;
-  const midOpen = ready && (s.unlocked?.mid || tierOf(s) !== "basic");
   const list: B[] = [
-    { k: "bank", x: 8, y: 24, name: "銀行", sub: `故事任務 ${doneMissions}/${basicMissions}`, href: "/play/mission" },
+    { k: "bank", x: 8, y: 24, name: "出任務", sub: `故事任務 ${doneMissions}/${basicMissions}`, href: "/play/mission" },
     { k: "court", x: 210, y: 40, name: "法院", sub: lv >= 6 ? "進階任務" : "Lv.6 開放", href: "/play/mission", locked: lv >= 6 ? undefined : "Lv.6 開放" },
     { k: "library", x: 14, y: 268, name: "圖書館", sub: `收集卡 ${ready ? s.read.length : 0}/${CARDS.length}`, href: "/learn" },
-    { k: "shop", x: 222, y: 268, name: "房仲店", sub: "哪間比較貴", href: "/play/price" },
-    { k: "office", x: 104, y: 400, name: "估小泰事務所", sub: "今日現勘", href: "/play/survey", hot: true },
-    { k: "arena", x: 8, y: 580, name: "挑戰賽館", sub: "快問快答・真假", href: "/play/quiz" },
-    { k: "site", x: 222, y: 570, name: "工地", sub: "蓋城市", href: "/play/city" },
-    { k: "calc", x: 118, y: 690, name: "計算所", sub: midOpen ? "動手算" : "中階開放", href: "/play/calc", locked: midOpen ? undefined : "中階開放" },
+    { k: "shop", x: 222, y: 268, name: "估價工作室", sub: "一步一步學估價", href: "/play/studio" },
+    { k: "office", x: 104, y: 400, name: "今日委託", sub: "估小泰事務所", href: "/play/survey", hot: true },
+    { k: "arena", x: 14, y: 640, name: "練功房", sub: "快問快答・真假・連連看", href: "/play/gym" },
+    { k: "site", x: 226, y: 620, name: "城市規劃", sub: "蓋一座城市", href: "/play/city" },
   ];
   /* 雲：跟估小泰貼圖裡的雲同一種——淡藍、底部一塊深一點的藍、細墨線 */
   const cloud = (top: number, delay: number, w = 64) => (
@@ -68,7 +66,7 @@ export function TownMap({ s, ready }: { s: GameState; ready: boolean }) {
             </g>
           ))}
         </g>
-        <g fill="rgba(27,27,27,.14)"><ellipse cx="78" cy="118" rx="50" ry="7" /><ellipse cx="280" cy="134" rx="48" ry="7" /><ellipse cx="78" cy="358" rx="42" ry="7" /><ellipse cx="290" cy="354" rx="42" ry="7" /><ellipse cx="180" cy="514" rx="62" ry="8" /><ellipse cx="80" cy="672" rx="50" ry="7" /><ellipse cx="288" cy="656" rx="42" ry="7" /><ellipse cx="180" cy="776" rx="42" ry="7" /></g>
+        <g fill="rgba(27,27,27,.14)"><ellipse cx="78" cy="118" rx="50" ry="7" /><ellipse cx="280" cy="134" rx="48" ry="7" /><ellipse cx="78" cy="358" rx="42" ry="7" /><ellipse cx="290" cy="354" rx="42" ry="7" /><ellipse cx="180" cy="514" rx="62" ry="8" /><ellipse cx="86" cy="732" rx="50" ry="7" /><ellipse cx="292" cy="706" rx="42" ry="7" /></g>
         <g filter="url(#sk)" stroke="#1b1b1b" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">{TREES.map(([x, y, r], i) => tree(x, y, r, i))}</g>
       </svg>
       {cloud(20, -4)}{cloud(57, -14, 52)}{cloud(86, -9, 46)}

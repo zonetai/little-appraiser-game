@@ -21,7 +21,8 @@ const isActive = (path: string, href: string) => (href === "/" ? path === "/" : 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const inGame = path.startsWith("/play/");
+  /* 遊戲進行中才收起底部分頁列；工作室、練功房是選單，照一般頁面 */
+  const inGame = path.startsWith("/play/") && !["/play/studio", "/play/gym"].includes(path);
   const S = useGame();
   useEffect(() => { startCloud(); }, []);
   useEffect(() => { document.documentElement.dataset.zhuyin = S.zhuyin === false ? "off" : "on"; }, [S.zhuyin]);

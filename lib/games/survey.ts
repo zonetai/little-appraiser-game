@@ -88,11 +88,12 @@ export function commissionFor(key = todayKey()) {
 }
 export const cluesOf = (c: Commission) => c.clues.map((id) => CLUES[c.template][id]).filter(Boolean);
 
-/* 差多少 → XP 與「贏過幾 %」。百分比先用估計（之後接每日估價的資料表換成真的） */
-export function scoreOf(diff: number) {
+/* 差多少 → XP、星星與「準度」。準度＝100% 減掉誤差佔真實價格的比例，是真的算出來的，
+   不顯示「贏過幾 % 的人」——還沒有全體玩家的資料，不能編一個排名給孩子看。 */
+export function scoreOf(diff: number, truth: number) {
   const xp = diff <= 0.5 ? 40 : diff <= 1 ? 30 : diff <= 2 ? 20 : 10;
-  const beat = Math.max(5, Math.min(99, Math.round(97 - diff * 16)));
+  const acc = Math.max(0, Math.min(100, Math.round(100 - (diff / truth) * 100)));
   const stars = diff <= 0.5 ? 3 : diff <= 1.5 ? 2 : 1;
-  return { xp, beat, stars };
+  return { xp, acc, stars };
 }
 export const fmt = (n: number) => (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, "");

@@ -2,7 +2,7 @@
 /* 今日委託的分享圖（1080×1350，適合 LINE、IG 限動）。
    圖上不放估小泰的答案，朋友看了還是可以自己去估，不會被爆雷。 */
 
-type Card = { date: string; title: string; client: string; stars: number; beat: number; diff: string; found?: number; owl: string };
+type Card = { date: string; title: string; client: string; stars: number; acc: number; diff: string; found?: number; owl: string };
 
 const INK = "#1b1b1b", SKY = "#d9f0fb", GOLD = "#ffc531", BLUE = "#1689c7", RED = "#d9442b", PAPER = "#fffdf6";
 
@@ -37,7 +37,7 @@ export async function makeShareCard(c: Card): Promise<Blob | null> {
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const g = cv.getContext("2d"); if (!g) return null;
   const head = cssFont("--font-goround", "sans-serif"), num = cssFont("--font-baloo", "sans-serif"), body = cssFont("--font-huninn", "sans-serif");
-  const allText = `小小估價師今日委託${c.title}${c.client}贏過的小估價師找到個線索只差萬你估得比我準嗎估小泰認證估好了來挑戰明天還有新的委託`;
+  const allText = `小小估價師今日委託${c.title}${c.client}準度的小估價師找到個線索只差萬你估得比我準嗎估小泰認證估好了來挑戰明天還有新的委託`;
   try {
     await Promise.all([document.fonts.load(`900 60px ${head}`, allText), document.fonts.load(`800 60px ${num}`, "0123456789%./"), document.fonts.load(`400 40px ${body}`, allText)]);
   } catch {}
@@ -74,9 +74,8 @@ export async function makeShareCard(c: Card): Promise<Blob | null> {
   for (let i = 0; i < 3; i++) star(g, cx + 160 + i * 150, cy + 330, 62, i < c.stars);
 
   g.textAlign = "left"; g.fillStyle = INK;
-  g.font = `400 46px ${body}`; g.fillText("贏過", cx + 56, cy + 520);
-  g.font = `800 150px ${num}`; g.fillStyle = BLUE; g.fillText(`${c.beat}%`, cx + 170, cy + 540);
-  g.fillStyle = INK; g.font = `400 46px ${body}`; g.fillText("的小估價師", cx + 56, cy + 610);
+  g.font = `400 46px ${body}`; g.fillText("準度", cx + 56, cy + 520);
+  g.font = `800 150px ${num}`; g.fillStyle = BLUE; g.fillText(`${c.acc}%`, cx + 170, cy + 540);
   g.fillStyle = "#6b6f73"; g.font = `400 38px ${body}`; g.fillText(c.found != null ? `找到 ${c.found} 個線索・只差 ${c.diff} 萬` : `只差 ${c.diff} 萬`, cx + 56, cy + 690);
 
   /* 紅色印章 */

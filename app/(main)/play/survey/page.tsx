@@ -62,7 +62,7 @@ export default function Survey() {
   };
   const stamp = () => {
     const diff = Math.abs(price - c.truth);
-    const sc = scoreOf(diff);
+    const sc = scoreOf(diff, c.truth);
     setPhase("done");
     setTimeout(() => sfx.stamp(), 480);
     setTimeout(() => sfx.badge(), 950);
@@ -202,16 +202,16 @@ function Intro({ c, onGo }: { c: ReturnType<typeof commissionFor>; onGo: () => v
 
 function Result({ c, p, diff, practice, stampRef, onAgain, clues, nfound }:
   { c: ReturnType<typeof commissionFor>; p: number; diff: number; practice: boolean; stampRef: React.Ref<HTMLDivElement>; onAgain: () => void; clues: Clue[]; nfound?: number }) {
-  const sc = scoreOf(diff);
+  const sc = scoreOf(diff, c.truth);
   const date = todayKey().slice(5).replace("-", "/");
-  const text = `小小估價師・今日委託 ${date}「${c.title}」\n${"⭐".repeat(sc.stars)} 只差 ${fmt(diff)} 萬，贏過 ${sc.beat}% 的小估價師！\n你估得比我準嗎？`;
+  const text = `小小估價師・今日委託 ${date}「${c.title}」\n${"⭐".repeat(sc.stars)} 只差 ${fmt(diff)} 萬，準度 ${sc.acc}%！\n你估得比我準嗎？`;
   const url = "https://little-appraiser.zonetai.com/play/survey";
   const [card, setCard] = useState<{ url: string; file: File } | null>(null);
   const [busy, setBusy] = useState(false);
   const openCard = async () => {
     sfx.click(); setBusy(true);
     const owl = stkSrc(sc.stars === 3 ? "jingzhun" : sc.stars === 2 ? "zhuanye" : "jiayou");
-    const blob = await makeShareCard({ date, title: c.title, client: c.client, stars: sc.stars, beat: sc.beat, diff: fmt(diff), found: nfound, owl });
+    const blob = await makeShareCard({ date, title: c.title, client: c.client, stars: sc.stars, acc: sc.acc, diff: fmt(diff), found: nfound, owl });
     setBusy(false);
     if (!blob) return;
     const file = new File([blob], `小小估價師-${todayKey()}.png`, { type: "image/png" });
@@ -235,7 +235,7 @@ function Result({ c, p, diff, practice, stampRef, onAgain, clues, nfound }:
           <div><p className="text-[14px]">我估</p><p className="num text-[40px] font-extrabold leading-none">{fmt(p)}<span className="font-display text-[15px]"> 萬</span></p></div>
           <div><p className="text-[14px]">估小泰估</p><p className="num text-[40px] font-extrabold leading-none text-brand">{fmt(c.truth)}<span className="font-display text-[15px]"> 萬</span></p></div>
         </div>
-        <p className="mt-3 rounded-xl border-[2.5px] border-ink bg-gold-50 px-3 py-2 text-[15px]">只差 <b className="num text-[20px]">{fmt(diff)}</b> 萬<br />贏過 {sc.beat}% 的小估價師</p>
+        <p className="mt-3 rounded-xl border-[2.5px] border-ink bg-gold-50 px-3 py-2 text-[15px]">只差 <b className="num text-[20px]">{fmt(diff)}</b> 萬，準度 <b className="num text-[20px]">{sc.acc}%</b></p>
         <div ref={stampRef} className="stamp absolute -right-2 -top-4 flex size-24 flex-col items-center justify-center rounded-full border-[5px] border-ng bg-white/70 font-display leading-tight text-ng">
           <span className="text-[12px]">估小泰認證</span><span className="text-[22px]">估好了</span><span className="num text-[12px]">{date}</span>
         </div>
@@ -267,7 +267,7 @@ function Result({ c, p, diff, practice, stampRef, onAgain, clues, nfound }:
               <p className="font-display text-[19px]">我的估價單</p>
               <button onClick={() => setCard(null)} className="grid size-10 place-items-center rounded-xl text-ink-2 hover:bg-paper" aria-label="關閉"><X size={20} weight="bold" /></button>
             </div>
-            <img src={card.url} alt={`今日委託估價單：${c.title}，贏過 ${sc.beat}% 的小估價師`} className="mt-2 w-full rounded-xl border-[3px] border-ink" />
+            <img src={card.url} alt={`今日委託估價單：${c.title}，準度 ${sc.acc}%`} className="mt-2 w-full rounded-xl border-[3px] border-ink" />
             <p className="mt-2 text-[13px] text-ink-3">圖上不會出現估小泰的答案，朋友還是可以自己估。</p>
             <div className="mt-3 grid gap-2">
               {canShareFile && <button onClick={shareCard} className="btn-3d flex h-12 items-center justify-center gap-2 rounded-2xl bg-gold font-display text-[17px]"><ShareNetwork size={20} weight="bold" />傳給朋友</button>}
