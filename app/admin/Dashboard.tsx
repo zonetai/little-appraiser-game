@@ -69,7 +69,7 @@ const DeltaText = ({ d, prev, short }: { d: Delta; prev?: string; short?: boolea
 
 /* ---------- 共用外框 ---------- */
 export const Panel = ({ id, title, children, right, className = "" }: { id?: string; title: string; children: React.ReactNode; right?: React.ReactNode; className?: string }) => (
-  <section id={id} className={`min-w-0 scroll-mt-20 rounded-lg border border-[#e1e4e8] bg-white ${className}`}>
+  <section id={id} className={`min-w-0 scroll-mt-28 rounded-lg lg:scroll-mt-20 border border-[#e1e4e8] bg-white ${className}`}>
     <header className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-[#eef0f2] px-4 py-2.5">
       <h2 className="text-[15px] font-semibold text-[#1f2328]">{title}</h2>
       {right}
@@ -88,9 +88,9 @@ function ChartOrTable({ chart, table, label, legend }: { chart: React.ReactNode;
   const [t, setT] = useState(false);
   return (
     <div>
-      <div className="mb-2 flex min-h-8 flex-wrap items-center justify-between gap-2">
-        <div className="text-[12px] text-[#57606a]">{!t && legend}</div>
-        <button onClick={() => setT(!t)} aria-pressed={t} className="min-h-8 rounded-md px-2 text-[12px] font-medium text-[#57606a] hover:bg-[#f6f8fa] hover:text-[#1f2328]">
+      <div className="mb-2 flex min-h-8 items-start justify-between gap-2">
+        <div className="min-w-0 flex-1 pt-1.5 text-[12px] text-[#57606a]">{legend}</div>
+        <button onClick={() => setT(!t)} aria-pressed={t} className="min-h-8 shrink-0 rounded-md px-2 text-[12px] font-medium text-[#57606a] hover:bg-[#f6f8fa] hover:text-[#1f2328]">
           {t ? "看圖" : "看表格"}<span className="sr-only">：{label}</span>
         </button>
       </div>
@@ -365,9 +365,9 @@ export function Dashboard({ D, days, accountsSlot }: { D: Overview; days: number
         <Panel id="funnel" title="進度流失">
           {/* 表格本身就是替代檢視：長條只是輔助 */}
           <div className="-mx-4 -mt-4 overflow-x-auto">
-            <table className="w-full min-w-[420px] text-[13px]">
+            <table className="w-full text-[13px]">
               <thead><tr>
-                <th className={`${TH} pl-4`}>步驟</th><th className={`${TH} w-[34%]`}><span className="sr-only">長條</span></th>
+                <th className={`${TH} pl-4`}>步驟</th><th className={`${TH} hidden w-[34%] sm:table-cell`}><span className="sr-only">長條</span></th>
                 <th className={`${TH} text-right`}>人數</th><th className={`${TH} text-right`}>佔開始</th><th className={`${TH} pr-4 text-right`}>比上一步</th>
               </tr></thead>
               <tbody>{steps.map((s, i) => {
@@ -376,7 +376,7 @@ export function Dashboard({ D, days, accountsSlot }: { D: Overview; days: number
                 return (
                   <tr key={s.k}>
                     <td className={`${TD} whitespace-nowrap pl-4`}>{s.k}</td>
-                    <td className={TD}><span className="mt-1 block h-2.5 rounded-sm bg-[#eef1f4]"><span className="block h-full rounded-sm" style={{ width: `${Math.max(s.n ? 1 : 0, w)}%`, background: C.accent }} /></span></td>
+                    <td className={`${TD} hidden sm:table-cell`}><span className="mt-1 block h-2.5 rounded-sm bg-[#eef1f4]"><span className="block h-full rounded-sm" style={{ width: `${Math.max(s.n ? 1 : 0, w)}%`, background: C.accent }} /></span></td>
                     <td className={`${TD} ${NUM}`}>{s.n}</td>
                     <td className={`${TD} ${NUM} text-[#57606a]`}>{Math.round(w)}%</td>
                     <td className={`${TD} ${NUM} whitespace-nowrap pr-4 ${isWorst ? "font-semibold text-[#1f2328]" : "text-[#6e7781]"}`}>
@@ -394,10 +394,10 @@ export function Dashboard({ D, days, accountsSlot }: { D: Overview; days: number
 
       <Panel id="games" title="遊戲" right={<span className="text-[12px] text-[#6e7781]">另有知識卡閱讀 {n0(cardReads)} 次</span>}>
         <div className="-mx-4 -my-4 overflow-x-auto">
-          <table className="w-full min-w-[560px] text-[13px]">
+          <table className="w-full text-[13px]">
             <thead><tr>
               <th className={`${TH} pl-4`}>遊戲</th><th className={`${TH} text-right`}>玩家</th><th className={`${TH} text-right`}>{days ? `比前 ${days} 天` : "比前期"}</th>
-              <th className={`${TH} text-right`}>局數</th><th className={`${TH} text-right`}>每人局數</th><th className={`${TH} text-right`}>答對率</th><th className={`${TH} pr-4 text-right`}>平均星數</th>
+              <th className={`${TH} text-right`}>局數</th><th className={`${TH} hidden text-right sm:table-cell`}>每人局數</th><th className={`${TH} pr-4 text-right sm:pr-2`}>答對率</th><th className={`${TH} hidden pr-4 text-right sm:table-cell`}>平均星數</th>
             </tr></thead>
             <tbody>{G.map((g, i) => {
               const p = Gp.get(g.id), d = Pv ? deltaOf(g.players, p?.players ?? 0) : null, a = pct(g.ok, g.ng);
@@ -415,9 +415,9 @@ export function Dashboard({ D, days, accountsSlot }: { D: Overview; days: number
                   </td>
                   <td className={`${TD} text-right`}>{d ? <DeltaText d={d} short /> : "—"}</td>
                   <td className={`${TD} ${NUM}`}>{g.approx ? "約 " : ""}{n0(g.rounds)}</td>
-                  <td className={`${TD} ${NUM}`}>{g.players ? (g.rounds / g.players).toFixed(1) : "—"}</td>
-                  <td className={`${TD} ${NUM}`}>{a != null ? `${a}%` : "—"}</td>
-                  <td className={`${TD} ${NUM} pr-4`}>{g.stars != null ? g.stars.toFixed(1) : "—"}</td>
+                  <td className={`${TD} ${NUM} hidden sm:table-cell`}>{g.players ? (g.rounds / g.players).toFixed(1) : "—"}</td>
+                  <td className={`${TD} ${NUM} pr-4 sm:pr-2`}>{a != null ? `${a}%` : "—"}</td>
+                  <td className={`${TD} ${NUM} hidden pr-4 sm:table-cell`}>{g.stars != null ? g.stars.toFixed(1) : "—"}</td>
                 </tr>
               );
             })}</tbody>
@@ -432,7 +432,7 @@ export function Dashboard({ D, days, accountsSlot }: { D: Overview; days: number
           <div>
             <ChartOrTable label="第一次與再答的答對率" legend={
               <span className="flex flex-wrap gap-x-4">
-                <span className="font-medium text-[#6e7781]">第一次答 vs 再答（依主題）</span>
+                <span className="font-medium text-[#6e7781]">依主題：第一次 vs 再答</span>
                 <span className="flex items-center gap-1.5"><span className="h-2 w-4 rounded-sm bg-[#c4ccd3]" />第一次</span>
                 <span className="flex items-center gap-1.5"><span className="h-2 w-4 rounded-sm" style={{ background: C.accent }} />再答</span>
               </span>
@@ -476,7 +476,7 @@ export function Dashboard({ D, days, accountsSlot }: { D: Overview; days: number
           <div className="xl:col-span-2">
             <Label>初階生活題草稿（待估價師審核，答對率低的在前）</Label>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[480px] text-[13px]">
+              <table className="w-full text-[13px]">
                 <thead><tr><th className={TH}>遊戲</th><th className={TH}>題目</th><th className={`${TH} text-right`}>作答</th><th className={`${TH} text-right`}>答對率</th></tr></thead>
                 <tbody>{(allDrafts ? Q.drafts : Q.drafts.slice(0, 8)).map((d) => (
                   <tr key={d.game + d.question}><td className={`${TD} whitespace-nowrap text-[#57606a]`}>{gameName(d.game)}</td><td className={TD}>{d.question}</td><td className={`${TD} ${NUM}`}>{d.n}</td>
@@ -515,7 +515,7 @@ export function Dashboard({ D, days, accountsSlot }: { D: Overview; days: number
         </Panel>
       </div>
 
-      <div id="list" className="scroll-mt-20">{accountsSlot}</div>
+      <div id="list" className="scroll-mt-28 lg:scroll-mt-20">{accountsSlot}</div>
 
       <p className="pb-2 text-[12px] leading-relaxed text-[#6e7781]">
         資料時間 {md(to)} {p2(to.getHours())}:{p2(to.getMinutes())}。只顯示玩家自訂的暱稱；網站不收集真實姓名、學校、位置、email 或其他聯絡方式。

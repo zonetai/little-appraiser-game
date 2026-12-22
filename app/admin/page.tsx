@@ -106,6 +106,14 @@ export default function Admin() {
           )}
         </div>
       </header>
+      {phase === "dash" && D && (
+        /* 手機、平板：區塊導覽是頁首下面一列可左右滑的文字連結 */
+        <nav aria-label="區塊" className="sticky top-14 z-20 border-b border-[#e1e4e8] bg-[#f6f7f9]/95 backdrop-blur lg:hidden">
+          <ul className="mx-auto flex max-w-[1240px] gap-1 overflow-x-auto whitespace-nowrap px-3 py-1.5 text-[13px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {SECTIONS.map(([id, label]) => <li key={id}><a href={`#${id}`} className="block rounded-md px-2 py-1 text-[#57606a] hover:bg-[#eaeef2] hover:text-[#1f2328]">{label}</a></li>)}
+          </ul>
+        </nav>
+      )}
       <div className={`mx-auto max-w-[1240px] px-4 pb-16 pt-5 ${phase === "dash" && D ? "lg:grid lg:grid-cols-[148px_minmax(0,1fr)] lg:gap-6" : ""}`}>
         {phase === "dash" && D && (
           <nav aria-label="區塊" className="hidden lg:block">
