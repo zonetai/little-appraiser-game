@@ -11,7 +11,8 @@ const nMis = (t?: string) => MISSIONS.filter((m) => (m.tier ?? "basic") === (t ?
 const GLOSSARY: [string, string][] = [
   ["不動產", "土地以及蓋在土地上、搬不走的東西（房子）。"],
   ["坪", "台灣常用的面積單位，1 坪約等於 3.3 平方公尺，差不多是兩張單人床的大小。"],
-  ["勘估標的／比較標的", "要估價的房子／拿來比較的成交案例。"],
+  ["勘估標的", "要估價的房子。"],
+  ["比較標的", "拿來比較的成交案例。"],
   ["比較法", "找附近條件相近、最近成交的案例，調整差異後推算價格。"],
   ["成本法", "土地價格 ＋ 現在重新蓋這棟房子的費用 － 老舊折損。"],
   ["收益法", "用這間房子能收到的租金，反推它現在值多少。"],
@@ -77,11 +78,12 @@ export default function Teacher() {
       </Block>
 
       <Block title="小小名詞表" Icon={Info} hue="coral">
-        <dl className="grid gap-x-4 gap-y-2.5 sm:grid-cols-[9rem_1fr]">
+        {/* 名詞欄跟著最長的名詞變寬，名詞不從中間斷開；480px 以下改成名詞在上、解釋在下 */}
+        <dl className="grid gap-x-5 gap-y-2.5 min-[480px]:grid-cols-[max-content_1fr]">
           {GLOSSARY.map(([k, v]) => (
             <div key={k} className="contents">
-              <dt className="font-display text-[17px] text-ink">{k}</dt>
-              <dd className="mb-1 sm:mb-0">{v}</dd>
+              <dt className="whitespace-nowrap font-display text-[17px] text-ink">{k}</dt>
+              <dd className="mb-1 min-[480px]:mb-0">{v}</dd>
             </div>
           ))}
         </dl>
