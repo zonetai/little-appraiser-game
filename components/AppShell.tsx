@@ -42,7 +42,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <MyAvatar size={40} />
             <span className={`whitespace-nowrap font-display text-[19px] max-[429px]:hidden md:hidden lg:inline ${inGame ? "hidden sm:inline" : ""}`}>小小估價師</span>
           </Link>
-          <nav className="ml-2 hidden items-center gap-1 md:flex lg:ml-4" aria-label="主選單">
+          {/* 遊戲中多了「回上一頁」，主選單到 lg 才出現，不然 768px 左右（加上捲軸）會擠出畫面 */}
+          <nav className={`ml-2 hidden items-center gap-1 lg:ml-4 ${inGame ? "lg:flex" : "md:flex"}`} aria-label="主選單">
             {NAV.map(({ href, label, Icon }) => {
               const on = isActive(path, href);
               return (
@@ -61,7 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main id="main" className={`mx-auto max-w-5xl overflow-x-clip px-4 pt-3 sm:px-5 ${inGame ? "pb-10" : "pb-32 md:pb-14"}`}>{children}</main>
+      <main id="main" className={`mx-auto max-w-5xl overflow-x-clip px-4 sm:px-5 ${inGame ? "pt-7 pb-10 sm:pt-9" : "pt-3 pb-32 md:pb-14"}`}>{children}</main>
 
       {!inGame && (
         <nav className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 rounded-[22px] bg-white shadow-card print:hidden md:hidden" aria-label="主選單">
