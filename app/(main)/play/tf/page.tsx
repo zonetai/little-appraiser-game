@@ -217,7 +217,7 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
           <span className="num flex items-center gap-1 rounded-full bg-ok-50 px-2.5 py-0.5 text-[17px] font-semibold text-ok-700"><CheckCircle size={18} weight="fill" />{run.correct}</span>
         </span>
       </div>
-      <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_2px_var(--color-line)]" aria-hidden>
+      <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_2px_var(--color-line)]" aria-hidden>
         <div className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${warn ? "bg-ng" : "bg-grape"}`} style={{ width: `${((ready > 0 ? run.secs : left) / run.secs) * 100}%` }} />
       </div>
 

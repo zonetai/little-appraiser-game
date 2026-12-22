@@ -275,7 +275,7 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
         </span>
       </div>
       {timed(run.mode) && (
-        <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_2px_var(--color-line)]" aria-hidden>
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_2px_var(--color-line)]" aria-hidden>
           <div className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${left <= 5 ? "bg-ng" : "bg-sky"}`} style={{ width: `${answered ? 0 : (left / T) * 100}%` }} />
         </div>
       )}

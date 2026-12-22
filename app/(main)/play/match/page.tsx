@@ -121,7 +121,7 @@ function Play({ pairs, finish }: { pairs: [string, string][]; finish: (moves: nu
         <span key={nDone} className={`num flex items-center gap-1 rounded-full bg-ok-50 px-2.5 py-0.5 font-semibold text-ok-700 ${nDone ? "combo-pop" : ""}`}><CheckCircle size={17} weight="fill" />配對 {nDone} / {N}</span>
         <BestPill />
       </div>
-      <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_2px_var(--color-line)]" aria-hidden>
+      <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_2px_var(--color-line)]" aria-hidden>
         <div className="h-full rounded-full bg-ok transition-[width] duration-500" style={{ width: `${(nDone / N) * 100}%` }} />
       </div>
       <h1 className="rise mt-5 font-display text-[21px] leading-[1.5] sm:text-[24px]">翻開兩張卡片，把「名詞」和「它的意思」配成一對。</h1>
