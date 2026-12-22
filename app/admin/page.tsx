@@ -3,12 +3,11 @@
    資料都透過 /api/rpc/kid_admin_*（lib/server/admin.mjs）。token 存 sessionStorage，關掉分頁就登出。 */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ArrowClockwise, CaretDown, CaretUp, DownloadSimple, Key, Lightning, MagnifyingGlass, SignOut, UserCircle, WarningCircle, X,
+  ArrowClockwise, CaretDown, CaretUp, DownloadSimple, MagnifyingGlass, X,
 } from "@phosphor-icons/react";
 import { BADGES, CARDS, CERTS, LEVELS, MISSIONS, WORLDS, plain } from "@/lib/content";
 import { gameName } from "@/lib/game/names";
-import { Pic } from "@/components/Pic";
-import { Dashboard, TH, TD, TIER_NAMES, certOf, csvDownload, pct, type Account, type Overview } from "./Dashboard";
+import { Dashboard, Panel, SECTIONS, TH, TD, TIER_NAMES, btn, certOf, csvDownload, pct, type Account, type Overview } from "./Dashboard";
 
 const API = "/api/rpc/";
 const ATOK = "kid-admin-token", AUSER = "kid-admin-user";
@@ -49,18 +48,14 @@ const levelOf = (xp: number) => { let L = LEVELS[0]; LEVELS.forEach((l) => { if 
 const tierOfEv = (e: Ev) => String(e.extra?.tier ?? "basic");
 function Pct({ ok, ng }: { ok: number; ng: number }) {
   const p = pct(ok, ng);
-  if (p === null) return <span className="text-ink-3">—</span>;
-  return <span className="whitespace-nowrap"><b className={`num ${p >= 80 ? "text-ok" : p >= 60 ? "text-sun-700" : "text-ng"}`}>{p}%</b> <span className="num hidden text-[12px] text-ink-3 sm:inline">({ok}/{ok + ng})</span></span>;
+  if (p === null) return <span className="text-[#6e7781]">—</span>;
+  return <span className="num whitespace-nowrap tabular-nums">{p}%<span className="ml-1 hidden text-[12px] text-[#6e7781] sm:inline">{ok}/{ok + ng}</span></span>;
 }
-const Tag = ({ children, tone }: { children: React.ReactNode; tone: "guest" | "named" | "cert" | "warn" }) => (
-  <span className={`inline-flex items-center gap-0.5 whitespace-nowrap rounded-full px-2 py-px text-[12px] font-semibold ${{ guest: "bg-paper text-ink-3", named: "bg-brand-50 text-brand-700", cert: "bg-gold-50 text-gold-700", warn: "bg-ng/10 text-ng" }[tone]}`}>{children}</span>
+/* 標籤：灰字細框；只有「亂按」用紅字 */
+const Tag = ({ children, tone }: { children: React.ReactNode; tone: "plain" | "warn" }) => (
+  <span className={`inline-flex items-center whitespace-nowrap rounded border px-1.5 text-[12px] leading-[18px] ${tone === "warn" ? "border-[#ffcecb] text-[#cf222e]" : "border-[#d0d7de] text-[#57606a]"}`}>{children}</span>
 );
-const Card = ({ title, children, right }: { title: string; children: React.ReactNode; right?: React.ReactNode }) => (
-  <section className="min-w-0 rounded-3xl border border-[#e4ded0] bg-white p-4 sm:p-6">
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="font-display text-[20px] sm:text-[22px]">{title}</h2>{right}</div>
-    {children}
-  </section>
-);
+const Card = ({ title, children, right }: { title: string; children: React.ReactNode; right?: React.ReactNode }) => <Panel title={title} right={right}>{children}</Panel>;
 /* 寬表格：外框可左右捲動（頁面本身不會橫向捲動）。不再有限高的內層捲動區：滾輪一律捲整頁 */
 const Scroll = ({ children }: { children: React.ReactNode }) => <div className="overflow-x-auto">{children}</div>;
 
@@ -88,31 +83,52 @@ export default function Admin() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4">
-          <img src="/assets/gxt-head.png" alt="" className="size-8" />
-          <span className="whitespace-nowrap font-display text-[18px]"><span className="hidden sm:inline">小小估價師</span><span className="text-ink-3 sm:ml-1.5">後台</span></span>
+      <header className="sticky top-0 z-30 border-b border-[#e1e4e8] bg-white">
+        <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-2 px-4 sm:gap-3">
+          <img src="/assets/gxt-head.png" alt="" className="size-7" />
+          <span className="whitespace-nowrap text-[15px] font-semibold"><span className="max-[400px]:hidden">小小估價師 </span><span className="font-normal text-[#57606a]">後台</span></span>
           {phase === "dash" && (
-            <div className="ml-auto flex items-center gap-1.5">
-              <span className="hidden items-center gap-1 text-[14px] text-ink-2 sm:flex"><UserCircle size={18} weight="fill" />{ss.get(AUSER)}</span>
-              <button onClick={() => void load()} disabled={loading} className="pillow flex h-9 items-center gap-1 whitespace-nowrap rounded-xl px-3 text-[14px] font-semibold text-ink-2 disabled:opacity-50" aria-label="重新整理"><ArrowClockwise size={16} weight="bold" className={loading ? "animate-spin" : ""} /><span className="hidden sm:inline">重新整理</span></button>
-              <button onClick={logout} className="pillow flex h-9 items-center gap-1 whitespace-nowrap rounded-xl px-3 text-[14px] font-semibold text-ink-2"><SignOut size={16} weight="bold" />登出</button>
+            <div className="ml-auto flex min-w-0 items-center gap-3">
+              <div role="radiogroup" aria-label="期間" className="flex h-8 overflow-hidden rounded-md border border-[#d0d7de] text-[13px]">
+                {([[7, "7 天"], [30, "30 天"], [90, "90 天"], [0, "全部"]] as const).map(([d, l]) => (
+                  <button key={d} role="radio" aria-checked={days === d} onClick={() => setDays(d)}
+                    className={`whitespace-nowrap border-l border-[#d0d7de] px-2 first:border-l-0 sm:px-2.5 ${days === d ? "bg-[#1176ad] font-medium text-white" : "bg-white text-[#1f2328] hover:bg-[#f6f8fa]"}`}>{l}</button>
+                ))}
+              </div>
+              {D && (
+                <button onClick={() => void load()} disabled={loading} title="重新整理" className="hidden items-center gap-1 whitespace-nowrap text-[12px] text-[#6e7781] hover:text-[#1f2328] disabled:opacity-60 sm:inline-flex">
+                  <ArrowClockwise size={12} className={loading ? "animate-spin" : ""} />{loading ? "更新中…" : `更新於 ${p2(new Date(D.now).getHours())}:${p2(new Date(D.now).getMinutes())}`}
+                </button>
+              )}
+              <span className="hidden text-[12px] text-[#6e7781] lg:inline">{ss.get(AUSER)}</span>
+              <button onClick={logout} className="whitespace-nowrap text-[12px] text-[#6e7781] hover:text-[#1f2328] hover:underline">登出</button>
             </div>
           )}
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-3">
-        {phase === "boot" ? null : phase === "login" || phase === "setup" ? (
-          <Login setup={phase === "setup"} msg={msg} onSwitch={() => { setMsg(""); setPhase(phase === "setup" ? "login" : "setup"); }}
-            onDone={(token, user, note) => { ss.set(token, user); if (note) setToast(note); void load(); }} />
-        ) : !D ? (
-          <div className="grid gap-3 sm:grid-cols-3">{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="h-24 animate-pulse rounded-3xl bg-white/80" />)}</div>
-        ) : (
-          <Dashboard D={D} days={days} setDays={setDays} loading={loading} accountsSlot={<Accounts D={D} sel={sel} onPick={setSel} />} />
+      <div className={`mx-auto max-w-[1240px] px-4 pb-16 pt-5 ${phase === "dash" && D ? "lg:grid lg:grid-cols-[148px_minmax(0,1fr)] lg:gap-6" : ""}`}>
+        {phase === "dash" && D && (
+          <nav aria-label="區塊" className="hidden lg:block">
+            <ul className="sticky top-[76px] space-y-0.5 text-[13px]">
+              {SECTIONS.map(([id, label]) => <li key={id}><a href={`#${id}`} className="block rounded-md px-2.5 py-1.5 text-[#57606a] hover:bg-[#eaeef2] hover:text-[#1f2328]">{label}</a></li>)}
+            </ul>
+          </nav>
         )}
-      </main>
+        <main className="min-w-0">
+          {phase === "boot" ? null : phase === "login" || phase === "setup" ? (
+            <Login setup={phase === "setup"} msg={msg} onSwitch={() => { setMsg(""); setPhase(phase === "setup" ? "login" : "setup"); }}
+              onDone={(token, user, note) => { ss.set(token, user); if (note) setToast(note); void load(); }} />
+          ) : !D ? (
+            <div className="grid gap-4 sm:grid-cols-3">{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="h-24 animate-pulse rounded-lg border border-[#e1e4e8] bg-white" />)}</div>
+          ) : (
+            <div className={loading ? "opacity-60 transition-opacity" : ""}>
+              <Dashboard D={D} days={days} accountsSlot={<Accounts D={D} sel={sel} onPick={setSel} />} />
+            </div>
+          )}
+        </main>
+      </div>
       {D && sel && <DetailPanel D={D} id={sel} onClose={() => setSel(null)} onExpired={expired} toast={setToast} />}
-      {toastMsg && <div role="status" className="pop fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-2.5 text-[15px] text-white shadow-lift">{toastMsg}</div>}
+      {toastMsg && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-[#1f2328] px-4 py-2 text-[14px] text-white shadow-md">{toastMsg}</div>}
     </>
   );
 }
@@ -137,29 +153,29 @@ function Login({ setup, msg, onSwitch, onDone }: { setup: boolean; msg: string; 
       onDone(r.token, r.username, setup ? "後台帳號建立完成" : undefined);
     } catch (ex) { setErr(friendly(ex)); setBusy(false); }
   };
-  const input = "h-12 w-full rounded-2xl border-2 border-line bg-white px-3.5 text-[16px] outline-none focus:border-brand";
+  const input = "h-10 w-full rounded-md border border-[#d0d7de] bg-white px-3 text-[15px] outline-none focus:border-[#1176ad] focus:ring-2 focus:ring-[#1176ad]/20";
+  const lab = "mb-1 block text-[13px] font-medium";
   return (
-    <div className="rise mx-auto mt-6 max-w-sm rounded-4xl bg-white p-6 shadow-card">
-      <Pic h={112} src="/assets/stk-zhuanye.png" alt="估小泰：交給專業的來" className="mx-auto h-28 w-auto" />
-      <h1 className="mt-2 text-center font-display text-[24px]">{setup ? "第一次設定後台帳號" : "後台登入"}</h1>
-      {msg && <p className="mt-3 rounded-2xl bg-sun-50 px-3 py-2 text-[14px] text-sun-700">{msg}</p>}
+    <div className="mx-auto mt-10 max-w-sm rounded-lg border border-[#e1e4e8] bg-white p-6">
+      <h1 className="text-[18px] font-semibold">{setup ? "設定後台帳號" : "登入後台"}</h1>
+      {msg && <p className="mt-3 rounded-md border border-[#d4a72c66] bg-[#fff8c5] px-3 py-2 text-[13px] text-[#6c5000]">{msg}</p>}
       <form onSubmit={submit} className="mt-4 space-y-3">
-        {setup && <label className="block"><span className="mb-1 block text-[14px] font-semibold">設定碼 <small className="font-normal text-ink-3">（只能用一次）</small></span><input value={f.code} onChange={set("code")} autoComplete="off" required placeholder="GUGU-XXXXX-XXXXX-XXXXX-XXXXX" className={input} /></label>}
-        <label className="block"><span className="mb-1 block text-[14px] font-semibold">後台帳號 {setup && <small className="font-normal text-ink-3">（3 到 24 個字，英文數字為佳）</small>}</span><input value={f.user} onChange={set("user")} autoComplete="username" required className={input} /></label>
-        <label className="block"><span className="mb-1 block text-[14px] font-semibold">密碼 {setup && <small className="font-normal text-ink-3">（至少 10 個字）</small>}</span><input value={f.pw} onChange={set("pw")} type="password" autoComplete={setup ? "new-password" : "current-password"} required className={input} /></label>
-        {setup && <label className="block"><span className="mb-1 block text-[14px] font-semibold">再輸入一次密碼</span><input value={f.pw2} onChange={set("pw2")} type="password" autoComplete="new-password" required className={input} /></label>}
-        {err && <p className="flex items-center gap-1.5 rounded-2xl bg-ng/10 px-3 py-2 text-[14px] font-semibold text-ng" role="alert"><WarningCircle size={18} weight="fill" />{err}</p>}
-        <button disabled={busy} className="btn-3d flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl bg-brand font-display text-[17px] text-white disabled:opacity-60"><Key size={18} weight="bold" />{busy ? "請稍等…" : setup ? "建立後台帳號" : "登入"}</button>
+        {setup && <div><label htmlFor="setup-code" className={lab}>設定碼 <span className="font-normal text-[#6e7781]">（只能用一次）</span></label><input id="setup-code" name="setup-code" value={f.code} onChange={set("code")} autoComplete="off" required placeholder="GUGU-XXXXX-XXXXX-XXXXX-XXXXX" className={input} /></div>}
+        <div><label htmlFor="username" className={lab}>帳號 {setup && <span className="font-normal text-[#6e7781]">（3 到 24 個字）</span>}</label><input id="username" name="username" value={f.user} onChange={set("user")} autoComplete="username" required className={input} /></div>
+        <div><label htmlFor="password" className={lab}>密碼 {setup && <span className="font-normal text-[#6e7781]">（至少 10 個字）</span>}</label><input id="password" name="password" value={f.pw} onChange={set("pw")} type="password" autoComplete={setup ? "new-password" : "current-password"} required className={input} /></div>
+        {setup && <div><label htmlFor="password2" className={lab}>再輸入一次密碼</label><input id="password2" name="password2" value={f.pw2} onChange={set("pw2")} type="password" autoComplete="new-password" required className={input} /></div>}
+        {err && <p className="rounded-md border border-[#ffcecb] bg-[#ffebe9] px-3 py-2 text-[13px] text-[#cf222e]" role="alert">{err}</p>}
+        <button disabled={busy} className="h-10 w-full rounded-md bg-[#1176ad] text-[14px] font-medium text-white hover:bg-[#0e5f8c] disabled:opacity-60">{busy ? "請稍等…" : setup ? "建立帳號" : "登入"}</button>
       </form>
-      <button onClick={onSwitch} className="mx-auto mt-3 block rounded-xl px-2 py-1 text-[14px] font-semibold text-brand hover:bg-brand-50">{setup ? "已經有帳號，回登入" : "第一次使用？建立後台帳號"}</button>
-      <p className="mt-3 text-center text-[13px] leading-relaxed text-ink-3">後台只有管理者可以進入。連續輸入錯誤 5 次會鎖定 10 分鐘；登入後 12 小時自動登出。</p>
+      <button onClick={onSwitch} className="mt-3 text-[13px] text-[#1176ad] hover:underline">{setup ? "已有帳號，返回登入" : "第一次使用：建立後台帳號"}</button>
+      <p className="mt-4 border-t border-[#eef0f2] pt-3 text-[12px] leading-relaxed text-[#6e7781]">連續輸入錯誤 5 次鎖定 10 分鐘；登入 12 小時後自動登出。</p>
     </div>
   );
 }
 
 /* ---------- 玩家列表 ---------- */
 type SortKey = "nickname" | "guest" | "xp" | "tier" | "cert" | "nb" | "days" | "missions" | "ev" | "acc" | "created" | "last";
-const COLS: [SortKey, string, boolean?][] = [["nickname", "暱稱"], ["guest", "類型"], ["xp", "XP / 等級", true], ["tier", "難度"], ["cert", "證書"], ["nb", "徽章", true], ["days", "玩幾天", true], ["missions", "任務", true], ["ev", "紀錄", true], ["acc", "答對率"], ["created", "建立"], ["last", "最後活動"]];
+const COLS: [SortKey, string, boolean?][] = [["nickname", "暱稱"], ["guest", "類型"], ["xp", "XP / 等級", true], ["tier", "難度"], ["cert", "證書"], ["nb", "徽章", true], ["days", "天數", true], ["missions", "任務", true], ["ev", "紀錄", true], ["acc", "答對率", true], ["created", "建立"], ["last", "最後活動"]];
 function sortVal(a: Account, k: SortKey): number | string {
   if (k === "nb") return (a.badges || []).length;
   if (k === "acc") return pct(a.ok, a.ng) ?? -1;
@@ -193,17 +209,17 @@ function Accounts({ D, sel, onPick }: { D: Overview; sel: string | null; onPick:
     list.forEach((a) => { const c = certOf(a.badges); rows.push([a.nickname, a.guest ? "訪客" : "正式", a.xp, levelOf(a.xp).name, TIER_NAMES[a.tier] || a.tier, c ? c.name : "", (a.badges || []).length, a.cards, a.missions, a.days, a.ev, a.ok, a.ng, pct(a.ok, a.ng) ?? "", a.fast, a.created ? new Date(a.created).toLocaleString("zh-TW") : "", a.last ? new Date(a.last).toLocaleString("zh-TW") : ""]); });
     csvDownload(`帳號總覽_${new Date().toISOString().slice(0, 10)}.csv`, rows);
   };
-  const ctl = "h-10 rounded-xl border-2 border-line bg-white px-3 text-[14px] outline-none focus:border-brand";
+  const ctl = "h-8 rounded-md border border-[#d0d7de] bg-white px-2.5 text-[13px] outline-none focus:border-[#1176ad]";
   return (
-    <Card title="9　玩家名單" right={<span className="num text-[14px] text-ink-3">顯示 {list.length} / {D.accounts.length}</span>}>
+    <Card title="玩家名單" right={<span className="num text-[12px] text-[#6e7781]">{list.length} / {D.accounts.length}</span>}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <select value={type} onChange={(e) => setType(e.target.value)} className={ctl} aria-label="帳號類型">
           <option value="all">全部類型</option><option value="named">只看正式帳號</option><option value="guest">只看訪客</option>
         </select>
-        <label className="flex h-10 items-center gap-2 rounded-xl bg-[#faf8f3] px-3 text-[14px]"><input type="checkbox" checked={hideIdle} onChange={(e) => setHideIdle(e.target.checked)} className="size-4 accent-[var(--color-brand)]" />隱藏只開過首頁的訪客</label>
-        <label className="flex h-10 items-center gap-2 rounded-xl bg-[#faf8f3] px-3 text-[14px]"><input type="checkbox" checked={inPeriod} onChange={(e) => setInPeriod(e.target.checked)} className="size-4 accent-[var(--color-brand)]" />只看這段期間有玩的</label>
-        <label className={`${ctl} flex min-w-[10rem] flex-1 items-center gap-1.5 sm:flex-none`}><MagnifyingGlass size={16} className="text-ink-3" /><input value={q} onChange={(e) => setQ(e.target.value.trim())} type="search" placeholder="搜尋暱稱" className="min-w-0 flex-1 bg-transparent outline-none" /></label>
-        <button onClick={exportCSV} className="pillow flex h-10 items-center gap-1 rounded-xl px-3 text-[14px] font-semibold text-ink-2"><DownloadSimple size={16} weight="bold" />匯出 CSV</button>
+        <label className="flex h-8 items-center gap-1.5 text-[13px]"><input type="checkbox" checked={hideIdle} onChange={(e) => setHideIdle(e.target.checked)} className="size-3.5 accent-[#1176ad]" />隱藏未遊玩的訪客</label>
+        <label className="flex h-8 items-center gap-1.5 text-[13px]"><input type="checkbox" checked={inPeriod} onChange={(e) => setInPeriod(e.target.checked)} className="size-3.5 accent-[#1176ad]" />只看本期有玩</label>
+        <label className={`${ctl} flex min-w-[10rem] flex-1 items-center gap-1.5 sm:flex-none`}><MagnifyingGlass size={14} className="text-[#6e7781]" /><input value={q} onChange={(e) => setQ(e.target.value.trim())} type="search" placeholder="搜尋暱稱" className="min-w-0 flex-1 bg-transparent outline-none" /></label>
+        <button onClick={exportCSV} className={btn}><DownloadSimple size={14} />匯出 CSV</button>
         {/* 手機：排序用選單（表格欄位太多，改成卡片） */}
         <select value={`${sort.k}:${sort.dir}`} onChange={(e) => { const [k, d] = e.target.value.split(":"); setSort({ k: k as SortKey, dir: Number(d) as 1 | -1 }); }} className={`${ctl} lg:hidden`} aria-label="排序">
           <option value="last:-1">最近活動</option><option value="days:-1">玩最多天</option><option value="xp:-1">XP 高到低</option><option value="acc:-1">正確率高到低</option><option value="acc:1">正確率低到高</option><option value="ev:-1">紀錄多到少</option><option value="created:-1">最新建立</option><option value="nickname:1">暱稱</option>
@@ -213,55 +229,54 @@ function Accounts({ D, sel, onPick }: { D: Overview; sel: string | null; onPick:
       {/* 電腦：可排序表格 */}
       <div className="hidden lg:block">
         <Scroll>
-          <table className="w-full text-[14px]">
+          <table className="w-full text-[13px]">
             <thead><tr>{COLS.map(([k, label, num]) => (
               <th key={k} className={`${TH} ${num ? "text-right" : ""}`} aria-sort={sort.k === k ? (sort.dir > 0 ? "ascending" : "descending") : undefined}>
-                <button onClick={() => clickSort(k)} className="inline-flex items-center gap-0.5 hover:text-ink">{label}{sort.k === k && (sort.dir > 0 ? <CaretUp size={12} weight="bold" /> : <CaretDown size={12} weight="bold" />)}</button>
+                <button onClick={() => clickSort(k)} className="inline-flex items-center gap-0.5 hover:text-[#1f2328]">{label}{sort.k === k && (sort.dir > 0 ? <CaretUp size={12} weight="bold" /> : <CaretDown size={12} weight="bold" />)}</button>
               </th>
             ))}</tr></thead>
             <tbody>
               {list.map((a) => {
                 const lv = levelOf(a.xp), c = certOf(a.badges);
                 return (
-                  <tr key={a.id} onClick={() => onPick(a.id)} className={`cursor-pointer hover:bg-brand-50/60 ${sel === a.id ? "bg-brand-50" : ""}`}>
-                    <td className={TD}><button className="text-left font-semibold hover:text-brand" onClick={(e) => { e.stopPropagation(); onPick(a.id); }}>{a.nickname}</button>{a.fast >= 5 && <> <Tag tone="warn"><Lightning size={11} weight="fill" />{a.fast}</Tag></>}</td>
-                    <td className={TD}><Tag tone={a.guest ? "guest" : "named"}>{a.guest ? "訪客" : "正式"}</Tag></td>
-                    <td className={`${TD} text-right`}><span className="num">{a.xp.toLocaleString()}</span><br /><span className="text-[12px] text-ink-3">{lv.name}</span></td>
+                  <tr key={a.id} onClick={() => onPick(a.id)} className={`cursor-pointer hover:bg-[#f6f8fa] ${sel === a.id ? "bg-[#ddf4ff]" : ""}`}>
+                    <td className={TD}><button className="text-left font-medium hover:text-[#1176ad] hover:underline" onClick={(e) => { e.stopPropagation(); onPick(a.id); }}>{a.nickname}</button>{a.fast >= 5 && <> <Tag tone="warn">亂按 {a.fast}</Tag></>}</td>
+                    <td className={`${TD} text-[#57606a]`}>{a.guest ? "訪客" : "正式"}</td>
+                    <td className={`${TD} text-right`}><span className="num">{a.xp.toLocaleString()}</span><br /><span className="text-[12px] text-[#6e7781]">{lv.name}</span></td>
                     <td className={TD}>{TIER_NAMES[a.tier] || a.tier}</td>
-                    <td className={TD}>{c ? <Tag tone="cert">{c.name}</Tag> : <span className="text-ink-3">—</span>}</td>
+                    <td className={TD}>{c ? c.name : <span className="text-[#6e7781]">—</span>}</td>
                     <td className={`${TD} num text-right`}>{(a.badges || []).length}</td>
                     <td className={`${TD} num text-right`}>{a.days}</td>
                     <td className={`${TD} num text-right`}>{a.missions}</td>
                     <td className={`${TD} num text-right`}>{a.ev}</td>
-                    <td className={TD}><Pct ok={a.ok} ng={a.ng} /></td>
+                    <td className={`${TD} text-right`}><Pct ok={a.ok} ng={a.ng} /></td>
                     <td className={`${TD} num whitespace-nowrap`}>{fmt(a.created)}</td>
                     <td className={`${TD} num whitespace-nowrap`}>{fmt(a.last)}</td>
                   </tr>
                 );
               })}
-              {!list.length && <tr><td colSpan={COLS.length} className={`${TD} text-ink-3`}>沒有符合條件的帳號</td></tr>}
+              {!list.length && <tr><td colSpan={COLS.length} className={`${TD} text-[#6e7781]`}>沒有符合條件的帳號</td></tr>}
             </tbody>
           </table>
         </Scroll>
       </div>
 
       {/* 手機：卡片 */}
-      <ul className="grid gap-2 md:grid-cols-2 lg:hidden">
+      <ul className="-mx-4 divide-y divide-[#eef0f2] border-y border-[#eef0f2] lg:hidden">
         {list.slice(0, 200).map((a) => {
           const lv = levelOf(a.xp), c = certOf(a.badges);
           return (
             <li key={a.id}>
-              <button onClick={() => onPick(a.id)} className={`w-full rounded-2xl border-2 p-3 text-left ${sel === a.id ? "border-brand bg-brand-50" : "border-line bg-white"}`}>
-                <span className="flex flex-wrap items-center gap-1.5"><b className="text-[16px]">{a.nickname}</b><Tag tone={a.guest ? "guest" : "named"}>{a.guest ? "訪客" : "正式"}</Tag>{c && <Tag tone="cert">{c.name}</Tag>}{a.fast >= 5 && <Tag tone="warn"><Lightning size={11} weight="fill" />{a.fast}</Tag>}</span>
-                <span className="mt-1 flex flex-wrap gap-x-3 text-[13px] text-ink-2"><span className="num">{a.xp} XP</span><span>{lv.name}</span><span>{TIER_NAMES[a.tier]}</span><span className="num">玩 {a.days} 天</span><span className="num">紀錄 {a.ev}</span><Pct ok={a.ok} ng={a.ng} /></span>
-                <span className="num mt-0.5 block text-[12px] text-ink-3">最後活動 {fmt(a.last)}</span>
+              <button onClick={() => onPick(a.id)} className={`w-full px-4 py-2.5 text-left hover:bg-[#f6f8fa] ${sel === a.id ? "bg-[#ddf4ff]" : ""}`}>
+                <span className="flex flex-wrap items-center gap-1.5 text-[14px]"><b className="font-medium">{a.nickname}</b><Tag tone="plain">{a.guest ? "訪客" : "正式"}</Tag>{c && <Tag tone="plain">{c.name}</Tag>}{a.fast >= 5 && <Tag tone="warn">亂按 {a.fast}</Tag>}<span className="num ml-auto text-[12px] text-[#6e7781]">{fmt(a.last)}</span></span>
+                <span className="num mt-0.5 flex flex-wrap gap-x-3 text-[12px] text-[#57606a]"><span>{a.xp} XP · {lv.name}</span><span>{TIER_NAMES[a.tier]}</span><span>{a.days} 天</span><span>紀錄 {a.ev}</span><span>答對 <Pct ok={a.ok} ng={a.ng} /></span></span>
               </button>
             </li>
           );
         })}
-        {!list.length && <li className="text-ink-3">沒有符合條件的帳號</li>}
+        {!list.length && <li className="px-4 py-3 text-[#6e7781]">沒有符合條件的帳號</li>}
       </ul>
-      <p className="mt-3 text-[13px] leading-relaxed text-ink-3">點任一個帳號可看錯題、各遊戲正確率與時間軸。<Lightning size={12} weight="fill" className="inline text-ng" />「可能亂按」：有多題在前一題之後 1.5 秒內就作答，答對率僅供參考。</p>
+      <p className="mt-3 text-[12px] leading-relaxed text-[#6e7781]">點帳號看錯題、各遊戲答對率與紀錄。「亂按 N」：有 N 題在前一題之後 1.5 秒內作答，答對率僅供參考。</p>
     </Card>
   );
 }
@@ -311,82 +326,82 @@ function DetailPanel({ D, id, onClose, onExpired, toast }: { D: Overview; id: st
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true" aria-label={`${a.nickname} 的紀錄`}>
-      <button className="absolute inset-0 bg-ink/30" aria-label="關閉" onClick={onClose} />
-      <div className="sheet-in relative flex h-full w-full max-w-3xl flex-col bg-[#f7f3ea] shadow-lift">
-        <div className="flex items-start gap-3 border-b border-line bg-white px-4 py-3">
+      <button className="absolute inset-0 bg-[#1f2328]/30" aria-label="關閉" onClick={onClose} />
+      <div className="relative flex h-full w-full max-w-3xl flex-col border-l border-[#d0d7de] bg-[#f6f7f9]">
+        <div className="flex items-start gap-3 border-b border-[#e1e4e8] bg-white px-4 py-3">
           <div className="min-w-0 flex-1">
-            <h2 className="flex flex-wrap items-center gap-1.5 font-display text-[21px]">{a.nickname}<Tag tone={a.guest ? "guest" : "named"}>{a.guest ? "訪客" : "正式"}</Tag>{c && <Tag tone="cert">{c.name}</Tag>}</h2>
-            <p className="mt-0.5 text-[13px] text-ink-2">{lv.name} · <span className="num">{a.xp.toLocaleString()} XP</span> · {TIER_NAMES[a.tier]} · 徽章 {(a.badges || []).length}/{BADGES.length} · 知識卡 {a.cards}/{CARDS.length} · 任務 {a.missions}/{MISSIONS.length}</p>
-            <p className="num text-[12px] text-ink-3">建立 {fmt(a.created)} · 最後活動 {fmt(a.last)}</p>
+            <h2 className="flex flex-wrap items-center gap-1.5 text-[17px] font-semibold">{a.nickname}<Tag tone="plain">{a.guest ? "訪客" : "正式"}</Tag>{c && <Tag tone="plain">{c.name}</Tag>}</h2>
+            <p className="mt-0.5 text-[13px] text-[#57606a]">{lv.name} · <span className="num">{a.xp.toLocaleString()} XP</span> · {TIER_NAMES[a.tier]} · 徽章 {(a.badges || []).length}/{BADGES.length} · 知識卡 {a.cards}/{CARDS.length} · 任務 {a.missions}/{MISSIONS.length}</p>
+            <p className="num text-[12px] text-[#6e7781]">建立 {fmt(a.created)} · 最後活動 {fmt(a.last)}</p>
           </div>
-          <button onClick={onClose} className="pillow grid size-10 shrink-0 place-items-center rounded-xl" aria-label="關閉"><X size={18} weight="bold" /></button>
+          <button onClick={onClose} className={`${btn} size-9 shrink-0 justify-center px-0`} aria-label="關閉"><X size={16} /></button>
         </div>
         <div className="flex-1 space-y-4 overflow-y-auto p-4">
-          {err ? <p className="rounded-2xl bg-ng/10 p-3 text-ng">{err}</p> : !det ? (
-            <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-28 animate-pulse rounded-3xl bg-white/80" />)}</div>
+          {err ? <p className="rounded-md border border-[#ffcecb] bg-[#ffebe9] p-3 text-[13px] text-[#cf222e]">{err}</p> : !det ? (
+            <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-28 animate-pulse rounded-lg border border-[#e1e4e8] bg-white" />)}</div>
           ) : (
             <>
-              {best.length > 0 && <p className="text-[14px] text-ink-2">初階最佳紀錄：{best.map((b) => `${b[0]} ${b[1]}${b[2]}`).join(" · ")}</p>}
-              {fast >= 5 && <p className="rounded-2xl bg-sun-50 p-3 text-[14px] leading-relaxed text-sun-700"><Lightning size={15} weight="fill" className="inline" /> 有 <b>{fast}</b> 題是在前一題之後 1.5 秒內作答，可能是快速亂點（常見於想刷過關卡時）。這些題目的對錯不代表真實理解程度。</p>}
+              {best.length > 0 && <p className="text-[13px] text-[#57606a]">初階最佳紀錄：{best.map((b) => `${b[0]} ${b[1]}${b[2]}`).join(" · ")}</p>}
+              {fast >= 5 && <p className="rounded-md border border-[#d4a72c66] bg-[#fff8c5] px-3 py-2 text-[13px] leading-relaxed text-[#6c5000]">{fast} 題在前一題之後 1.5 秒內作答，可能是快速亂按；這些題目的對錯僅供參考。</p>}
               <div className="grid gap-4 md:grid-cols-2">
-                <Card title="各遊戲正確率">
+                <Card title="各遊戲答對率">
                   {byGame.length ? (
-                    <table className="w-full text-[14px]"><thead><tr><th className={TH}>遊戲</th><th className={TH}>階層</th><th className={TH}>正確率</th></tr></thead>
-                      <tbody>{byGame.map((g) => <tr key={g.game + g.tier}><td className={TD}>{gameName(g.game)}</td><td className={TD}>{TIER_NAMES[g.tier]}</td><td className={TD}><Pct ok={g.ok} ng={g.ng} /></td></tr>)}</tbody></table>
-                  ) : <p className="text-[14px] text-ink-3">還沒有計分題紀錄。</p>}
+                    <table className="w-full text-[13px]"><thead><tr><th className={TH}>遊戲</th><th className={TH}>難度</th><th className={`${TH} text-right`}>答對率</th></tr></thead>
+                      <tbody>{byGame.map((g) => <tr key={g.game + g.tier}><td className={TD}>{gameName(g.game)}</td><td className={TD}>{TIER_NAMES[g.tier]}</td><td className={`${TD} text-right`}><Pct ok={g.ok} ng={g.ng} /></td></tr>)}</tbody></table>
+                  ) : <p className="text-[13px] text-[#6e7781]">尚無計分紀錄。</p>}
                 </Card>
                 <Card title="管理">
-                  <button onClick={exportCSV} className="pillow flex h-10 items-center gap-1 rounded-xl px-3 text-[14px] font-semibold text-ink-2"><DownloadSimple size={16} weight="bold" />匯出這個帳號的紀錄 CSV</button>
-                  {a.guest ? <p className="mt-3 text-[14px] text-ink-3">訪客帳號沒有密碼，孩子可在網站的「我的」頁自行設定暱稱與密碼。</p> : (
+                  <button onClick={exportCSV} className={btn}><DownloadSimple size={14} />匯出紀錄 CSV</button>
+                  {a.guest ? <p className="mt-3 text-[13px] text-[#6e7781]">訪客帳號沒有密碼；玩家可在「我的」頁自行設定。</p> : (
                     <div className="mt-3">
                       <div className="flex gap-2">
-                        <input value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="off" placeholder="新密碼（至少 6 字）" aria-label="新密碼" className="h-10 min-w-0 flex-1 rounded-xl border-2 border-line bg-white px-3 text-[14px] outline-none focus:border-brand" />
-                        <button onClick={resetPw} className="h-10 shrink-0 rounded-xl bg-brand px-3 text-[14px] font-semibold text-white">重設密碼</button>
+                        <input value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="off" placeholder="新密碼（至少 6 字）" aria-label="新密碼" className="h-8 min-w-0 flex-1 rounded-md border border-[#d0d7de] bg-white px-2.5 text-[13px] outline-none focus:border-[#1176ad]" />
+                        <button onClick={resetPw} className="h-8 shrink-0 rounded-md bg-[#1176ad] px-3 text-[13px] font-medium text-white hover:bg-[#0e5f8c]">重設密碼</button>
                       </div>
-                      <p className="mt-1.5 text-[13px] text-ink-3">孩子忘記密碼時使用。重設後請把新密碼告訴他。</p>
+                      <p className="mt-1.5 text-[12px] text-[#6e7781]">玩家忘記密碼時使用，重設後告知新密碼。</p>
                     </div>
                   )}
                 </Card>
               </div>
-              <Card title={`答錯的題目（${wrong.length}）`}>
+              <Card title="答錯的題目" right={<span className="num text-[12px] text-[#6e7781]">{wrong.length}</span>}>
                 {wrong.length ? (<>
                   <ul className="space-y-2 md:hidden">
                     {wrong.slice(0, 300).map((e, i) => (
-                      <li key={i} className="rounded-2xl bg-paper p-3 text-[14px]">
-                        <p className="num text-[12px] text-ink-3">{fmtS(e.ts)} · {gameName(e.game)}</p>
+                      <li key={i} className="border-b border-[#eef0f2] pb-2 text-[13px]">
+                        <p className="num text-[12px] text-[#6e7781]">{fmtS(e.ts)} · {gameName(e.game)}</p>
                         <p className="mt-0.5 leading-relaxed">{e.question}</p>
-                        <p className="mt-1 flex flex-wrap gap-x-3 text-[13px]"><span className="text-ng">他選：{e.chosen || "—"}</span><span className="text-ok">正解：{e.correct || "—"}</span></p>
+                        <p className="mt-1 flex flex-wrap gap-x-3 text-[13px]"><span className="text-[#cf222e]">選：{e.chosen || "—"}</span><span className="text-[#57606a]">正解：{e.correct || "—"}</span></p>
                       </li>
                     ))}
                   </ul>
                   <div className="hidden md:block"><Scroll>
-                    <table className="w-full min-w-[560px] text-[14px]"><thead><tr><th className={TH}>時間</th><th className={TH}>遊戲</th><th className={TH}>題目</th><th className={TH}>他選</th><th className={TH}>正解</th></tr></thead>
-                      <tbody>{wrong.slice(0, 300).map((e, i) => <tr key={i}><td className={`${TD} num whitespace-nowrap`}>{fmtS(e.ts)}</td><td className={`${TD} whitespace-nowrap`}>{gameName(e.game)}</td><td className={TD}>{e.question}</td><td className={`${TD} text-ng`}>{e.chosen}</td><td className={`${TD} text-ok`}>{e.correct}</td></tr>)}</tbody></table>
+                    <table className="w-full min-w-[560px] text-[13px]"><thead><tr><th className={TH}>時間</th><th className={TH}>遊戲</th><th className={TH}>題目</th><th className={TH}>選</th><th className={TH}>正解</th></tr></thead>
+                      <tbody>{wrong.slice(0, 300).map((e, i) => <tr key={i}><td className={`${TD} num whitespace-nowrap`}>{fmtS(e.ts)}</td><td className={`${TD} whitespace-nowrap`}>{gameName(e.game)}</td><td className={TD}>{e.question}</td><td className={`${TD} text-[#cf222e]`}>{e.chosen}</td><td className={TD}>{e.correct}</td></tr>)}</tbody></table>
                   </Scroll></div>
-                </>) : <p className="text-[14px] text-ink-3">沒有答錯紀錄。</p>}
+                </>) : <p className="text-[13px] text-[#6e7781]">沒有答錯紀錄。</p>}
               </Card>
-              <Card title={`最近紀錄（${E.length}）`}>
+              <Card title="最近紀錄" right={<span className="num text-[12px] text-[#6e7781]">{E.length}</span>}>
                 {E.length ? (<>
-                  <ul className="divide-y divide-line md:hidden">
+                  <ul className="divide-y divide-[#eef0f2] md:hidden">
                     {E.slice(0, 400).map((e, i) => (
-                      <li key={i} className="py-2 text-[14px]">
-                        <p className="num flex flex-wrap gap-x-2 text-[12px] text-ink-3"><span>{fmtS(e.ts)}</span><span>{gameName(e.game)} · {TIER_NAMES[tierOfEv(e)]}</span>{e.extra?.ms != null && <span>{(Number(e.extra.ms) / 1000).toFixed(1)} 秒</span>}</p>
-                        <p className="leading-relaxed">{e.ok === true ? <b className="text-ok">對 </b> : e.ok === false ? <b className="text-ng">錯 </b> : null}{(e.question || "").slice(0, 90)}{e.chosen ? ` → ${e.chosen}` : ""}{e.extra?.stars != null ? ` ${"★".repeat(Number(e.extra.stars))}` : ""}{e.extra?.score != null ? ` ${e.extra.score}/${e.extra.n}` : ""}</p>
+                      <li key={i} className="py-2 text-[13px]">
+                        <p className="num flex flex-wrap gap-x-2 text-[12px] text-[#6e7781]"><span>{fmtS(e.ts)}</span><span>{gameName(e.game)} · {TIER_NAMES[tierOfEv(e)]}</span>{e.extra?.ms != null && <span>{(Number(e.extra.ms) / 1000).toFixed(1)} 秒</span>}</p>
+                        <p className="leading-relaxed">{e.ok === true ? <span className="text-[#1a7f37]">對 </span> : e.ok === false ? <span className="text-[#cf222e]">錯 </span> : null}{(e.question || "").slice(0, 90)}{e.chosen ? ` → ${e.chosen}` : ""}{e.extra?.stars != null ? ` ${"★".repeat(Number(e.extra.stars))}` : ""}{e.extra?.score != null ? ` ${e.extra.score}/${e.extra.n}` : ""}</p>
                       </li>
                     ))}
                   </ul>
                   <div className="hidden md:block"><Scroll>
-                    <table className="w-full min-w-[620px] text-[14px]"><thead><tr><th className={TH}>時間</th><th className={TH}>遊戲</th><th className={TH}>階層</th><th className={TH}>內容</th><th className={TH}>結果</th><th className={`${TH} text-right`}>秒數</th></tr></thead>
+                    <table className="w-full min-w-[620px] text-[13px]"><thead><tr><th className={TH}>時間</th><th className={TH}>遊戲</th><th className={TH}>階層</th><th className={TH}>內容</th><th className={TH}>結果</th><th className={`${TH} text-right`}>秒數</th></tr></thead>
                       <tbody>{E.slice(0, 400).map((e, i) => (
                         <tr key={i}>
                           <td className={`${TD} num whitespace-nowrap`}>{fmtS(e.ts)}</td><td className={`${TD} whitespace-nowrap`}>{gameName(e.game)}</td><td className={TD}>{TIER_NAMES[tierOfEv(e)]}</td>
                           <td className={TD}>{(e.question || "").slice(0, 90)}{e.chosen ? ` → ${e.chosen}` : ""}</td>
-                          <td className={`${TD} whitespace-nowrap`}>{e.ok === true ? <span className="text-ok">對</span> : e.ok === false ? <span className="text-ng">錯</span> : ""}{e.extra?.stars != null ? ` ${"★".repeat(Number(e.extra.stars))}` : ""}{e.extra?.score != null ? ` ${e.extra.score}/${e.extra.n}` : ""}</td>
+                          <td className={`${TD} whitespace-nowrap`}>{e.ok === true ? <span className="text-[#1a7f37]">對</span> : e.ok === false ? <span className="text-[#cf222e]">錯</span> : ""}{e.extra?.stars != null ? ` ${"★".repeat(Number(e.extra.stars))}` : ""}{e.extra?.score != null ? ` ${e.extra.score}/${e.extra.n}` : ""}</td>
                           <td className={`${TD} num text-right`}>{e.extra?.ms != null ? (Number(e.extra.ms) / 1000).toFixed(1) : ""}</td>
                         </tr>
                       ))}</tbody></table>
                   </Scroll></div>
-                </>) : <p className="text-[14px] text-ink-3">這個帳號還沒有逐題紀錄。</p>}
+                </>) : <p className="text-[13px] text-[#6e7781]">尚無逐題紀錄。</p>}
               </Card>
             </>
           )}

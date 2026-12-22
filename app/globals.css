@@ -204,3 +204,21 @@
 .town-spot:hover, .town-spot:focus-visible, .town-spot.on { background: rgb(255 255 255 / .22); outline: 2.5px dashed #1b1b1b; outline-offset: 0; }
 .town-fact { animation: town-fact .32s var(--ease-spring) both; }
 @keyframes town-fact { from { opacity: 0; scale: .9; } }
+
+/* 後台：報表字體、數字等寬；蓋掉遊戲的圓體字 */
+.admin, .admin .num, .admin .font-display, .admin h1, .admin h2, .admin h3, .admin button, .admin input, .admin select {
+  font-family: var(--font-noto), "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  letter-spacing: 0;
+}
+.admin .num { font-variant-numeric: tabular-nums; }
+.admin :focus-visible { outline: 2px solid #1176ad; outline-offset: 1px; border-radius: 4px; }
+
+/* 全站捲軸：細、沒有上下箭頭按鈕（Windows 預設的 ▲▼）；仍可拖、可用滾輪 */
+/* Chrome 121+ 只要設了 scrollbar-width／color 就會忽略 ::-webkit-scrollbar（又會出現箭頭），所以標準寫法只給不支援 -webkit 的瀏覽器（Firefox） */
+@supports not selector(::-webkit-scrollbar) { html { scrollbar-width: thin; scrollbar-color: #a8b0b8 transparent; } }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #a8b0b8; border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #8c959f; background-clip: padding-box; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-corner { background: transparent; }
