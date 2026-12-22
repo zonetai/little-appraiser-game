@@ -267,16 +267,17 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
             </span>
           )}
           <span className="num flex items-center gap-1 rounded-full bg-ok-50 px-2.5 py-0.5 font-semibold text-ok-700"><CheckCircle size={17} weight="fill" />{run.score}</span>
-          {timed(run.mode) && (
-            <span className={`num flex min-w-14 items-center justify-center gap-1 rounded-full px-2.5 py-0.5 font-semibold ${hot ? "pulse-ng bg-ng text-white" : "bg-white text-ink-2 shadow-card"}`} aria-live="off">
-              <Timer size={17} weight="bold" />{answered ? "–" : left}
-            </span>
-          )}
         </span>
       </div>
+      {/* 計時列：秒數和剩餘時間條排成一行 */}
       {timed(run.mode) && (
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_2px_var(--color-line)]" aria-hidden>
-          <div className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${left <= 5 ? "bg-ng" : "bg-sky"}`} style={{ width: `${answered ? 0 : (left / T) * 100}%` }} />
+        <div className="mt-3 flex items-center gap-3">
+          <span className={`num flex min-w-16 shrink-0 items-center justify-center gap-1 rounded-full px-2.5 py-0.5 font-semibold ${hot ? "pulse-ng bg-ng text-white" : "bg-white text-ink-2 shadow-card"}`} aria-live="off">
+            <Timer size={17} weight="bold" />{answered ? "–" : <>{left}<span className="text-[12px] font-medium">秒</span></>}
+          </span>
+          <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_2px_var(--color-line)]" aria-hidden>
+            <div className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${left <= 5 ? "bg-ng" : "bg-sky"}`} style={{ width: `${answered ? 0 : (left / T) * 100}%` }} />
+          </div>
         </div>
       )}
 

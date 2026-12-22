@@ -98,8 +98,8 @@ function LevelChip() {
     <Link href="/me" className="pillow flex items-center gap-2 rounded-2xl py-1 pl-1 pr-3" aria-label={`${L.lv.name}，${S.xp} XP`}>
       <span className="grid size-9 place-items-center rounded-xl border-2 border-ink bg-gold text-ink"><I size={22} weight="fill" /></span>
       <span className="leading-tight">
-        <span className="block font-display text-[14px]">{L.lv.name}</span>
-        <span className="mt-1 block h-2.5 w-[50px] overflow-hidden rounded-full border-2 border-ink bg-white min-[400px]:w-[68px] md:w-[56px] lg:w-[68px]" aria-hidden>
+        <span className="block whitespace-nowrap font-display text-[13px] min-[400px]:text-[14px]">{L.lv.name}</span>
+        <span className="mt-1 block h-2.5 w-[52px] overflow-hidden rounded-full border-2 border-ink bg-white min-[400px]:w-[68px] md:w-[56px] lg:w-[68px]" aria-hidden>
           <span className="block h-full bg-brand transition-[width] duration-700" style={{ width: `${Math.max(6, pct)}%` }} />
         </span>
       </span>

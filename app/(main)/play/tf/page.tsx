@@ -204,21 +204,15 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
 
   return (
     <div className="mx-auto max-w-2xl pb-10">
-      <div className="flex items-center gap-2">
-        <span className={`num flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[20px] font-semibold ${hot ? "pulse-ng bg-ng text-white" : warn ? "bg-ng-50 text-ng-700" : "bg-white text-ink shadow-card"}`} aria-live="off">
+      {/* 計時列：秒數、剩餘時間條、答對數排成一行 */}
+      <div className="flex items-center gap-3">
+        <span className={`num flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1 text-[20px] font-semibold ${hot ? "pulse-ng bg-ng text-white" : warn ? "bg-ng-50 text-ng-700" : "bg-white text-ink shadow-card"}`} aria-live="off">
           <Timer size={20} weight="bold" />{ready > 0 ? run.secs : left}<span className="text-[13px] font-medium">秒</span>
         </span>
-        <span className="ml-auto flex items-center gap-2">
-          {run.combo > 1 && (
-            <span ref={comboRef} key={run.combo} className={`combo-pop flex items-center gap-1 rounded-full px-2.5 py-0.5 font-display ${run.combo >= 5 ? "bg-gold text-ink" : "bg-gold-50 text-gold-700"}`}>
-              <Fire size={18} weight="fill" className={`flicker ${run.combo >= 5 ? "text-white" : "text-coral"}`} />連對 <span className="num text-[18px] font-bold">{run.combo}</span>
-            </span>
-          )}
-          <span className="num flex items-center gap-1 rounded-full bg-ok-50 px-2.5 py-0.5 text-[17px] font-semibold text-ok-700"><CheckCircle size={18} weight="fill" />{run.correct}</span>
-        </span>
-      </div>
-      <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_2px_var(--color-line)]" aria-hidden>
-        <div className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${warn ? "bg-ng" : "bg-grape"}`} style={{ width: `${((ready > 0 ? run.secs : left) / run.secs) * 100}%` }} />
+        <div className="h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_2px_var(--color-line)]" aria-hidden>
+          <div className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${warn ? "bg-ng" : "bg-grape"}`} style={{ width: `${((ready > 0 ? run.secs : left) / run.secs) * 100}%` }} />
+        </div>
+        <span className="num flex shrink-0 items-center gap-1 rounded-full bg-ok-50 px-2.5 py-0.5 text-[17px] font-semibold text-ok-700" aria-label={`答對 ${run.correct} 題`}><CheckCircle size={18} weight="fill" />{run.correct}</span>
       </div>
 
       {ready > 0 ? (
@@ -230,7 +224,14 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
         </div>
       ) : (
         <>
-          <p className="num mt-5 px-1 text-[15px] text-ink-3">第 {run.i + 1} 句</p>
+          <div className="mt-5 flex min-h-8 items-center justify-between gap-2 px-1">
+            <p className="num text-[15px] text-ink-3">第 {run.i + 1} 句</p>
+            {run.combo > 1 && (
+              <span ref={comboRef} key={run.combo} className={`combo-pop flex items-center gap-1 rounded-full px-2.5 py-0.5 font-display ${run.combo >= 5 ? "bg-gold text-ink" : "bg-gold-50 text-gold-700"}`}>
+                <Fire size={18} weight="fill" className={`flicker ${run.combo >= 5 ? "text-white" : "text-coral"}`} />連對 <span className="num text-[18px] font-bold">{run.combo}</span>
+              </span>
+            )}
+          </div>
           <div key={run.i}
             className={`rise relative mt-2 flex min-h-[220px] flex-col items-center justify-center rounded-[28px] border-[3px] px-5 py-7 text-center transition-colors ${!answered ? "border-line bg-white shadow-card" : ok ? "boing border-ok bg-ok-50" : "shake border-ng bg-ng-50"}`}>
             {answered && (
