@@ -120,13 +120,13 @@ function HouseCard({ h, k, state, locked, onClick, tag, reveal, wide }:
       className={`relative flex min-w-0 flex-col rounded-[24px] border-2 p-2.5 text-left transition-opacity sm:p-3.5 ${cardTone(state, locked && state === "idle")}`}>
       {tag}
       <span className="flex items-center gap-2">
-        <HouseArt type={h.type} className="size-14 shrink-0 sm:size-16" />
+        <HouseArt type={h.type} className="size-14 shrink-0 short:size-11 sm:size-16" />
         <span className="min-w-0">
           <span className="block font-display text-[19px] leading-tight">{L[k]} 房子</span>
           <span className="block truncate text-[13px] text-ink-2">{h.type}</span>
         </span>
       </span>
-      <span className={`mt-2.5 grid gap-x-3 gap-y-1.5 ${wide ? "grid-cols-2 sm:grid-cols-1" : "grid-cols-1"}`}>
+      <span className={`mt-2.5 grid gap-x-3 gap-y-1.5 short:mt-2 short:gap-y-1 ${wide ? "grid-cols-2 sm:grid-cols-1" : "grid-cols-1"}`}>
         {rows(h).map((r) => (
           <span key={r.label} className="flex min-w-0 items-center gap-2">
             <Glyph I={r.I} hue={r.hue} size={28} />
@@ -270,7 +270,7 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
         </span>
       </div>
 
-      <h1 key={run.i} className={`rise mt-5 font-display leading-[1.5] ${adv ? "text-[22px] sm:text-[25px]" : "text-[24px] sm:text-[27px]"}`}>
+      <h1 key={run.i} className={`rise mt-5 font-display leading-[1.5] short:mt-3 ${adv ? "text-[22px] sm:text-[25px]" : "text-[24px] sm:text-[27px]"}`}>
         {adv ? "三間房子，依「每坪價格」由高到低點選，先點最貴的。" : "兩間房子，哪一間「每坪」的價錢比較高？"}
       </h1>
       {(q.hard || tier !== "basic") && (
@@ -282,7 +282,7 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
 
       <LockBar ms={ms} locked={locked && !run.done} runKey={run.i} />
 
-      <div key={"h" + run.i} className={`rise mt-6 grid ${adv ? "grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-4" : "grid-cols-2 gap-2.5 sm:gap-4"}`} role="group" aria-label="房子">
+      <div key={"h" + run.i} className={`rise mt-6 grid short:mt-4 ${adv ? "grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-4" : "grid-cols-2 gap-2.5 sm:gap-4"}`} role="group" aria-label="房子">
         {q.hs.map((h, k) => (
           <HouseCard key={k} h={h} k={k} state={stateOf(k)} locked={locked && !run.done} onClick={() => tap(k)} tag={tagOf(k)} reveal={run.done} wide={adv} />
         ))}
