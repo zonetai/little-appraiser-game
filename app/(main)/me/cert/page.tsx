@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, NotePencil, Printer } from "@phosphor-icons/react";
 import { BADGES, CARDS, CERTS, MISSIONS } from "@/lib/content";
-import { levelOf, update, useGame, useHydrated } from "@/lib/game/store";
+import { levelOf, logEvent, update, useGame, useHydrated } from "@/lib/game/store";
 import { HUE, type Hue } from "@/lib/ui/hue";
 import { iconFor } from "@/lib/ui/icons";
 import { Pic } from "@/components/Pic";
@@ -45,7 +45,7 @@ export default function Cert() {
             <input value={name} maxLength={12} onChange={(e) => setName(e.target.value)} onBlur={save} onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
               placeholder="輸入要印在證書上的名字" className="h-12 min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-ink-3" />
           </label>
-          <button onClick={() => { save(); window.print(); }} className="btn-3d flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-brand px-5 font-display text-[17px] text-white">
+          <button onClick={() => { save(); logEvent({ game: "cert_download", question: "列印證書" }); window.print(); }} className="btn-3d flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-brand px-5 font-display text-[17px] text-white">
             <Printer size={20} weight="bold" />列印證書
           </button>
         </div>

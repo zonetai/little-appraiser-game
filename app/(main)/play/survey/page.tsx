@@ -227,9 +227,11 @@ function Result({ c, p, diff, practice, stampRef, onAgain, clues, nfound }:
   const canShareFile = typeof navigator !== "undefined" && !!card && !!navigator.canShare?.({ files: [card.file] });
   const shareCard = async () => {
     if (!card) return;
+    logEvent({ game: "share", question: "分享今日委託成績卡", extra: { kind: "survey", how: "share" } });
     try { await navigator.share({ files: [card.file], text: `${text}\n${url}` }); } catch {}
   };
   const copyText = async () => {
+    logEvent({ game: "share", question: "複製今日委託成績", extra: { kind: "survey", how: "copy" } });
     try { await navigator.clipboard.writeText(`${text}\n${url}`); toast("文字複製好了，可以貼給朋友", "info"); } catch {}
   };
   return (
@@ -280,7 +282,7 @@ function Result({ c, p, diff, practice, stampRef, onAgain, clues, nfound }:
             <div className="mt-3 grid gap-2">
               {canShareFile && <button onClick={shareCard} className="btn-3d flex h-12 items-center justify-center gap-2 rounded-2xl bg-gold font-display text-[17px]"><ShareNetwork size={20} weight="bold" />傳給朋友</button>}
               <div className="grid grid-cols-2 gap-2">
-                <a href={card.url} download={card.file.name} className="pillow flex h-12 items-center justify-center gap-1.5 rounded-2xl font-display text-[16px]"><DownloadSimple size={18} weight="bold" />存成圖片</a>
+                <a href={card.url} download={card.file.name} onClick={() => logEvent({ game: "share", question: "存成績卡圖片", extra: { kind: "survey", how: "download" } })} className="pillow flex h-12 items-center justify-center gap-1.5 rounded-2xl font-display text-[16px]"><DownloadSimple size={18} weight="bold" />存成圖片</a>
                 <button onClick={copyText} className="pillow flex h-12 items-center justify-center gap-1.5 rounded-2xl font-display text-[16px]"><Copy size={18} weight="bold" />複製文字</button>
               </div>
             </div>

@@ -37,6 +37,7 @@ function wrongQs(): QuizQ[] {
   return ALL_Q.filter((q) => wrong.has(q.q));
 }
 const TIERS_OK: TierId[] = ["basic", "mid", "adv"];
+let loggedOpen = 0;   // 開發模式的 effect 會跑兩次：同一個對戰連結只記一次
 function readDuelFromUrl(): Duel | null {
   if (typeof window === "undefined") return null;
   const u = new URLSearchParams(location.search);
@@ -60,7 +61,12 @@ export default function Quiz() {
   const [run, setRun] = useState<Run | null>(null);
   const [done, setDone] = useState<Run | null>(null);
   const [invite, setInvite] = useState<Duel | null>(null);
-  useEffect(() => { setInvite(readDuelFromUrl()); }, []);
+  useEffect(() => {
+    const d = readDuelFromUrl();
+    setInvite(d);
+    /* 後台「有分享出去嗎？」：有人打開對戰連結（fresh＝這台裝置之前沒玩過，算是被連結帶進來的新玩家） */
+    if (d && loggedOpen !== d.seed) { loggedOpen = d.seed; const S0 = getState(); logEvent({ game: "duel_open", question: "打開對戰連結", extra: { seed: d.seed, fresh: !S0.plays && !S0.xp } }); }
+  }, []);
 
   const start = useCallback((mode: Mode, world = "all", duel?: Duel) => {
     let tier = tierOf();
@@ -68,6 +74,7 @@ export default function Quiz() {
     if (mode === "review") qs = shuffle(wrongQs()).slice(0, 10).map((q) => shuffleOpts(q));
     else if (mode === "duel") {
       const d = duel ?? { seed: Math.floor(Math.random() * 2 ** 31) + 1, tier };
+      if (!duel) logEvent({ game: "duel_create", question: "建立對戰", extra: { seed: d.seed } });
       duel = d; tier = d.tier;
       qs = seededPick(pool(tier), 10, d.seed);
     } else {
@@ -321,12 +328,13 @@ function Result({ r, again, menu }: { r: Run; again: () => void; menu: () => voi
   const shareText = `我在小小估價師快問快答答對 ${s} 題，你敢挑戰同一組題目嗎？`;
   const shareDuel = async () => {
     sfx.click();
+    logEvent({ game: "share", question: "分享對戰連結", extra: { kind: "duel", how: "share" in navigator ? "share" : "copy" } });
     try {
       if (navigator.share) await navigator.share({ title: "小小估價師：約你對戰", text: shareText, url: link });
       else { await navigator.clipboard.writeText(`${shareText}\n${link}`); toast("連結複製好了，貼給朋友吧", "info"); }
     } catch {}
   };
-  const copy = async () => { try { await navigator.clipboard.writeText(`${shareText}\n${link}`); toast("連結複製好了，貼給朋友吧", "info"); } catch {} };
+  const copy = async () => { logEvent({ game: "share", question: "複製對戰連結", extra: { kind: "duel", how: "copy" } }); try { await navigator.clipboard.writeText(`${shareText}\n${link}`); toast("連結複製好了，貼給朋友吧", "info"); } catch {} };
 
   return (
     <ResultScreen sticker={sticker} label={`${MODE_NAME[r.mode]}・${tierInfo(r.tier).name}`}
