@@ -9,6 +9,9 @@
     "build": "next build",
     "start": "next start -p 3310",
     "db:migrate": "node scripts/db-migrate.mjs",
+    "db:local": "node scripts/local-db.mjs",
+    "db:local:stop": "node scripts/local-db.mjs stop",
+    "db:seed": "node --env-file=.env.development.local scripts/seed-dev.mjs",
     "typecheck": "tsc --noEmit",
     "assets:sized": "node scripts/size-assets.mjs",
     "assets:variants": "node scripts/owl-variants.mjs"

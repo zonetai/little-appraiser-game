@@ -42,7 +42,9 @@ Next.js 16（App Router）＋ React 19 ＋ TypeScript ＋ Tailwind CSS 4，圖�
 - 只存暱稱、密碼雜湊（bcrypt）、遊戲進度、逐題答題紀錄；登入 token 只存雜湊，網路位址只存雜湊用來限制次數
 - 後台第一次設定：`node --env-file=.env.local scripts/admin-setup-code.mjs` 產生一次性設定碼，寫在「後台設定碼-只能用一次.local.txt」（不進 git）
 
-本機測試：中控把連線字串寫在 `.env.local`（不進 git），`npm install` 後 `npm run dev`，開 http://localhost:3310 。注意這會連到正式資料庫，而且第一次開就會自動建立一個訪客帳號：測完到「我的」頁登出，並把測試帳號刪掉。型別檢查 `npm run typecheck`，正式建置 `npm run build`。
+本機測試：`npm install` 後先 `npm run db:local`，再 `npm run dev`，開 http://localhost:3310 （或直接雙擊 `試玩.bat`，兩步都會做）。型別檢查 `npm run typecheck`，正式建置 `npm run build`。
+
+本機資料庫：`npm run db:local` 用電腦上已裝的 PostgreSQL 程式，在專案的 `.local-db/` 另開一個只給這個專案用的資料庫（127.0.0.1:5440，不裝系統服務、不碰其他資料庫），第一次會建資料表，連線字串寫進 `.env.development.local`（不進 git）。`npm run db:seed` 放約 30 個「測試○○」假帳號和作答紀錄（只肯對 localhost 執行），`npm run db:local:stop` 停止。本機後台帳號用 `scripts/admin-setup-code.mjs` 的設定碼建立，帳密存在 `本機後台帳號.local.txt`（不進 git）。保險：`next dev` 時只要 `DATABASE_URI` 不是 localhost／127.0.0.1 就當成沒有資料庫，除非另外設 `ALLOW_REMOTE_DB=1`，所以開發時不會寫到正式資料庫。
 
 ## 搬家（2026-12）
 
