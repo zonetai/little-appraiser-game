@@ -5,6 +5,7 @@ import { Medal, Sparkle, Info } from "@phosphor-icons/react";
 import { onFeedback, type FeedbackEvent } from "@/lib/game/store";
 import { MASCOT, STK, stkSrc } from "@/lib/ui/mascot";
 import { burst } from "@/lib/ui/fx";
+import { Pic } from "@/components/Pic";
 
 type Toast = { id: number; msg: string; tone?: "xp" | "badge" | "info" };
 type Cele = { sticker: string; title: string; msg?: string };
@@ -40,7 +41,7 @@ export function Feedback() {
   useEffect(() => {
     let ps: { x: number; y: number; vx: number; vy: number; r: number; c: string; rot: number; vr: number }[] = [];
     let running = false;
-    const cols = ["#13858c", "#f5a524", "#43ad62", "#3f9ee0", "#8f6fd8", "#f2735a", "#ffd27a"];
+    const cols = ["#1689c7", "#ffc531", "#5bb549", "#ff7a59", "#8f6fd8", "#ffffff", "#ffc531"];
     confettiRef.current = (n = 120) => {
       const c = canvas.current;
       if (!c || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -83,7 +84,7 @@ export function Feedback() {
           <div className="pop relative w-full max-w-xs overflow-hidden rounded-[32px] bg-card px-6 pb-6 pt-4 text-center shadow-lift">
             <div className="relative mx-auto grid h-44 place-items-center">
               <span className="rays absolute left-1/2 top-1/2 size-72 -translate-x-1/2 -translate-y-1/2" aria-hidden />
-              <img src={stkSrc(cele.sticker)} alt={`${MASCOT}：${(STK[cele.sticker] ?? STK.jiayou)[0]}`} className="mascot-in relative h-40 w-auto" />
+              <Pic h={160} src={stkSrc(cele.sticker)} alt={`${MASCOT}：${(STK[cele.sticker] ?? STK.jiayou)[0]}`} className="mascot-in relative h-40 w-auto" />
             </div>
             <p className="relative mt-2 font-display text-[26px]">{cele.title}</p>
             {cele.msg && <p className="relative mt-1 text-[16px] text-ink-2">{cele.msg}</p>}

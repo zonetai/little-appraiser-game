@@ -4,10 +4,10 @@ export type Hue = "teal" | "sun" | "coral" | "sky" | "leaf" | "grape";
 
 export const HUE: Record<Hue, { soft: string; ink: string; solid: string; edge: string; ring: string }> = {
   teal: { soft: "bg-teal-50", ink: "text-teal-700", solid: "bg-teal text-white", edge: "var(--color-teal-700)", ring: "border-teal" },
-  sun: { soft: "bg-sun-50", ink: "text-sun-700", solid: "bg-sun text-white", edge: "var(--color-sun-700)", ring: "border-sun" },
-  coral: { soft: "bg-coral-50", ink: "text-coral-700", solid: "bg-coral text-white", edge: "var(--color-coral-700)", ring: "border-coral" },
+  sun: { soft: "bg-sun-50", ink: "text-sun-700", solid: "bg-sun text-ink", edge: "var(--color-sun-700)", ring: "border-sun" },
+  coral: { soft: "bg-coral-50", ink: "text-coral-700", solid: "bg-coral text-ink", edge: "var(--color-coral-700)", ring: "border-coral" },
   sky: { soft: "bg-sky-50", ink: "text-sky-700", solid: "bg-sky text-white", edge: "var(--color-sky-700)", ring: "border-sky" },
-  leaf: { soft: "bg-leaf-50", ink: "text-leaf-700", solid: "bg-leaf text-white", edge: "var(--color-leaf-700)", ring: "border-leaf" },
+  leaf: { soft: "bg-leaf-50", ink: "text-leaf-700", solid: "bg-leaf text-ink", edge: "var(--color-leaf-700)", ring: "border-leaf" },
   grape: { soft: "bg-grape-50", ink: "text-grape-700", solid: "bg-grape text-white", edge: "var(--color-grape-700)", ring: "border-grape" },
 };
 

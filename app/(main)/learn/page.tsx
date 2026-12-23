@@ -10,6 +10,7 @@ import { HUE, worldHue } from "@/lib/ui/hue";
 import { ContentIcon } from "@/lib/ui/icons";
 import { MASCOT, stkSrc } from "@/lib/ui/mascot";
 import { MascotSay } from "@/components/Mascot";
+import { Pic } from "@/components/Pic";
 
 const WKEY = "kid-appraiser-learn-world";
 
@@ -49,7 +50,7 @@ export default function Learn() {
             className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-ink-3" />
           {q && <button onClick={() => setQ("")} aria-label="清除搜尋" className="grid size-8 place-items-center rounded-full text-ink-3 hover:bg-paper"><X size={18} weight="bold" /></button>}
         </label>
-        <button onClick={randomCard} className="btn-3d flex h-13 shrink-0 items-center gap-1.5 rounded-2xl bg-sun px-4 font-display text-[16px] text-white" style={{ "--edge": HUE.sun.edge } as React.CSSProperties}>
+        <button onClick={randomCard} className="btn-3d flex h-13 shrink-0 items-center gap-1.5 rounded-2xl bg-sun px-4 font-display text-[16px] text-ink" style={{ "--edge": HUE.sun.edge } as React.CSSProperties}>
           <Shuffle size={20} weight="bold" />抽一張
         </button>
       </div>
@@ -67,9 +68,9 @@ export default function Learn() {
                 <button onClick={() => pickWorld(x.id)} aria-pressed={on}
                   className={`flex h-full w-full flex-col items-center gap-1 rounded-2xl px-1.5 pb-2 pt-2.5 text-center text-[13px] font-semibold leading-tight md:h-12 md:w-auto md:flex-row md:gap-2 md:pb-0 md:pl-1.5 md:pr-3.5 md:pt-0 md:text-left md:text-[15px] ${on ? `btn-3d ${h.solid}` : "pillow text-ink-2"}`}
                   style={on ? ({ "--edge": h.edge } as React.CSSProperties) : undefined}>
-                  <ContentIcon emoji={leadEmoji(x.name)} size={36} hue={worldHue(x.id)} weight="fill" className={on ? "!bg-white/25 !text-white" : ""} />
+                  <ContentIcon emoji={leadEmoji(x.name)} size={36} hue={worldHue(x.id)} weight="fill" className={on ? "!bg-white/40 !text-current" : ""} />
                   <span className="line-clamp-2 md:line-clamp-none">{plain(x.name)}</span>
-                  <span className={`num text-[12px] md:text-[13px] ${on ? "text-white/85" : "text-ink-3"}`}>{read}/{total}</span>
+                  <span className={`num text-[12px] md:text-[13px] ${on ? "opacity-90" : "text-ink-3"}`}>{read}/{total}</span>
                 </button>
               </li>
             );
@@ -91,7 +92,7 @@ export default function Learn() {
         </ul>
       ) : (
         <div className="rise mt-8 text-center">
-          <img src={stkSrc("duck")} alt={`${MASCOT}：真的 duck 不必`} className="bob mx-auto h-36 w-auto" />
+          <Pic h={144} src={stkSrc("duck")} alt={`${MASCOT}：真的 duck 不必`} className="bob mx-auto h-36 w-auto" />
           <p className="mt-3 font-display text-[20px]">找不到相關的卡片</p>
           <p className="mt-1 text-ink-2">換個關鍵字試試看。</p>
         </div>
@@ -103,7 +104,6 @@ export default function Learn() {
 function KCard({ c, i, read, open, onToggle }: { c: Card; i: number; read: boolean; open: boolean; onToggle: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   const hue = worldHue(c.w);
-  const h = HUE[hue];
   const toggle = () => {
     sfx.click();
     if (!open && !read) {
@@ -125,9 +125,6 @@ function KCard({ c, i, read, open, onToggle }: { c: Card; i: number; read: boole
             {read && <CheckCircle size={20} weight="fill" className="mt-0.5 shrink-0 text-ok" aria-label="讀過了" />}
           </span>
           <span className="mt-1 block text-[15px] leading-relaxed text-ink-2">{c.q}</span>
-          {!open && <span className={`mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${h.soft} ${h.ink}`}>
-            {read ? "再看一次" : <>翻開看答案 <span className="num">+5 XP</span></>}
-          </span>}
         </span>
         <CaretDown size={20} weight="bold" className={`mt-1 shrink-0 text-ink-3 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>
@@ -135,7 +132,7 @@ function KCard({ c, i, read, open, onToggle }: { c: Card; i: number; read: boole
         <div className="rise space-y-3 px-4 pb-4 text-[16px] leading-[1.85]">
           <p>{c.a}</p>
           <div className="flex gap-3 rounded-3xl bg-brand-50 p-3.5 text-[15px] text-ink-2">
-            <img src="/assets/gxt-wink.png" alt="" className="mascot-in size-11 shrink-0 object-contain" />
+            <Pic w={44} src="/assets/gxt-wink.png" alt="" className="mascot-in size-11 shrink-0 object-contain" />
             <p><b className="font-display font-normal text-brand">{MASCOT}小知識　</b>{c.tip}</p>
           </div>
           {c.fun && (

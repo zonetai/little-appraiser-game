@@ -8,19 +8,22 @@ import {
   CloudSlash, CloudWarning, Info, NotePencil, Notebook, SignOut, Trash, UserCircle, WarningCircle,
 } from "@phosphor-icons/react";
 import { CARDS, BADGES, MISSIONS } from "@/lib/content";
-import { feedback, levelOf, levelProgress, update, useGame, useHydrated } from "@/lib/game/store";
+import { feedback, levelOf, levelProgress, toggleSound, toggleZhuyin, update, useGame, useHydrated } from "@/lib/game/store";
 import { cloudClaim, cloudPull, cloudSignIn, cloudSignOut, cloudSignUp, resetProgress, useCloud, type CloudStatus } from "@/lib/game/cloud";
 import { sfx } from "@/lib/game/sfx";
 import { HUE, type Hue } from "@/lib/ui/hue";
 import { iconFor } from "@/lib/ui/icons";
-import { faceSrc } from "@/lib/ui/mascot";
+import { MyOwlPic } from "@/components/owl/MyOwl";
+import { OwlPicker } from "@/components/owl/OwlPicker";
 
 export default function Me() {
   return (
     <div className="space-y-6">
       <h1 className="rise px-1 font-display text-[30px]">我的</h1>
       <Profile />
+      <OwlPicker />
       <Account />
+      <Settings />
       <Shortcuts />
       <Reset />
     </div>
@@ -46,7 +49,7 @@ function Profile() {
   return (
     <section className="rise rounded-4xl bg-gradient-to-b from-white to-[#f4fbff] p-5 shadow-card" aria-label="我的資料">
       <div className="flex items-center gap-4">
-        <img src={faceSrc("happy")} alt="" className="bob size-20 shrink-0 object-contain" />
+        <a href="#myowl-h" className="w-20 shrink-0" aria-label="去選我的小泰"><MyOwlPic w={80} full className="bob block w-full" /></a>
         <div className="min-w-0 flex-1">
           <label htmlFor="my-name" className="text-[14px] text-ink-3">我的名字（會印在證書上）</label>
           <div className="mt-1 flex items-center gap-2 rounded-2xl border-2 border-line bg-white px-3 focus-within:border-brand">
@@ -58,7 +61,7 @@ function Profile() {
         </div>
       </div>
       <div className="mt-4 flex items-center gap-3 rounded-3xl bg-gold-50 p-3">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gold text-white shadow-[0_3px_0_var(--color-gold-700)]"><I size={26} weight="fill" /></span>
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gold text-ink shadow-[0_3px_0_var(--color-gold-700)]"><I size={26} weight="fill" /></span>
         <div className="min-w-0 flex-1">
           <p className="font-display text-[19px]">{L.lv.name}</p>
           <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-white" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="升級進度">
@@ -220,6 +223,35 @@ function SignedIn() {
       </div>
       <p className="mt-2 text-[13px] leading-relaxed text-ink-3">在學校共用電腦時，請選「登出並清除」，下一位同學才不會接到你的進度。</p>
     </>
+  );
+}
+
+/* ---------- 設定：音效、注音 ---------- */
+function Settings() {
+  const S = useGame();
+  const ready = useHydrated();
+  const rows = [
+    { id: "sound", label: "音效", desc: "答對、蓋章、升級的聲音", on: !ready || S.sound, flip: toggleSound },
+    { id: "zhuyin", label: "注音", desc: "估小泰說的話旁邊加上注音", on: !ready || S.zhuyin !== false, flip: () => { sfx.click(); toggleZhuyin(); } },
+  ];
+  return (
+    <section className="rise rounded-4xl bg-white p-5 shadow-card" style={{ animationDelay: "80ms" }} aria-labelledby="set-h">
+      <h2 id="set-h" className="font-display text-[21px]">設定</h2>
+      <ul className="mt-2 divide-y-2 divide-dashed divide-ink/20">
+        {rows.map((r) => (
+          <li key={r.id} className="flex items-center gap-3 py-3">
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-[18px]">{r.label}</span>
+              <span className={`block text-[14px] text-ink-3 ${r.id === "zhuyin" ? "zhuyin" : ""}`}>{r.desc}</span>
+            </span>
+            <button type="button" role="switch" aria-checked={r.on} aria-label={r.label} onClick={r.flip}
+              className={`relative h-9 w-16 shrink-0 rounded-full border-[3px] border-ink transition-colors ${r.on ? "bg-ok" : "bg-[#e4e8eb]"}`}>
+              <span className={`absolute top-[2px] size-6 rounded-full border-[3px] border-ink bg-white transition-[left] ${r.on ? "left-[30px]" : "left-[2px]"}`} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

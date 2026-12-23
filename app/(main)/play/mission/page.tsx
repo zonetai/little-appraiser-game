@@ -5,10 +5,12 @@ import { ArrowLeft, ArrowRight, CheckCircle, Detective, SealCheck, Star } from "
 import { MISSIONS, tierInfo, type Mission, type TierId } from "@/lib/content";
 import { addXP, checkBadges, feedback, getState, logEvent, tierOf, update, useGame, useHydrated, xpMult } from "@/lib/game/store";
 import { sfx } from "@/lib/game/sfx";
+import { shuffleOpts } from "@/lib/game/util";
 import { HUE } from "@/lib/ui/hue";
 import { ContentIcon } from "@/lib/ui/icons";
 import { MASCOT, NG_FACES, OK_FACES, pick, stkSrc } from "@/lib/ui/mascot";
 import { Dots, Explain, GameHeader, LockBar, NextBar, Option, ResultScreen, cheer, useReadLock } from "@/components/game/ui";
+import { Pic } from "@/components/Pic";
 
 /* 每個任務開場用的估小泰貼圖（同舊版；中階、進階任務用預設） */
 const MSTK: Record<string, string> = { qc: "tongxiao", committee: "zhuanye", mediation: "ok", bank: "jingda", court: "tiekou", renewal: "xiankan", expro: "xiankan", shop: "qiazhi", ethics: "duck" };
@@ -29,7 +31,9 @@ export default function MissionGame() {
   const [done, setDone] = useState<Done | null>(null);
 
   const open = useCallback((idx: number) => {
-    const m = MISSIONS[idx];
+    /* 每次接任務都把每個決定的選項打亂（題庫裡正確答案大多寫在 B） */
+    const m0 = MISSIONS[idx];
+    const m = { ...m0, steps: m0.steps.map((st) => shuffleOpts(st)) };
     sfx.click();
     setDone(null);
     setRun({ m, idx, started: false, i: 0, correct: 0, chosen: null, results: Array(m.steps.length).fill(null), face: "normal", gain: 0 });
@@ -57,7 +61,7 @@ export default function MissionGame() {
 function MiniStars({ n }: { n: number }) {
   return (
     <span className="flex items-center gap-0.5" aria-label={`${n} 顆星`}>
-      {[0, 1, 2].map((k) => <Star key={k} size={16} weight="fill" className={k < n ? "text-gold" : "text-line-2"} />)}
+      {[0, 1, 2].map((k) => <Star key={k} size={16} weight="fill" className={k < n ? "text-gold" : "text-dim"} />)}
     </span>
   );
 }
@@ -88,9 +92,9 @@ function Menu({ open }: { open: (idx: number) => void }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-[18px] leading-snug">{m.title}</span>
-                  <span className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-ink-2">{m.intro}</span>
+                  <span className="mt-1 text-[14px] leading-relaxed text-ink-2">{m.intro}</span>
                   <span className="mt-2 flex items-center gap-2 text-[13px]">
-                    {st != null ? <><MiniStars n={st} /><span className="font-semibold text-ok-700">已完成</span></> : <span className="rounded-full bg-line/70 px-2 py-0.5 font-medium text-ink-3">尚未完成</span>}
+                    {st != null ? <><MiniStars n={st} /><span className="font-semibold text-ok-700">已完成</span></> : <span className="rounded-full bg-mute px-2 py-0.5 font-medium text-ink-2">尚未完成</span>}
                   </span>
                 </span>
                 <ArrowRight size={18} weight="bold" className="mt-1 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5" />
@@ -113,9 +117,9 @@ function Intro({ r, go, back }: { r: Run; go: () => void; back: () => void }) {
       <div className="rise relative mt-3 overflow-hidden rounded-[30px] bg-white p-5 pt-6 shadow-lift">
         <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-coral-50" />
         <div className="relative flex items-end gap-3">
-          <img src={stkSrc(stk)} alt={`${MASCOT}貼圖`} className="mascot-in h-28 w-auto shrink-0" />
+          <Pic h={112} src={stkSrc(stk)} alt={`${MASCOT}貼圖`} className="mascot-in h-28 w-auto shrink-0" />
           <div className="mb-1 min-w-0">
-            <span className="inline-flex items-center gap-1 rounded-full bg-coral px-2.5 py-0.5 text-[13px] font-semibold text-white"><Detective size={15} weight="fill" />新任務</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-coral px-2.5 py-0.5 text-[13px] font-semibold text-ink"><Detective size={15} weight="fill" />新任務</span>
             <h1 className="mt-1.5 font-display text-[23px] leading-snug">{m.title}</h1>
           </div>
         </div>
@@ -125,7 +129,7 @@ function Intro({ r, go, back }: { r: Run; go: () => void; back: () => void }) {
           要做 {m.steps.length} 個關鍵決定，全部做對拿 3 顆星。
         </div>
       </div>
-      <button onClick={go} className="btn-3d rise mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-coral font-display text-[20px] text-white" style={{ ...edge, animationDelay: "120ms" }}>
+      <button onClick={go} className="btn-3d rise mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-coral font-display text-[20px] text-ink" style={{ ...edge, animationDelay: "120ms" }}>
         <Detective size={24} weight="fill" />接下任務
       </button>
     </div>

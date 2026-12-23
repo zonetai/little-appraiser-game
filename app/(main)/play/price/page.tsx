@@ -17,8 +17,9 @@ import type { Hue } from "@/lib/ui/hue";
 import { ContentIcon } from "@/lib/ui/icons";
 import { MASCOT, NG_FACES, OK_FACES, pick } from "@/lib/ui/mascot";
 import { logQuestion, makeQ, perPing, reasons, type House, type PriceQ, type Reason } from "@/lib/games/price";
-import { CornerTag, Glyph, TYPE_ICON, cardTone, type CardState } from "@/components/games/price/house";
-import { Dots, Explain, GameHeader, LockBar, ModeTile, NextBar, ResultScreen, cheer, starsFor, useReadLock } from "@/components/game/ui";
+import { CornerTag, Glyph, cardTone, type CardState } from "@/components/games/price/house";
+import { HouseArt } from "@/components/art/HouseArt";
+import { Dots, Explain, GameHeader, HowTo, LockBar, ModeTile, NextBar, ResultScreen, cheer, starsFor, useReadLock } from "@/components/game/ui";
 
 const G = GAMES.find((g) => g.id === "price")!;
 const ROUND = 10;
@@ -81,14 +82,13 @@ function Menu({ start }: { start: () => void }) {
         <ModeTile hue="sun" Icon={Coins} title="開始比價" desc={desc} onClick={start}
           best={ready ? `最佳連勝 ${st.best}${st.cur ? ` · 目前 ${st.cur}` : ""}` : ""} />
       </div>
-      <section className="rise mt-8" style={{ animationDelay: "140ms" }} aria-labelledby="tips-h">
-        <h2 id="tips-h" className="px-1 font-display text-[20px]">估價師會看這些</h2>
-        <ul className="mt-3 flex flex-wrap gap-2">
+      <HowTo title="估價師會看這些" className="mt-6">
+        <ul className="flex flex-wrap gap-2">
           {tips.map(([I, h, t]) => (
-            <li key={t} className="flex items-center gap-1.5 rounded-full bg-white py-1 pl-1 pr-3 text-[15px] shadow-card"><Glyph I={I} hue={h} size={28} />{t}</li>
+            <li key={t} className="flex items-center gap-1.5 rounded-full bg-paper py-1 pl-1 pr-3 text-[15px] text-ink"><Glyph I={I} hue={h} size={28} />{t}</li>
           ))}
         </ul>
-      </section>
+      </HowTo>
     </div>
   );
 }
@@ -114,20 +114,19 @@ function rows(h: House): Row[] {
 
 function HouseCard({ h, k, state, locked, onClick, tag, reveal, wide }:
   { h: House; k: number; state: CardState; locked: boolean; onClick: () => void; tag?: React.ReactNode; reveal: boolean; wide: boolean }) {
-  const T = TYPE_ICON[h.type];
   const open = state === "idle" || state === "sel";
   return (
     <button data-house={k} onClick={onClick} disabled={!open || locked} aria-label={`${L[k]} 房子，${h.type}`}
       className={`relative flex min-w-0 flex-col rounded-[24px] border-2 p-2.5 text-left transition-opacity sm:p-3.5 ${cardTone(state, locked && state === "idle")}`}>
       {tag}
       <span className="flex items-center gap-2">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sun text-white shadow-[0_3px_0_var(--color-sun-700)]"><T size={26} weight="fill" /></span>
+        <HouseArt type={h.type} className="size-14 shrink-0 short:size-11 sm:size-16" />
         <span className="min-w-0">
           <span className="block font-display text-[19px] leading-tight">{L[k]} 房子</span>
           <span className="block truncate text-[13px] text-ink-2">{h.type}</span>
         </span>
       </span>
-      <span className={`mt-2.5 grid gap-x-3 gap-y-1.5 ${wide ? "grid-cols-2 sm:grid-cols-1" : "grid-cols-1"}`}>
+      <span className={`mt-2.5 grid gap-x-3 gap-y-1.5 short:mt-2 short:gap-y-1 ${wide ? "grid-cols-2 sm:grid-cols-1" : "grid-cols-1"}`}>
         {rows(h).map((r) => (
           <span key={r.label} className="flex min-w-0 items-center gap-2">
             <Glyph I={r.I} hue={r.hue} size={28} />
@@ -264,14 +263,14 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
       <div className="mt-3 flex flex-wrap items-center gap-2 text-[15px]">
         <span className="num font-semibold">第 {run.i + 1} <span className="font-normal text-ink-3">/ {ROUND} 題</span></span>
         <span className="ml-auto flex items-center gap-2">
-          <span ref={streakRef} key={st.cur} className={`${st.cur > 0 ? "combo-pop" : ""} flex items-center gap-1 rounded-full px-2.5 py-0.5 font-display ${st.cur >= 5 ? "bg-gold text-white" : "bg-gold-50 text-gold-700"}`}>
+          <span ref={streakRef} key={st.cur} className={`${st.cur > 0 ? "combo-pop" : ""} flex items-center gap-1 rounded-full px-2.5 py-0.5 font-display ${st.cur >= 5 ? "bg-gold text-ink" : "bg-gold-50 text-gold-700"}`}>
             <Fire size={18} weight="fill" className={st.cur > 0 ? `flicker ${st.cur >= 5 ? "text-white" : "text-coral"}` : "text-ink-3"} />連勝 <span className="num text-[18px] font-bold">{st.cur}</span>
           </span>
           <span className="num flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 font-semibold text-ink-2 shadow-card" title="最佳連勝"><Trophy size={16} weight="fill" className="text-gold" />{st.best}</span>
         </span>
       </div>
 
-      <h1 key={run.i} className={`rise mt-5 font-display leading-[1.5] ${adv ? "text-[22px] sm:text-[25px]" : "text-[24px] sm:text-[27px]"}`}>
+      <h1 key={run.i} className={`rise mt-5 font-display leading-[1.5] short:mt-3 ${adv ? "text-[22px] sm:text-[25px]" : "text-[24px] sm:text-[27px]"}`}>
         {adv ? "三間房子，依「每坪價格」由高到低點選，先點最貴的。" : "兩間房子，哪一間「每坪」的價錢比較高？"}
       </h1>
       {(q.hard || tier !== "basic") && (
@@ -283,7 +282,7 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
 
       <LockBar ms={ms} locked={locked && !run.done} runKey={run.i} />
 
-      <div key={"h" + run.i} className={`rise mt-6 grid ${adv ? "grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-4" : "grid-cols-2 gap-2.5 sm:gap-4"}`} role="group" aria-label="房子">
+      <div key={"h" + run.i} className={`rise mt-6 grid short:mt-4 ${adv ? "grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-4" : "grid-cols-2 gap-2.5 sm:gap-4"}`} role="group" aria-label="房子">
         {q.hs.map((h, k) => (
           <HouseCard key={k} h={h} k={k} state={stateOf(k)} locked={locked && !run.done} onClick={() => tap(k)} tag={tagOf(k)} reveal={run.done} wide={adv} />
         ))}

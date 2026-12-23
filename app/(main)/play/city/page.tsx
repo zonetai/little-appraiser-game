@@ -10,7 +10,7 @@ import { sfx } from "@/lib/game/sfx";
 import { ITEMS, LEVELS, cityBaseGrid, cityBest, cityRemaining, cityStars, cityTargets, cityValues, legendFor, levelsFor, type CityLevel } from "@/lib/games/city";
 import { burstFrom, floatText, replay } from "@/lib/ui/fx";
 import { HUE } from "@/lib/ui/hue";
-import { ContentIcon } from "@/lib/ui/icons";
+import { CityIcon } from "@/components/games/city/CityArt";
 import { GameHeader, ResultScreen } from "@/components/game/ui";
 import { CityGrid, itemHue } from "@/components/games/city/CityGrid";
 
@@ -55,7 +55,7 @@ export default function CityGame() {
 function MiniStars({ n, size = 16 }: { n: number; size?: number }) {
   return (
     <span className="flex items-center gap-0.5" aria-label={`${n} 顆星`}>
-      {[0, 1, 2].map((k) => <Star key={k} size={size} weight="fill" className={k < n ? "text-gold" : "text-line-2"} />)}
+      {[0, 1, 2].map((k) => <Star key={k} size={size} weight="fill" className={k < n ? "text-gold" : "text-dim"} />)}
     </span>
   );
 }
@@ -81,7 +81,7 @@ function Menu({ start }: { start: (li: number) => void }) {
             return (
               <button key={i} onClick={() => start(i)} className="pillow group flex flex-col rounded-[26px] p-4 text-left">
                 <span className="flex items-center gap-3">
-                  <span className="btn-3d grid size-14 shrink-0 place-items-center rounded-[18px] bg-leaf text-white transition-transform group-hover:-rotate-3" style={edge}><I size={32} weight="fill" /></span>
+                  <span className="btn-3d grid size-14 shrink-0 place-items-center rounded-[18px] bg-leaf text-ink transition-transform group-hover:-rotate-3" style={edge}><I size={32} weight="fill" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-display text-[19px] leading-snug">{L.name}</span>
                     <span className="num mt-0.5 block text-[14px] text-ink-3">{L.size} × {L.size} 格</span>
@@ -92,12 +92,12 @@ function Menu({ start }: { start: (li: number) => void }) {
                 <span className="mt-1 flex flex-wrap gap-1.5">
                   {Object.entries(L.req).map(([k, c]) => (
                     <span key={k} className="num flex items-center gap-1 rounded-xl bg-paper py-0.5 pl-0.5 pr-2 text-[14px] font-semibold text-ink-2" title={ITEMS[k].name}>
-                      <ContentIcon emoji={ITEMS[k].ico} size={26} hue={itemHue(k)} />×{c}
+                      <span className={`grid size-[26px] place-items-center rounded-lg ${HUE[itemHue(k)].soft}`}><CityIcon k={k} size={22} /></span><span className="sr-only">{ITEMS[k].name}</span>×{c}
                     </span>
                   ))}
                 </span>
                 <span className="mt-3 flex items-center gap-2 text-[13px]">
-                  {tried ? <><MiniStars n={st} /><span className="font-semibold text-leaf-700">最佳 {st} 星</span></> : <span className="rounded-full bg-line/70 px-2 py-0.5 font-medium text-ink-3">還沒挑戰</span>}
+                  {tried ? <><MiniStars n={st} /><span className="font-semibold text-leaf-700">最佳 {st} 星</span></> : <span className="rounded-full bg-mute px-2 py-0.5 font-medium text-ink-2">還沒挑戰</span>}
                 </span>
               </button>
             );
@@ -111,7 +111,7 @@ function Menu({ start }: { start: (li: number) => void }) {
         <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {legendFor(tier).map(([k, v]) => (
             <li key={k} className="flex items-center gap-3 rounded-[20px] bg-white px-3 py-2.5 shadow-card">
-              <ContentIcon emoji={v.ico} size={40} hue={itemHue(k)} />
+              <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${HUE[itemHue(k)].soft}`}><CityIcon k={k} size={34} /></span>
               <span className="min-w-0">
                 <span className="block font-display text-[16px]">{v.name}</span>
                 <span className="block text-[13px] leading-snug text-ink-2">{v.desc}</span>
@@ -173,10 +173,10 @@ function Play({ run, setRun, finish, menu }: { run: Run; setRun: (r: Run) => voi
               <span ref={totalRef} className="num inline-block text-[34px] font-semibold leading-none text-leaf-700">{total}</span>
             </div>
             <div className="relative mt-3 h-3.5 rounded-full bg-paper shadow-[inset_0_0_0_2px_var(--color-line)]">
-              <div className={`h-full rounded-full transition-[width,background-color] duration-500 ${allPlaced ? "bg-leaf" : "bg-line-2"}`} style={{ width: `${pos(total) * 100}%` }} />
+              <div className={`h-full rounded-full transition-[width,background-color] duration-500 ${allPlaced ? "bg-leaf" : "bg-mute"}`} style={{ width: `${pos(total) * 100}%` }} />
               {[t1, t2, t3].map((t, k) => (
-                <span key={k} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${pos(t) * 100}%` }} aria-hidden>
-                  <Star size={k === 2 ? 22 : 18} weight="fill" className={allPlaced && total >= t ? "pop text-gold drop-shadow-[0_2px_0_var(--color-gold-700)]" : "text-line-2"} />
+                <span key={k} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${Math.min(pos(t) * 100, 95)}%` }} aria-hidden>
+                  <Star size={k === 2 ? 22 : 18} weight="fill" className={allPlaced && total >= t ? "pop text-gold drop-shadow-[0_2px_0_var(--color-gold-700)]" : "text-dim"} />
                 </span>
               ))}
             </div>
@@ -201,9 +201,9 @@ function Play({ run, setRun, finish, menu }: { run: Run; setRun: (r: Run) => voi
                   <button key={k} role="radio" aria-checked={on} onClick={() => pickTool(k)}
                     className={`relative flex min-w-0 flex-col items-center gap-0.5 rounded-2xl border-2 px-0.5 pb-1.5 pt-2 transition ${on ? `${h.soft} -translate-y-0.5` : "pillow"}`}
                     style={on ? { borderColor: h.edge, boxShadow: `0 4px 0 ${h.edge}` } : undefined}>
-                    <ContentIcon emoji={it.ico} size={34} hue={itemHue(k)} weight={on ? "fill" : "duotone"} />
+                    <CityIcon k={k} size={34} />
                     <span className="w-full truncate text-center text-[12px] font-semibold leading-tight">{it.name}</span>
-                    <span className={`num absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full px-1 text-[12px] font-semibold ${r === null ? "bg-white text-ink-3 shadow-card" : r > 0 ? `${h.solid}` : "bg-ok text-white"}`}>
+                    <span className={`num absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full px-1 text-[12px] font-semibold ${r === null ? "border-2 border-ink bg-white text-ink-2" : r > 0 ? `border-2 border-ink ${h.solid}` : "border-2 border-ink bg-ok text-white"}`}>
                       {r === null ? "∞" : r > 0 ? r : <Check size={13} weight="bold" aria-label="放完了" />}
                     </span>
                   </button>
@@ -211,7 +211,7 @@ function Play({ run, setRun, finish, menu }: { run: Run; setRun: (r: Run) => voi
               })}
             </div>
             <p className="mt-2 flex items-start gap-2 rounded-2xl bg-white/70 px-3 py-2 text-[14px] leading-snug text-ink-2">
-              <ContentIcon emoji={cur.ico} size={24} hue={itemHue(tool)} className="mt-px" />
+              <CityIcon k={tool} size={24} className="mt-px" />
               <span><b className="font-semibold text-ink">{cur.name}</b>：{tool === "home" ? "點設施可以把它移回住宅" : cur.desc}</span>
             </p>
           </div>
@@ -231,8 +231,8 @@ function Play({ run, setRun, finish, menu }: { run: Run; setRun: (r: Run) => voi
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-paper via-paper/95 to-paper/0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-6">
-        <button onClick={() => allPlaced && finish(run)} disabled={!allPlaced}
-          className={`mx-auto flex h-14 w-full max-w-2xl items-center justify-center gap-2 rounded-2xl font-display text-[20px] ${allPlaced ? "btn-3d bg-leaf text-white" : "cursor-not-allowed bg-line-2 text-ink-2 shadow-[0_5px_0_var(--color-line-2)]"}`}
+        <button onClick={() => allPlaced && finish(run)} disabled={!allPlaced} aria-label={allPlaced ? "完成規劃" : `還要放 ${left} 個設施`}
+          className={`mx-auto flex h-14 w-full max-w-2xl items-center justify-center gap-2 rounded-2xl font-display text-[20px] ${allPlaced ? "btn-3d bg-leaf text-ink" : "cursor-not-allowed border-[3px] border-dashed border-ink-3 bg-mute text-ink-2"}`}
           style={allPlaced ? edge : undefined}>
           <FlagCheckered size={22} weight="fill" />
           {allPlaced ? "完成規劃" : <>還要放 <span className="num">{left}</span> 個設施</>}

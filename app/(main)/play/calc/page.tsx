@@ -8,7 +8,8 @@ import { addXP, checkBadges, logEvent, tierOf, update, useGame, useHydrated, xpM
 import { sfx } from "@/lib/game/sfx";
 import { CALC_N, calcGen, calcLockMs, type CalcQ } from "@/lib/games/calc";
 import { MASCOT, NG_FACES, OK_FACES, faceSrc, pick, stkSrc } from "@/lib/ui/mascot";
-import { Dots, Explain, GameHeader, LockBar, ModeTile, NextBar, Option, ResultScreen, cheer, starsFor, useReadLock } from "@/components/game/ui";
+import { Dots, Explain, GameHeader, HowTo, LockBar, ModeTile, NextBar, Option, ResultScreen, cheer, starsFor, useReadLock } from "@/components/game/ui";
+import { Pic } from "@/components/Pic";
 
 type Run = { tier: TierId; qs: CalcQ[]; i: number; score: number; chosen: number | null; results: (boolean | null)[]; face: string; gain: number; wrongRun: number };
 const withUnit = (v: string, u: string) => `${v}${u ? " " + u : ""}`;
@@ -50,7 +51,7 @@ function Menu({ start }: { start: () => void }) {
   if (ready && tier === "basic") {
     return (
       <div className="rise mx-auto max-w-sm pt-6 text-center">
-        <img src={stkSrc("tiekou")} alt={`${MASCOT}：鐵口直斷`} className="bob mx-auto h-36 w-auto" />
+        <Pic h={144} src={stkSrc("tiekou")} alt={`${MASCOT}：鐵口直斷`} className="bob mx-auto h-36 w-auto" />
         <p className="mt-4 inline-flex items-center gap-1 rounded-full bg-grape-50 px-3 py-1 text-[14px] font-semibold text-grape-700"><LockKey size={16} weight="fill" />中階解鎖</p>
         <h1 className="mt-2 font-display text-[24px]">估價計算所是中階以上的遊戲</h1>
         <p className="mt-2 leading-relaxed text-ink-2">集滿初階 13 枚徽章解鎖中階後，就可以來這裡練習容積、折舊、收益法的計算。</p>
@@ -63,17 +64,16 @@ function Menu({ start }: { start: () => void }) {
     <div>
       <GameHeader title="估價計算所" hue="grape" Icon={Calculator} tier={ready ? ti.name : undefined} face="smirk"
         say={tier === "adv"
-          ? "兩步計算：容積＋公設、含殘值折舊、淨收益資本化、連乘調整、權變分配、法拍減價、加權平均、自備款、剩餘法、容積獎勵、樓層數、負擔率。"
-          : "一步計算：容積率、建蔽率、折舊、收益法、貸款成數、公設比、坪數換算、調整率、期日修正、持分、房價所得比。"} />
-      <div className="rise mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2" style={{ animationDelay: "80ms" }}>
+          ? "這裡的題目要算兩步，像是先算容積再算公設、先折舊再算殘值。慢慢算就好！"
+          : "這裡的題目算一步就好：容積率、折舊、公設比、坪數換算……準備好就開始吧！"} />
+      <div className="rise mt-6 grid gap-4 sm:max-w-md" style={{ animationDelay: "80ms" }}>
         <ModeTile hue="grape" Icon={Calculator} title="開始計算" onClick={start}
           desc={`每局 10 題，答對一題 +10 XP（×${xpMult(S)}），10 題全對有徽章。`}
           best={ready ? `全對 ${best} 次` : ""} />
-        <div className="flex items-start gap-3 rounded-[28px] border-2 border-dashed border-grape/30 bg-white/70 p-5">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-grape-50 text-grape-700"><PencilSimple size={28} weight="duotone" /></span>
-          <p className="text-[15px] leading-relaxed text-ink-2">可以用紙筆或計算機。每題會先給你幾秒看題目；答錯時要先看完算法才能下一題。</p>
-        </div>
       </div>
+      <HowTo title="要準備什麼" className="mt-6">
+        <p className="flex items-start gap-2.5"><PencilSimple size={24} weight="duotone" className="mt-0.5 shrink-0 text-grape-700" />可以用紙筆或計算機。每題會先給你幾秒看題目；答錯時要先看完算法才能下一題。</p>
+      </HowTo>
     </div>
   );
 }
@@ -160,7 +160,7 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
           <span className="font-semibold">{MASCOT}這樣算：</span><span className="num">{q.e}</span>
           {!ok && run.wrongRun >= 3 && (
             <span className="mt-3 flex items-start gap-2 rounded-2xl bg-white/80 p-2.5 text-[15px] leading-relaxed text-ink-2">
-              <img src={faceSrc("worried")} alt={`${MASCOT}：擔心`} className="size-10 shrink-0 object-contain" />
+              <Pic w={40} src={faceSrc("worried")} alt={`${MASCOT}：擔心`} className="size-10 shrink-0 object-contain" />
               {MASCOT}提醒：連續錯三題了。拿出紙筆，照上面的算式自己算一次再繼續，不用急。
             </span>
           )}
@@ -178,7 +178,7 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
 function CoolBar({ left, total, runKey }: { left: number; total: number; runKey: number }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-paper via-paper/95 to-paper/0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-6">
-      <button disabled aria-disabled className="relative mx-auto flex h-14 w-full max-w-2xl cursor-not-allowed items-center justify-center gap-2 overflow-hidden rounded-2xl bg-line-2 font-display text-[20px] text-ink-2 shadow-[0_5px_0_var(--color-line-2)]">
+      <button disabled aria-disabled className="relative mx-auto flex h-14 w-full max-w-2xl cursor-not-allowed items-center justify-center gap-2 overflow-hidden rounded-2xl border-[3px] border-dashed border-ink-3 bg-mute font-display text-[20px] text-ink-2">
         <span key={runKey} className="absolute inset-0 origin-left bg-white/45" style={{ animation: `drain ${total * 1000}ms linear both` }} aria-hidden />
         <span className="relative flex items-center gap-2"><HourglassMedium size={22} weight="fill" />先看算法（<span className="num">{left}</span>）</span>
       </button>

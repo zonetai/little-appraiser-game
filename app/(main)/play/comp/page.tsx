@@ -13,7 +13,8 @@ import type { Hue } from "@/lib/ui/hue";
 import { MASCOT, NG_FACES, OK_FACES, pick } from "@/lib/ui/mascot";
 import { logQuestion, makeComp, whyNot, type Cand, type CompQ, type Subj } from "@/lib/games/comp";
 import { CornerTag, Glyph, TYPE_ICON, cardTone, type CardState } from "@/components/games/price/house";
-import { Dots, Explain, GameHeader, LockBar, ModeTile, NextBar, ResultScreen, cheer, starsFor, useReadLock } from "@/components/game/ui";
+import { HouseArt } from "@/components/art/HouseArt";
+import { Dots, Explain, GameHeader, HowTo, LockBar, ModeTile, NextBar, ResultScreen, cheer, starsFor, useReadLock } from "@/components/game/ui";
 
 const G = GAMES.find((g) => g.id === "comp")!;
 const ROUND = 10;
@@ -63,14 +64,13 @@ function Menu({ start }: { start: () => void }) {
         <ModeTile hue="sun" Icon={MagnifyingGlass} title="開始找鄰居" desc={desc} onClick={start}
           best={ready ? `累計答對 ${correctOf(S, tier)} 題` : ""} />
       </div>
-      <section className="rise mt-8" style={{ animationDelay: "140ms" }} aria-labelledby="tips-h">
-        <h2 id="tips-h" className="px-1 font-display text-[20px]">好鄰居的條件</h2>
-        <ul className="mt-3 flex flex-wrap gap-2">
+      <HowTo title="好鄰居的條件" className="mt-6">
+        <ul className="flex flex-wrap gap-2">
           {tips.map(([I, h, t]) => (
-            <li key={t} className="flex items-center gap-1.5 rounded-full bg-white py-1 pl-1 pr-3 text-[15px] shadow-card"><Glyph I={I} hue={h} size={28} />{t}</li>
+            <li key={t} className="flex items-center gap-1.5 rounded-full bg-paper py-1 pl-1 pr-3 text-[15px] text-ink"><Glyph I={I} hue={h} size={28} />{t}</li>
           ))}
         </ul>
-      </section>
+      </HowTo>
     </div>
   );
 }
@@ -80,17 +80,17 @@ function SubjectCard({ s }: { s: Subj }) {
   const T = TYPE_ICON[s.type];
   const items: [Icon, Hue, string, string][] = [[MapPin, "sky", "地區", s.d], [T, "sun", "類型", s.type], [Hourglass, "grape", "屋齡", `${s.age} 年`], [Ruler, "teal", "面積", `${s.area} 坪`]];
   return (
-    <section className="mt-4 rounded-[26px] border-2 border-sun/50 bg-sun-50 p-3 sm:p-4" aria-label="要估價的房子">
+    <section className="mt-4 rounded-[26px] border-2 border-sun/50 bg-sun-50 p-3 short:mt-3 short:p-2.5 sm:p-4" aria-label="要估價的房子">
       <div className="flex items-center gap-2.5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-coral text-white shadow-[0_3px_0_var(--color-coral-700)]"><Target size={26} weight="fill" /></span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl short:size-10 bg-coral text-ink shadow-[0_3px_0_var(--color-coral-700)]"><Target size={26} weight="fill" /></span>
         <div>
           <p className="font-display text-[19px] leading-tight">要估價的房子</p>
           <p className="text-[13px] text-ink-2">勘估標的</p>
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-2 short:mt-2 short:gap-1.5 sm:grid-cols-4">
         {items.map(([I, h, label, v]) => (
-          <div key={label} className="flex min-w-0 items-center gap-2 rounded-2xl bg-white px-2 py-1.5">
+          <div key={label} className="flex min-w-0 items-center gap-2 rounded-2xl bg-white px-2 py-1.5 short:py-1">
             <Glyph I={I} hue={h} size={30} />
             <span className="min-w-0 leading-tight">
               <span className="block text-[12px] text-ink-3">{label}</span>
@@ -106,7 +106,6 @@ function SubjectCard({ s }: { s: Subj }) {
 /* 成交案例卡：答完後，和標的差太多的條件會標紅 */
 function CandCard({ c, k, state, locked, onClick, tag, flags }:
   { c: Cand; k: number; state: CardState; locked: boolean; onClick: () => void; tag?: React.ReactNode; flags: Set<string> | null }) {
-  const T = TYPE_ICON[c.type];
   const open = state === "idle" || state === "sel";
   const bad = (key: string) => (flags?.has(key) ? "rounded-md bg-ng-50 px-1 font-semibold text-ng-700" : "");
   const items: [string, Icon, Hue, string, string][] = [
@@ -117,13 +116,13 @@ function CandCard({ c, k, state, locked, onClick, tag, flags }:
       className={`relative flex min-w-0 flex-col rounded-[22px] border-2 p-2.5 text-left transition-opacity sm:p-3 ${cardTone(state, locked && state === "idle")}`}>
       {tag}
       <span className="flex items-center gap-2">
-        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-sun text-white shadow-[0_3px_0_var(--color-sun-700)]"><T size={24} weight="fill" /></span>
+        <HouseArt type={c.type} className="size-12 shrink-0 short:size-10 sm:size-14" />
         <span className="min-w-0">
           <span className="num block font-display text-[18px] leading-tight">案例 {k + 1}</span>
           <span className={`block truncate text-[13px] text-ink-2 ${bad("type")}`}>{c.type}</span>
         </span>
       </span>
-      <span className="mt-2 grid gap-1">
+      <span className="mt-2 grid gap-1 short:mt-1.5 short:gap-0.5">
         {items.map(([key, I, h, label, v]) => (
           <span key={key} className="flex min-w-0 items-center gap-1.5 text-[15px] leading-tight">
             <Glyph I={I} hue={h} size={24} />
@@ -238,12 +237,12 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
         </span>
       </div>
 
-      <h1 key={run.i} className="rise mt-5 font-display text-[22px] leading-[1.5] sm:text-[25px]">{ask}</h1>
+      <h1 key={run.i} className="rise mt-5 font-display text-[22px] leading-[1.5] short:mt-3 sm:text-[25px]">{ask}</h1>
       {adv && <p className="mt-1 text-[14px] text-ink-2">估價技術規則要求至少三個比較標的。</p>}
       <SubjectCard s={q.subj} />
       <LockBar ms={ms} locked={locked && !run.done} runKey={run.i} />
 
-      <div key={"c" + run.i} className="rise mt-6 grid grid-cols-2 gap-x-2.5 gap-y-4 sm:grid-cols-3 sm:gap-4" role="group" aria-label="成交案例">
+      <div key={"c" + run.i} className="rise mt-6 grid grid-cols-2 gap-x-2.5 gap-y-4 short:mt-4 sm:grid-cols-3 sm:gap-4" role="group" aria-label="成交案例">
         {q.cands.map((c, k) => (
           <CandCard key={k} c={c} k={k} state={stateOf(k)} locked={locked && !run.done} onClick={() => tap(k)} tag={tagOf(k)}
             flags={run.done ? new Set(why[k].map((w) => w.key)) : null} />

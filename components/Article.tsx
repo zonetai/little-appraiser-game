@@ -2,11 +2,12 @@
 import Link from "next/link";
 import type { Icon } from "@phosphor-icons/react";
 import { HUE, type Hue } from "@/lib/ui/hue";
+import { Pic } from "@/components/Pic";
 
 export function ArticleHead({ title, lead, face }: { title: string; lead: React.ReactNode; face: string }) {
   return (
     <header className="rise flex items-end gap-3 px-1">
-      <img src={`/assets/gxt-${face}.png`} alt="" className="bob size-20 shrink-0 object-contain" />
+      <Pic w={80} src={`/assets/gxt-${face}.png`} alt="" className="bob size-20 shrink-0 object-contain" />
       <div className="pb-1">
         <h1 className="font-display text-[28px] leading-tight sm:text-[32px]">{title}</h1>
         <p className="mt-1 text-[15px] leading-relaxed text-ink-2">{lead}</p>
@@ -29,6 +30,6 @@ export function Block({ id, title, Icon: I, hue = "teal", children }: { id?: str
 }
 
 export function A({ href, children }: { href: string; children: React.ReactNode }) {
-  if (href.startsWith("http")) return <a href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand">{children}</a>;
-  return <Link href={href} className="font-semibold text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand">{children}</Link>;
+  if (href.startsWith("http")) return <a href={href} target="_blank" rel="noopener noreferrer" className="inline-block min-h-6 min-w-6 text-center font-semibold text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand">{children}</a>;
+  return <Link href={href} className="inline-block min-h-6 min-w-6 text-center font-semibold text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand">{children}</Link>;
 }

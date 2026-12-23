@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, NotePencil, Printer } from "@phosphor-icons/react";
 import { BADGES, CARDS, CERTS, MISSIONS } from "@/lib/content";
-import { levelOf, update, useGame, useHydrated } from "@/lib/game/store";
+import { levelOf, logEvent, update, useGame, useHydrated } from "@/lib/game/store";
 import { HUE, type Hue } from "@/lib/ui/hue";
 import { iconFor } from "@/lib/ui/icons";
+import { Pic } from "@/components/Pic";
 
 const CERT_HUE: Hue[] = ["leaf", "sky", "grape"];
 
@@ -44,7 +45,7 @@ export default function Cert() {
             <input value={name} maxLength={12} onChange={(e) => setName(e.target.value)} onBlur={save} onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
               placeholder="輸入要印在證書上的名字" className="h-12 min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-ink-3" />
           </label>
-          <button onClick={() => { save(); window.print(); }} className="btn-3d flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-brand px-5 font-display text-[17px] text-white">
+          <button onClick={() => { save(); logEvent({ game: "cert_download", question: "列印證書" }); window.print(); }} className="btn-3d flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-brand px-5 font-display text-[17px] text-white">
             <Printer size={20} weight="bold" />列印證書
           </button>
         </div>
@@ -53,7 +54,7 @@ export default function Cert() {
       {/* 證書本體 */}
       <article className="rise mt-5 rounded-[28px] bg-gradient-to-br from-gold via-[#f7c95a] to-gold p-2 shadow-lift print:mt-0 print:shadow-none" style={{ animationDelay: "80ms" }} aria-label="證書">
         <div className="relative overflow-hidden rounded-[22px] border-2 border-gold/50 bg-[#fffdf6] px-5 pb-6 pt-7 text-center sm:px-10">
-          <img src="/assets/gxt-wink.png" alt="估小泰" className="mx-auto size-24 object-contain sm:size-28" />
+          <Pic sizes="(min-width: 640px) 112px, 96px" src="/assets/gxt-wink.png" alt="估小泰" className="mx-auto size-24 object-contain sm:size-28" />
           <p className="mt-1 text-[14px] font-semibold tracking-[0.2em] text-gold-700">小小估價師大冒險</p>
           <p className="text-[13px] text-ink-3">估專業 ・ 泰安心</p>
           <h2 className="mt-3 font-display text-[26px] leading-snug sm:text-[32px]">{top ? `${top.full}證書` : "學習歷程證明"}</h2>
@@ -71,7 +72,7 @@ export default function Cert() {
               const h = HUE[CERT_HUE[i]];
               return (
                 <li key={c.badge} className={`rounded-2xl p-2 ${on ? h.soft : "bg-paper opacity-60"}`}>
-                  <span className={`mx-auto grid size-10 place-items-center rounded-full ${on ? `${h.solid}` : "bg-line text-ink-3"}`}><I size={22} weight="fill" /></span>
+                  <span className={`mx-auto grid size-10 place-items-center rounded-full ${on ? `${h.solid}` : "bg-mute text-ink-2"}`}><I size={22} weight="fill" /></span>
                   <p className={`mt-1 font-display text-[14px] ${on ? h.ink : "text-ink-3"}`}>{c.name}</p>
                   <p className="text-[11px] text-ink-3">{c.full}</p>
                 </li>

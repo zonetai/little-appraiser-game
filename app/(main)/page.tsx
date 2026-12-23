@@ -1,134 +1,128 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { ArrowRight, BookOpenText, Cards, CheckCircle, LockSimple, Medal, Play, Sparkle, Star } from "@phosphor-icons/react";
-import { BADGES, CARDS, MISSIONS, TIERS, plain, worldOf } from "@/lib/content";
-import { gamesFor } from "@/lib/game/games";
-import { addXP, levelOf, levelProgress, logEvent, setTier, tierOf, update, useGame, useHydrated } from "@/lib/game/store";
+import { ArrowRight, CheckCircle, Fire, LockSimple, Sparkle } from "@phosphor-icons/react";
+import { CARDS, TIERS, plain, worldOf } from "@/lib/content";
+import { addXP, levelOf, logEvent, setTier, tierOf, update, useGame, useHydrated } from "@/lib/game/store";
 import { sfx } from "@/lib/game/sfx";
 import { daySeed } from "@/lib/game/util";
-import { burstFrom, floatText, replay } from "@/lib/ui/fx";
+import { burstFrom, floatText } from "@/lib/ui/fx";
 import { HUE, worldHue } from "@/lib/ui/hue";
 import { ContentIcon, iconFor } from "@/lib/ui/icons";
-import { GXT, MASCOT, STK, seasonStk, stkSrc } from "@/lib/ui/mascot";
-import { GameRow } from "@/components/GameRow";
+import { MASCOT } from "@/lib/ui/mascot";
+import { MyAvatar, MyOwlPic } from "@/components/owl/MyOwl";
 import { LegacyHash } from "@/components/LegacyHash";
-import { MascotSay, Skyline } from "@/components/Mascot";
+import { TownMap } from "@/components/town/TownMap";
+import { commissionFor, todayKey } from "@/lib/games/survey";
+import { Pic } from "@/components/Pic";
 
 export default function Home() {
   const S = useGame();
   const ready = useHydrated();
   const tier = tierOf(S);
-  const games = gamesFor(S).slice(0, 4);
 
   return (
     <div className="space-y-7">
       <LegacyHash />
-      <Hero />
-
-      {/* 難度 */}
-      <section aria-labelledby="tier-h" className="rise md:max-w-md" style={{ animationDelay: "60ms" }}>
-        <h2 id="tier-h" className="mb-2 px-1 font-display text-[17px] text-ink-2">選難度</h2>
-        <div className="grid grid-cols-3 gap-2">
-          {TIERS.map((t) => {
-            const locked = ready && t.id !== "basic" && !S.unlocked[t.id];
-            const on = ready && tier === t.id;
-            return (
-              <button key={t.id} onClick={() => { sfx.click(); setTier(t.id); }} aria-pressed={on}
-                className={`flex h-12 items-center justify-center gap-1.5 rounded-2xl font-display text-[17px] ${on ? "btn-3d bg-brand text-white" : "pillow text-ink-2"} ${locked ? "text-ink-3" : ""}`}>
-                {locked && <LockSimple size={16} weight="fill" aria-label="未解鎖" />}{t.name}
-              </button>
-            );
-          })}
-        </div>
-        <p className="mt-2.5 px-1 text-[14px] leading-relaxed text-ink-3">{TIERS.find((t) => t.id === tier)!.desc}</p>
-      </section>
-
-      <div className="grid gap-7 md:grid-cols-[1fr_1.1fr] md:items-start">
-        <DailyCard />
-        <section aria-labelledby="games-h" className="rise" style={{ animationDelay: "160ms" }}>
-          <div className="mb-3 flex items-end justify-between px-1">
-            <h2 id="games-h" className="font-display text-[24px]">遊樂場</h2>
-            <Link href="/play" className="flex items-center gap-1 rounded-lg px-1 text-[15px] font-semibold text-brand hover:underline">全部遊戲 <ArrowRight size={15} weight="bold" /></Link>
+      {/* 小鎮地圖是主角：手機上排在打招呼＋今日委託後面；電腦版左邊一欄窄窄的，地圖放大在右邊 */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-8">
+        <div className="lg:col-start-1 lg:row-start-1"><Hero /></div>
+        <section aria-labelledby="town-h" className="rise lg:col-start-2 lg:row-span-3 lg:row-start-1" style={{ animationDelay: "120ms" }}>
+          <div className="mb-3 flex items-end justify-between gap-3 px-1">
+            <h2 id="town-h" className="shrink-0 whitespace-nowrap font-display text-[24px]">估價小鎮</h2>
+            <span className="text-right text-[14px] leading-snug text-ink-3 [text-wrap:balance]">點建築物開始玩，點小東西看小知識</span>
           </div>
-          <div className="space-y-3">{games.map((g) => <GameRow key={g.id} g={g} s={S} ready={ready} />)}</div>
+          <TownMap s={S} ready={ready} />
+        </section>
+        <div className="lg:col-start-1 lg:row-start-2"><DailyCard /></div>
+        {/* 難度：之後會改成跟著等級自動進階，先保留，收成一小列 */}
+        <section aria-labelledby="tier-h" className="rise flex flex-wrap items-center gap-x-3 gap-y-2 lg:col-start-1 lg:row-start-3" style={{ animationDelay: "60ms" }}>
+          <h2 id="tier-h" className="px-1 font-display text-[16px]">難度</h2>
+          <div className="grid flex-1 grid-cols-3 gap-2">
+            {TIERS.map((t) => {
+              const locked = ready && t.id !== "basic" && !S.unlocked[t.id];
+              const on = ready && tier === t.id;
+              return (
+                <button key={t.id} onClick={() => { sfx.click(); setTier(t.id); }} aria-pressed={on} title={t.desc}
+                  className={`flex h-10 items-center justify-center gap-1 rounded-xl font-display text-[15px] ${on ? "btn-3d bg-brand text-white" : "pillow text-ink-2"} ${locked ? "text-ink-3" : ""}`}>
+                  {locked && <LockSimple size={14} weight="fill" aria-label="未解鎖" />}{t.name}
+                </button>
+              );
+            })}
+          </div>
         </section>
       </div>
 
-      <Stats />
-
-      <MascotSay face="smirk" className="pt-1" text={<>我是貓頭鷹估價師{MASCOT}。<br />房子、土地、城市的價錢，我們一起看懂它。</>} />
-
-      <footer className="border-t-2 border-dashed border-line pt-5 text-[13px] leading-relaxed text-ink-3">
+      <footer className="border-t-[2.5px] border-dashed border-ink pt-5 text-[13px] leading-relaxed text-ink-3">
         <p>中泰不動產估價師聯合事務所製作，內容僅供學習，不是正式估價意見。</p>
         <p className="mt-1 flex flex-wrap gap-x-4">
-          <Link href="/about" className="hover:text-brand">關於這個遊戲</Link>
-          <Link href="/teacher" className="hover:text-brand">給老師與家長</Link>
-          <Link href="/kids" className="hover:text-brand">幼兒園版</Link>
+          <Link href="/about" className="inline-flex min-h-10 items-center hover:text-brand">關於這個遊戲</Link>
+          <Link href="/teacher" className="inline-flex min-h-10 items-center hover:text-brand">給老師與家長</Link>
+          <Link href="/kids" className="inline-flex min-h-10 items-center hover:text-brand">幼兒園版</Link>
         </p>
       </footer>
     </div>
   );
 }
 
-/* 首頁上方：問候、等級、XP 條、開始按鈕、應景的估小泰（點他會說話） */
+/* 首頁上方：打招呼、連續天數、今日委託卡（我的小泰站在卡片上報委託） */
 function Hero() {
   const S = useGame();
   const ready = useHydrated();
-  const L = levelOf(S.xp);
-  const stk = ready ? seasonStk() : "zaoan";
-  const img = useRef<HTMLImageElement>(null);
-  const [say, setSay] = useState<{ n: number; t: string } | null>(null);
-  const LvIcon = iconFor(L.lv.ico);
-  const pct = ready ? Math.max(4, levelProgress(S.xp) * 100) : 0;
-  const poke = () => {
-    sfx.click();
-    replay(img.current, "wiggle");
-    const keys = Object.keys(GXT);
-    setSay((p) => ({ n: (p?.n ?? 0) + 1, t: GXT[keys[Math.floor(Math.random() * keys.length)]][1] }));
-  };
+  const key = todayKey();
+  const c = commissionFor(key);
+  const done = ready ? ((S.survey as Record<string, { p: number; d: number }> | undefined) ?? {})[key] : undefined;
+  const streak = ready ? ((S.surveyLast === key || S.surveyLast === todayKey(new Date(Date.now() - 86400000))) ? (S.surveyStreak as number) || 0 : 0) : 0;
+  const L = levelOf(ready ? S.xp : 0);
   return (
-    <section className="rise relative overflow-hidden rounded-4xl bg-gradient-to-b from-white to-[#f4fbff] px-5 pb-16 pt-5 shadow-lift sm:px-7 sm:pt-7">
-      <div className="relative flex items-start gap-2">
+    <section className="space-y-4">
+      <div className="flex items-center gap-2.5">
+        <MyAvatar size={44} />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-[17px] text-brand">{ready && S.name ? `嗨，${S.name}！` : `嗨！我是${MASCOT}`}</p>
-          <h1 className="mt-1 font-display text-[30px] leading-[1.25] sm:text-[36px]">
-            {ready ? <>你現在是<br />「{L.lv.name}」</> : <span className="inline-block h-[76px] w-40 animate-pulse rounded-2xl bg-brand-50" />}
-          </h1>
+          <p className="font-display text-[17px]">{ready && S.name ? `嗨，${S.name}！` : "嗨！小估價師"}</p>
+          <p className="text-[13px] text-ink-3">{ready ? L.lv.name : "\u00a0"}</p>
         </div>
-        <button type="button" onClick={poke} className="relative -mr-2 -mt-2 shrink-0" aria-label={`戳一下${MASCOT}`}>
-          <img ref={img} src={stkSrc(stk)} alt={`${MASCOT}：${STK[stk][0]}`} className="bob h-32 w-auto drop-shadow-[0_10px_14px_rgb(19_133_140/0.2)] sm:h-40" />
-        </button>
-        {say && (
-          <p key={say.n} className="say absolute -bottom-3 right-2 z-10 max-w-[13rem] rounded-[18px] rounded-tr-md bg-brand px-3.5 py-2 text-[14px] leading-snug text-white shadow-lift" role="status">
-            {say.t}
-          </p>
-        )}
+        <span className="flex items-center gap-1 rounded-full border-[3px] border-ink bg-gold px-3 py-1 shadow-[0_3px_0_#1b1b1b]" aria-label={`連續 ${streak} 天`}>
+          <Fire size={18} weight="fill" className="flicker text-coral-700" /><span className="num text-[18px] font-extrabold">{streak}</span><span className="text-[13px]">天</span>
+        </span>
       </div>
-
-      <div className="mt-5">
-        <div className="flex items-baseline justify-between gap-2 text-[14px]">
-          <span className="flex items-center gap-1.5 font-semibold text-gold-700">
-            <span className="grid size-7 place-items-center rounded-lg bg-gold-50"><LvIcon size={18} weight="fill" /></span>
-            <span className="num text-[17px]">{ready ? S.xp : 0}</span> XP
-          </span>
-          <span className="text-ink-3">{ready && L.next ? <>再 <span className="num font-semibold text-ink-2">{L.next.xp - S.xp}</span> XP 變成「{L.next.name}」</> : ready ? "已經是最高等級" : "\u00a0"}</span>
+      <Link href="/play/survey" className="rise block rounded-[22px] bg-gold p-4 shadow-card transition-transform active:translate-y-1" style={{ animationDelay: "80ms" }}>
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-2"><span className="rounded-lg bg-ink px-2 py-0.5 font-display text-[13px] text-gold">今日委託</span><span className="text-[13px]">{key.slice(5).replace("-", "/")}・每天一件</span></p>
+            <p className="mt-2 font-display text-[17px] leading-snug">{done ? "今天的委託完成了！" : "叮咚！新的委託上門了"}</p>
+            <p className="text-[13px]">{done ? "明天還有新的房子要估喔" : c.line}</p>
+          </div>
+          <span className="-mr-1 -mt-1 w-[78px] shrink-0" aria-hidden><MyOwlPic w={78} className="bob block w-full" /></span>
         </div>
-        <div className="mt-2 h-4 overflow-hidden rounded-full bg-gold-50 p-[3px]" role="progressbar" aria-label="等級進度" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full rounded-full bg-gold bg-[linear-gradient(135deg,rgb(255_255_255/0.28)_25%,transparent_25%,transparent_50%,rgb(255_255_255/0.28)_50%,rgb(255_255_255/0.28)_75%,transparent_75%)] bg-[length:16px_16px] transition-[width] duration-700" style={{ width: `${pct}%` }} />
+        <div className="mt-2 flex items-center gap-3">
+          <HouseLine className="h-14 w-16 shrink-0" />
+          <div className="min-w-0">
+            <p className="font-display text-[21px] leading-tight">{c.title}</p>
+            <p className="text-[14px]">{done ? `我估 ${done.p} 萬，只差 ${done.d} 萬` : c.meta}</p>
+          </div>
         </div>
-      </div>
-
-      <div className="relative z-10 mt-5 flex flex-wrap items-center gap-3">
-        <Link href="/play/quiz" className="btn-3d inline-flex h-14 items-center gap-2 rounded-2xl bg-brand px-6 font-display text-[19px] text-white">
-          <Play size={20} weight="fill" /> 開始玩
-        </Link>
-        <Link href="/learn" className="pillow inline-flex h-14 items-center gap-2 rounded-2xl px-5 font-display text-[18px] text-brand">
-          <BookOpenText size={22} weight="duotone" /> 看知識卡
-        </Link>
-      </div>
-      <Skyline className="absolute inset-x-0 bottom-0 h-16" />
+        <span className="mt-3 flex h-12 items-center justify-center gap-2 rounded-2xl bg-ink font-display text-[18px] text-white">
+          {done ? "看結果、考考朋友" : "出發現勘"} <ArrowRight size={20} weight="bold" className="text-gold" />
+        </span>
+      </Link>
     </section>
+  );
+}
+
+function HouseLine({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 58" className={className} aria-hidden stroke="#1b1b1b" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" filter="url(#sk)">
+      <path d="M42 10h7v12h-7z" fill="#c9d3d9" strokeWidth="2.5" />
+      <rect x="12" y="24" width="40" height="30" fill="#fff" />
+      <path d="M44 25.5h6.5v27H44z" fill="#dcebf3" stroke="none" />
+      <path d="M6 28 32 6l26 22z" fill="#ff7a59" />
+      <path d="M32 9 54 27H32z" fill="#e35d3d" stroke="none" opacity="0.5" />
+      <path d="M27 54V40q5-5 10 0v14" fill="#1689c7" />
+      <rect x="16" y="32" width="8" height="8" rx="1.5" fill="#cfeaf8" strokeWidth="2.5" />
+      <rect x="41" y="32" width="8" height="8" rx="1.5" fill="#cfeaf8" strokeWidth="2.5" />
+      <path d="M4 54h56" strokeWidth="3" />
+    </svg>
   );
 }
 
@@ -182,7 +176,7 @@ function DailyCard() {
           <div className="rise mt-4 space-y-3 text-[16px] leading-[1.85]">
             <p>{c.a}</p>
             <div className="flex gap-3 rounded-3xl bg-brand-50 p-3.5 text-[15px] text-ink-2">
-              <img src="/assets/gxt-wink.png" alt="" className="mascot-in size-12 shrink-0 object-contain" />
+              <Pic w={48} src="/assets/gxt-wink.png" alt="" className="mascot-in size-12 shrink-0 object-contain" />
               <p><b className="font-display font-normal text-brand">{MASCOT}小知識　</b>{c.tip}</p>
             </div>
             <Link href="/learn" className="inline-flex items-center gap-1 text-[15px] font-semibold text-brand hover:underline">去知識庫看更多 <ArrowRight size={15} weight="bold" /></Link>
@@ -198,28 +192,3 @@ function DailyCard() {
   );
 }
 
-function Stats() {
-  const S = useGame();
-  const ready = useHydrated();
-  const items = [
-    { k: "讀過的知識卡", v: S.read.length, of: CARDS.length, href: "/learn", Icon: Cards, hue: "sky" as const },
-    { k: "徽章", v: S.badges.length, of: BADGES.length, href: "/badges", Icon: Medal, hue: "grape" as const },
-    { k: "完成的任務", v: Object.keys(S.missions || {}).length, of: MISSIONS.length, href: "/play/mission", Icon: Star, hue: "leaf" as const },
-  ];
-  return (
-    <section aria-label="我的進度" className="grid grid-cols-3 gap-2.5">
-      {items.map((it) => {
-        const h = HUE[it.hue];
-        return (
-          <Link key={it.k} href={it.href} className="pillow flex flex-col items-center rounded-3xl px-2 pb-3 pt-3.5 text-center">
-            <span className={`grid size-10 place-items-center rounded-2xl ${h.soft} ${h.ink}`}><it.Icon size={22} weight="fill" /></span>
-            <span className="num mt-2 block text-[24px] font-semibold leading-none">
-              {ready ? it.v : "–"}{it.of ? <span className="text-[14px] font-medium text-ink-3">/{it.of}</span> : null}
-            </span>
-            <span className="mt-1.5 block text-[12.5px] leading-tight text-ink-3">{it.k}</span>
-          </Link>
-        );
-      })}
-    </section>
-  );
-}

@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Fredoka, Huninn, Noto_Sans_TC } from "next/font/google";
+import { Baloo_2, Bpmf_Huninn, Chiron_GoRound_TC, Huninn, Noto_Sans_TC } from "next/font/google";
 import "./globals.css";
 
 const noto = Noto_Sans_TC({ weight: ["400", "500", "700"], subsets: ["latin"], display: "swap", preload: false, variable: "--font-noto" });
-/* 標題用 jf open 粉圓（圓體，適合孩子），數字與英文用 Fredoka，內文用思源黑體 */
+/* 字體（2026-12 改版）：標題用昭源圓體粗體，內文用 jf open 粉圓，給孩子讀的句子用注音粉圓（自帶注音），數字用 Baloo 2 */
 const huninn = Huninn({ weight: "400", subsets: ["latin"], display: "swap", preload: false, adjustFontFallback: false, variable: "--font-huninn" });
-const fredoka = Fredoka({ subsets: ["latin"], display: "swap", variable: "--font-fredoka" });
+const goround = Chiron_GoRound_TC({ weight: ["700", "800", "900"], subsets: ["latin"], display: "swap", preload: false, adjustFontFallback: false, variable: "--font-goround" });
+const bpmf = Bpmf_Huninn({ weight: "400", subsets: ["latin"], display: "swap", preload: false, adjustFontFallback: false, variable: "--font-bpmf" });
+const baloo = Baloo_2({ weight: ["600", "700", "800"], subsets: ["latin"], display: "swap", variable: "--font-baloo" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://little-appraiser.zonetai.com"),
@@ -15,11 +17,11 @@ export const metadata: Metadata = {
   openGraph: { title: "小小估價師大冒險", description: "跟著估小泰，看懂房子、土地和我們的城市。", images: ["/assets/gxt-head.png"], locale: "zh_TW", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#dff3fb", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#d9f0fb", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-Hant-TW" className={`${noto.variable} ${huninn.variable} ${fredoka.variable}`}>
+    <html lang="zh-Hant-TW" className={`${noto.variable} ${huninn.variable} ${goround.variable} ${bpmf.variable} ${baloo.variable}`}>
       <head>
         {/* 搬家交接：從舊網址帶過來的進度，要在任何程式讀取 localStorage 之前寫好，所以用同步載入 */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}

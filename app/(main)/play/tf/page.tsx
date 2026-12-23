@@ -3,28 +3,33 @@
    規則照舊版 app.js＋tiers.js：初階 60 秒、中階 45 秒、進階 35 秒，各階層題庫不同；
    答對 +5 XP，連續答對 5 題以上再 +5；初階最佳存 tfBest，中階／進階存 t.mid／t.adv.tfBest。 */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle, Circle, Fire, Lightning, Timer, X, XCircle } from "@phosphor-icons/react";
+import { ArrowRight, CheckCircle, Circle, Fire, Lightning, Timer, X, XCircle } from "@phosphor-icons/react";
 import { BADGES, TF, tierInfo, type TfQ, type TierId } from "@/lib/content";
+import { BASIC_TF_KEEP, EASY_TF } from "@/lib/content/easyTf";
 import { GAMES } from "@/lib/game/games";
 import { addXP, checkBadges, getState, logEvent, tierOf, update, useGame, useHydrated, xpMult } from "@/lib/game/store";
 import { sfx } from "@/lib/game/sfx";
 import { shuffle } from "@/lib/game/util";
 import { burstFrom } from "@/lib/ui/fx";
 import { HUE, type Hue } from "@/lib/ui/hue";
-import { GameHeader, ModeTile, ResultScreen, cheer, useReadLock } from "@/components/game/ui";
+import { GameHeader, HowTo, ModeTile, ResultScreen, cheer, useReadLock } from "@/components/game/ui";
 
 const G = GAMES.find((g) => g.id === "tf")!;
 const SECS: Record<TierId, number> = { basic: 60, mid: 45, adv: 35 };
 const BADGE: Record<TierId, { id: string; at: number }> = { basic: { id: "speed", at: 15 }, mid: { id: "tf_mid", at: 18 }, adv: { id: "tf_adv", at: 15 } };
-const LOCK_MS = 700;
+/* 換句之後先等一下再接受作答（免得連點跳過一句）；太長的話孩子點了沒反應會以為壞掉 */
+const LOCK_MS = 350;
 
-const pool = (t: TierId) => TF.filter((q) => (t === "basic" ? !((q.lv ?? 1) > 1) : t === "mid" ? (q.lv || 1) <= 2 : (q.lv || 1) >= 2));
-function deck(t: TierId) {
-  let p = shuffle(pool(t));
-  /* 中階：第 2 級全部＋隨機 8 題基礎題 */
-  if (t === "mid") p = shuffle(p.filter((q) => q.lv === 2).concat(shuffle(p.filter((q) => !((q.lv ?? 1) > 1))).slice(0, 8)));
-  return p;
-}
+/* 題庫：
+   初階＝國小中年級的生活題（EASY_TF）＋原本第 1 級裡孩子看得懂的（BASIC_TF_KEEP），約 41 題；
+   中階＝第 1 級其他題（比較法、房價所得比這類專業句）＋第 2 級；進階＝第 2 級以上（照舊）。 */
+const KEEP = new Set(BASIC_TF_KEEP);
+const lv1 = (q: TfQ) => (q.lv ?? 1) === 1;
+const BASIC_POOL = [...EASY_TF, ...TF.filter((q) => lv1(q) && KEEP.has(q.s))];
+const MID_POOL = TF.filter((q) => (lv1(q) && !KEEP.has(q.s)) || q.lv === 2);
+const ADV_POOL = TF.filter((q) => (q.lv ?? 1) >= 2);
+const pool = (t: TierId) => (t === "basic" ? BASIC_POOL : t === "mid" ? MID_POOL : ADV_POOL);
+const deck = (t: TierId) => shuffle(pool(t));
 const bestOf = (s: ReturnType<typeof getState>, t: TierId) => (t === "basic" ? s.tfBest : s.t[t]?.tfBest || 0);
 const edge = (h: Hue) => ({ "--edge": HUE[h].edge }) as React.CSSProperties;
 
@@ -78,12 +83,13 @@ function Menu({ start }: { start: () => void }) {
           desc={`${secs} 秒、題目不限。答對 +5 XP，連續答對 5 題以上每題再 +5。`}
           best={ready ? `最佳 ${bestOf(S, tier)} 題` : ""} />
       </div>
-      <div className="rise mt-6 flex items-center justify-center gap-3 text-[15px] text-ink-2" style={{ animationDelay: "140ms" }} aria-hidden>
-        <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 shadow-card"><Circle size={18} weight="bold" className="text-sky" />真的</span>
-        <span className="text-ink-3">或</span>
-        <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 shadow-card"><X size={18} weight="bold" className="text-coral" />假的</span>
-      </div>
-      <p className="mt-3 hidden text-center text-[13px] text-ink-3 sm:block">鍵盤：← 或 1 是「真的」，→ 或 2 是「假的」</p>
+      <HowTo title="怎麼玩" className="mt-6">
+        <p className="flex flex-wrap items-center gap-2">每句話按
+          <span className="flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-ink"><Circle size={18} weight="bold" className="text-sky" />真的</span>或
+          <span className="flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-ink"><X size={18} weight="bold" className="text-coral" />假的</span>
+        </p>
+        <p className="mt-2 hidden text-[13px] text-ink-3 sm:block">鍵盤：← 或 1 是「真的」，→ 或 2 是「假的」</p>
+      </HowTo>
     </div>
   );
 }
@@ -101,6 +107,8 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
   finishRef.current = finish;
   const over = useRef(false);
   const advT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /* 答錯看解說的時候暫停倒數，不吃掉 60 秒 */
+  const paused = useRef(false);
   const comboRef = useRef<HTMLSpanElement>(null);
 
   /* 預備：3、2、1 之後才開始計時 */
@@ -117,6 +125,7 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
     sfx.click();
     let n = run.secs;
     const id = setInterval(() => {
+      if (paused.current) return;
       n -= 1;
       setLeft(n);
       if (n <= 5 && n > 0) sfx.tick();
@@ -148,13 +157,19 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
     const next: Run = { ...r, chosen: v, correct: r.correct + (good ? 1 : 0), combo, maxCombo: Math.max(r.maxCombo, combo), wrong: good ? r.wrong : [...r.wrong, cq], gain };
     setRun(next);
     if (xp) addXP(xp, "", true);
-    /* 答對 0.6 秒、答錯 1.3 秒後換下一句；題目用完就整副 TF 洗牌接在後面（照舊版） */
-    advT.current = setTimeout(() => {
-      if (over.current) return;
-      const cur = runRef.current;
-      const qs = cur.i + 1 >= cur.qs.length ? cur.qs.concat(shuffle(TF)) : cur.qs;
-      setRun({ ...cur, qs, i: cur.i + 1, chosen: null });
-    }, good ? 600 : 1300);
+    /* 答對 0.6 秒後換下一句；答錯停 2.5 秒看解說（倒數暫停，點一下可以跳過）。
+       題目用完就把這個階層的題庫洗牌接在後面 */
+    if (!good) paused.current = true;
+    advT.current = setTimeout(goNext, good ? 600 : 2500);
+  };
+  const goNext = () => {
+    clearTimeout(advT.current);
+    paused.current = false;
+    if (over.current) return;
+    const cur = runRef.current;
+    if (cur.chosen === null) return;
+    const qs = cur.i + 1 >= cur.qs.length ? cur.qs.concat(shuffle(pool(cur.tier))) : cur.qs;
+    setRun({ ...cur, qs, i: cur.i + 1, chosen: null });
   };
   const answerRef = useRef(answer);
   answerRef.current = answer;
@@ -189,21 +204,15 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
 
   return (
     <div className="mx-auto max-w-2xl pb-10">
-      <div className="flex items-center gap-2">
-        <span className={`num flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[20px] font-semibold ${hot ? "pulse-ng bg-ng text-white" : warn ? "bg-ng-50 text-ng-700" : "bg-white text-ink shadow-card"}`} aria-live="off">
+      {/* 計時列：秒數、剩餘時間條、答對數排成一行 */}
+      <div className="flex items-center gap-3">
+        <span className={`num flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1 text-[20px] font-semibold ${hot ? "pulse-ng bg-ng text-white" : warn ? "bg-ng-50 text-ng-700" : "bg-white text-ink shadow-card"}`} aria-live="off">
           <Timer size={20} weight="bold" />{ready > 0 ? run.secs : left}<span className="text-[13px] font-medium">秒</span>
         </span>
-        <span className="ml-auto flex items-center gap-2">
-          {run.combo > 1 && (
-            <span ref={comboRef} key={run.combo} className={`combo-pop flex items-center gap-1 rounded-full px-2.5 py-0.5 font-display ${run.combo >= 5 ? "bg-gold text-white" : "bg-gold-50 text-gold-700"}`}>
-              <Fire size={18} weight="fill" className={`flicker ${run.combo >= 5 ? "text-white" : "text-coral"}`} />連對 <span className="num text-[18px] font-bold">{run.combo}</span>
-            </span>
-          )}
-          <span className="num flex items-center gap-1 rounded-full bg-ok-50 px-2.5 py-0.5 text-[17px] font-semibold text-ok-700"><CheckCircle size={18} weight="fill" />{run.correct}</span>
-        </span>
-      </div>
-      <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_2px_var(--color-line)]" aria-hidden>
-        <div className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${warn ? "bg-ng" : "bg-grape"}`} style={{ width: `${((ready > 0 ? run.secs : left) / run.secs) * 100}%` }} />
+        <div className="h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-white shadow-[inset_0_0_0_2px_var(--color-line)]" aria-hidden>
+          <div className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${warn ? "bg-ng" : "bg-grape"}`} style={{ width: `${((ready > 0 ? run.secs : left) / run.secs) * 100}%` }} />
+        </div>
+        <span className="num flex shrink-0 items-center gap-1 rounded-full bg-ok-50 px-2.5 py-0.5 text-[17px] font-semibold text-ok-700" aria-label={`答對 ${run.correct} 題`}><CheckCircle size={18} weight="fill" />{run.correct}</span>
       </div>
 
       {ready > 0 ? (
@@ -215,7 +224,14 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
         </div>
       ) : (
         <>
-          <p className="num mt-5 px-1 text-[15px] text-ink-3">第 {run.i + 1} 句</p>
+          <div className="mt-5 flex min-h-8 items-center justify-between gap-2 px-1">
+            <p className="num text-[15px] text-ink-3">第 {run.i + 1} 句</p>
+            {run.combo > 1 && (
+              <span ref={comboRef} key={run.combo} className={`combo-pop flex items-center gap-1 rounded-full px-2.5 py-0.5 font-display ${run.combo >= 5 ? "bg-gold text-ink" : "bg-gold-50 text-gold-700"}`}>
+                <Fire size={18} weight="fill" className={`flicker ${run.combo >= 5 ? "text-white" : "text-coral"}`} />連對 <span className="num text-[18px] font-bold">{run.combo}</span>
+              </span>
+            )}
+          </div>
           <div key={run.i}
             className={`rise relative mt-2 flex min-h-[220px] flex-col items-center justify-center rounded-[28px] border-[3px] px-5 py-7 text-center transition-colors ${!answered ? "border-line bg-white shadow-card" : ok ? "boing border-ok bg-ok-50" : "shake border-ng bg-ng-50"}`}>
             {answered && (
@@ -228,6 +244,11 @@ function Play({ run, setRun, finish }: { run: Run; setRun: (r: Run) => void; fin
               <p className="rise mt-3 text-[16px] leading-relaxed text-ink-2" aria-live="polite">
                 <b className={ok ? "text-ok-700" : "text-ng-700"}>{q.t ? "是真的" : "是假的"}</b>：{q.e}
               </p>
+            )}
+            {answered && !ok && (
+              <button type="button" onClick={goNext} className="mt-3 inline-flex min-h-10 items-center gap-1 rounded-full border-[2.5px] border-ink bg-white px-4 font-display text-[15px]">
+                看懂了，下一句<ArrowRight size={16} weight="bold" />
+              </button>
             )}
           </div>
         </>
@@ -255,7 +276,7 @@ function Result({ r, again }: { r: Done; again: () => void }) {
         note={<>
           <p className="num flex flex-wrap items-center justify-center gap-x-2">
             <span>最佳紀錄 {r.best} 題</span>
-            {r.isNew && <span className="pop rounded-full bg-gold px-2 py-0.5 text-[13px] font-semibold text-white">新紀錄</span>}
+            {r.isNew && <span className="pop rounded-full bg-gold px-2 py-0.5 text-[13px] font-semibold text-ink">新紀錄</span>}
           </p>
           <p className="num mt-1">答錯 {r.wrong.length} 題 · 最多連對 {r.maxCombo} 題{n < b.at ? ` · 答對 ${b.at} 題可拿徽章` : ""}</p>
         </>} />
@@ -267,7 +288,7 @@ function Result({ r, again }: { r: Done; again: () => void }) {
               <li key={k} className="rounded-[22px] border-2 border-line bg-white p-3.5 text-[15px] leading-relaxed">
                 <p className="font-display text-[17px]">「{q.s}」</p>
                 <p className="mt-1 text-ink-2">
-                  <span className={`mr-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-semibold text-white ${q.t ? "bg-sky" : "bg-coral"}`}>
+                  <span className={`mr-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-semibold ${q.t ? "bg-sky text-white" : "bg-coral text-ink"}`}>
                     {q.t ? <Circle size={13} weight="bold" /> : <X size={13} weight="bold" />}{q.t ? "真的" : "假的"}
                   </span>
                   {q.e}

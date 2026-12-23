@@ -1,7 +1,20 @@
-export function shuffle<T>(a: readonly T[]): T[] {
+export function shuffle<T>(a: readonly T[], rand: () => number = Math.random): T[] {
   const b = a.slice();
-  for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+  for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
   return b;
+}
+
+/* 同一個數字 → 同一串亂數（mulberry32）。朋友對戰用：兩個人拿同一個 seed，看到一樣的題目和選項順序 */
+export function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+/* 把一題的選項打亂，正確答案 a 跟著換到新位置。
+   題庫裡正確答案大多寫在第二個（B），不打亂的話一直選 B 就會贏。 */
+export function shuffleOpts<Q extends { o: string[]; a: number }>(q: Q, rand: () => number = Math.random): Q {
+  const order = shuffle(q.o.map((_, i) => i), rand);
+  return { ...q, o: order.map((i) => q.o[i]), a: order.indexOf(q.a) };
 }
 
 /* 每天固定一個數字（同一天打開都一樣），用來挑「今天的知識卡」 */
